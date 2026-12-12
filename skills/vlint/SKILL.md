@@ -19,7 +19,7 @@ Do not use vlint to test logic, to restate the implementation, or to check that 
 
 ## The loop
 
-When the project has `vlint.journeys.json`, start with `vlint map`. Choose the user's goal, read its starting fixture and expected results, then run `vlint walk <journey>` in the project's test environment. Open the checkpoint images in order to review the design. A replay failure identifies behavior to investigate in the listed sources. `vlint map <journey> --json` and `vlint walk <journey> --json` provide the same map and result for tools.
+When the project has `vlint.journeys.json`, start with `vlint map`. Choose the user's goal, read its starting fixture and expected results, then run `vlint walk <journey>` in the project's test environment. For a broader review, use `vlint map --summary` to inspect commands and steps without images. Pass several journey names to `vlint walk` to share identical replays. Open the checkpoint images in order to review the design. A replay failure identifies behavior to investigate in the listed sources. `vlint map <journey> --json` and `vlint walk <journey> --json` provide the same map and result for tools.
 
 1. `vlint states` lists the states the project names. Without a config, `vlint look http://127.0.0.1:3000/path` works on any running app.
 2. `vlint look <state> --at phone` shows one state. Read the findings, fix them, and look again. Use `--at phone,desktop` or `--at all` when more views matter.

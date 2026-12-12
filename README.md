@@ -138,7 +138,7 @@ Run them together where each is strongest. Use Playwright CLI or Playwright MCP 
 
 ## Replay web and native user journeys
 
-Put `vlint.journeys.json` in your project to give an agent a design map of key user flows and one command (`vlint walk <journey>`) to replay each one. Each journey lists the user's goal, starting fixture, ordered actions, expected results, checkpoint screenshots, and source files—running `vlint check` for web flows or your platform's own UI tests (such as Swift tests on macOS) for native apps.
+Describe each goal in `vlint.journeys.json` with a fixture, actions, expected results, screenshots, source files, and a replay command. Use `vlint map --summary` to count the steps with images and see which goals share a replay. Run `vlint walk <journey>` for one goal or name several together. Journeys with the same command and working directory share a single run.
 
 ### Can vlint test a native app?
 
@@ -198,7 +198,7 @@ mkdir -p .claude/skills
 cp -R node_modules/@vaportown/vlint/skills/vlint .claude/skills/
 ```
 
-When a project has `vlint.journeys.json`, start with `vlint map`. Choose the goal a person wants to achieve and run `vlint walk <journey>`. Each walk gives you the ordered actions, their expected results, the runner output and any checkpoint images. Compare those images in order when reviewing the design. A native project can run its own test harness with the same two commands. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
+When a project has `vlint.journeys.json`, start with `vlint map`. Use `vlint map --summary` to find shared fixtures and steps without images. Run `vlint walk <journey>` for a person’s goal or name several together. Compare each checkpoint with the expected result and inspect the runner’s assertions. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
 
 For browser states:
 
@@ -381,12 +381,14 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 | `vlint check [state…]` | Looks at every state through every view. Each finding is listed once, with the views it shows at. Exits 1 when anything is wrong. |
 | `vlint snap [state…]` | Keeps how the states look now. |
 | `vlint diff [state…]` | Says what changed since the snapshot, in words, and writes a copy of each changed picture with the changes framed. |
+| `vlint map [journey…]` | Read a project’s fixtures, actions, and expected results. Add `--summary` to see commands, distinct image counts, and steps without screenshots. Neither form runs project code. |
+| `vlint walk <journey…>` | Run selected journeys once per command and directory. Use `vlint walk --all` to run all journeys in a trusted checkout. |
 | `vlint states` | Lists the states this project names. |
 | `vlint doctor` | Shows which browser vlint runs, starts it, and tries the closed world in it. |
 
-These options work with every command: `--url <origin>` uses an app that is already running, or a deployment. `--allow <host>` lets the page reach that host during this run. `--json` prints data instead of text. `--config <file>` and `--jobs <n>` do what they say.
+Use `--json` with any command to print data. For browser commands, `--url <origin>` uses an app that is already running, or a deployment. `--allow <host>` lets the page reach that host during this run. `--config <file>` and `--jobs <n>` do what they say.
 
-Exit codes: `0` fine; `1` `vlint check` found something; `2` the command or the config is wrong; `3` the app or the browser could not run. On Ctrl-C, vlint closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
+vlint exits with `0` on success, `1` for findings or a failed walk, `2` for invalid input, and `3` when the app or browser cannot start. On Ctrl-C, vlint closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
 
 ### Config
 
