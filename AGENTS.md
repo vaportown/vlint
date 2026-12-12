@@ -12,9 +12,11 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review finding descriptions
 
-Run `cumulus affected --since origin/main` when you change findings or the phone fixture. The `vlint.findings` claim in `cumulus.json` connects the implementation to the README examples and image description. Use `cumulus explain vlint.findings` for the review procedure and `cumulus candidates` to find unmarked mentions.
+Run `cumulus affected --since origin/main` when you change findings or the phone fixture. [Cumulus](https://github.com/vaportown/cumulus) links the implementation to the README examples and image description through `vlint.findings`. Use `cumulus explain vlint.findings` for the review procedure and `cumulus candidates` to find unmarked mentions.
 
-After verifying the examples, run `cumulus record vlint.findings supported --evidence "…"` with the command and result. Inspect the output before updating `cumulus.reviews.json`. Redirecting directly into that file erases the previous records before the command reads them. Run `cumulus check` to confirm the review matches the inputs.
+CI runs `cumulus check --require-reviews --summary`. Verify the examples again if a review is missing or due, or if its inputs change. Use the pinned browser before recording support.
+
+Write the result of `cumulus record vlint.findings supported --evidence "…"` to a separate file. Include the command, browser version, and observed result in the evidence. Inspect the diff before replacing `cumulus.reviews.json` and rerun the CI command. Redirecting into the original file erases its contents before Cumulus can read them.
 
 ## User journeys
 
