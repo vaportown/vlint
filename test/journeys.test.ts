@@ -79,3 +79,106 @@ test("legacy projects keep their snapshots, replay command, and evidence paths",
   writeFileSync(join(root, "vlint.journeys.json"), JSON.stringify({ version: 1, journeys: { primary: journey } }));
   assert.deepEqual(Object.keys(JSON.parse(run("map").stdout).journeys), ["primary"]);
 });
+
+test("map --summary counts shared images per command and working directory without running code", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "vlint-summary-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "tests"));
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args, "--json"], { cwd: root, encoding: "utf8" });
+  writeFileSync(join(root, "vlint.config.ts"), 'throw Error("map discovery ran the app")');
+  const sample = {
+    title: "Move a meeting", start: "Example week", sources: ["vlint.config.ts"],
+    run: [process.execPath, "-e", "process.exit(1)"],
+    steps: [{ action: "Move", expect: "New time", image: "week.png" }, { action: "Undo", expect: "Original time" }],
+  };
+  const journeys = {
+    move: sample, undo: { ...sample, cwd: "./", steps: [{ ...sample.steps[0], image: "./week.png" }] },
+    alternate: { ...sample, cwd: "tests" }, text: { ...sample, steps: [sample.steps[1]], run: [...sample.run, "two words"] },
+  };
+  writeFileSync(join(root, "vlint.journeys.json"), JSON.stringify({ version: 1, journeys }));
+  const result = run("map", "--summary");
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.deepEqual([report.journeys, report.steps, report.imageSteps, report.images, report.sources], [4, 6, 3, 2, 1]);
+  assert.deepEqual(report.runs.map((group: { journeys: string[] }) => group.journeys), [["move", "undo"], ["alternate"], ["text"]]);
+  assert.deepEqual(report.runs[0].run, sample.run);
+  assert.deepEqual(report.runs[0].withoutImages, [{ journey: "move", step: 2 }]);
+  assert.deepEqual(report.runs[0].sharedImages, [{
+    image: "week.png", references: [{ journey: "move", step: 1 }, { journey: "undo", step: 1 }],
+  }]);
+  assert.deepEqual(report.runs[1].sharedImages, []);
+  assert.deepEqual([report.runs[1].cwd, report.runs[2].images], ["tests", 0]);
+  assert.equal(JSON.parse(run("map", "move", "undo", "--summary").stdout).images, 1);
+  for (const args of [["walk"], ["walk", "move", "missing"], ["walk", "move", "move"], ["walk", "--all", "move"],
+    ["walk", "--summary"], ["map", "--all"], ["check", "--all"], ["look", "--summary"]]) {
+    assert.equal(run(...args).status, 2, String(args));
+  }
+  journeys.text.run.push("bad\0argument");
+  writeFileSync(join(root, "vlint.journeys.json"), JSON.stringify({ version: 1, journeys }));
+  assert.equal(run("walk", "--all").status, 2);
+  assert.ok(!existsSync(join(root, ".vlint")));
+});
+
+test("a batch replays each command once, reports extra captures, and isolates every failure", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "vlint-batch-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "tests"));
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, "walk", ...args, "--json"], { cwd: root, encoding: "utf8" });
+  const script = join(root, "replay.mjs");
+  writeFileSync(script, [
+    'import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";',
+    'const out = process.env.VLINT_WALK_DIR;',
+    'if (!out || process.env.RA_WALK_DIR !== out) process.exit(2);',
+    'appendFileSync(new URL("runs", import.meta.url), process.argv[2] + "\\n");',
+    'mkdirSync(out + "/week");',
+    'writeFileSync(out + "/week/moved.png", "example bytes");',
+    'writeFileSync(out + "/week/extra.svg", "example bytes");',
+    'writeFileSync(out + "/week/empty.png", "");',
+    'console.log("example replay");',
+    'if (process.argv[2] === "fail") process.exit(5);',
+  ].join("\n"));
+  const sample = {
+    title: "Move", start: "Example week", sources: ["replay.mjs"], run: [process.execPath, script, "move"],
+    steps: [{ action: "Move", expect: "New time", image: "week/moved.png" }],
+  };
+  const fail = { ...sample, run: [process.execPath, script, "fail"] };
+  const journeys = {
+    move: sample, failed: fail, empty: { ...sample, steps: [{ ...sample.steps[0], image: "week/empty.png" }] },
+    missing: { ...sample, steps: [{ ...sample.steps[0], image: "week/missing.png" }] },
+    related: fail, alternate: { ...sample, cwd: "tests" }, undo: { ...sample, cwd: "." },
+  };
+  writeFileSync(join(root, "ra.journeys.json"), JSON.stringify({ version: 1, journeys }));
+  const all = run("--all");
+  assert.equal(all.status, 1, all.stderr);
+  const report = JSON.parse(all.stdout);
+  assert.equal(report.passed, false);
+  assert.deepEqual(readFileSync(join(root, "runs"), "utf8").trim().split("\n"), ["move", "fail", "move"]);
+  const [first, second, third] = report.runs;
+  assert.equal(report.runs.length, 3);
+  assert.equal(first.passed, false);
+  assert.deepEqual(first.journeys.map((j: { passed: boolean }) => j.passed), [true, false, false, true]);
+  assert.match(first.journeys[1].error, /empty.png/);
+  assert.match(first.journeys[2].error, /missing.png/);
+  assert.deepEqual(first.extraImages, ["week/extra.svg"]);
+  assert.deepEqual([first.imageSteps, first.images], [4, 3]);
+  assert.deepEqual(first.missingImages, ["week/empty.png", "week/missing.png"]);
+  assert.deepEqual(first.sharedImages, [{
+    image: "week/moved.png", references: [{ journey: "move", step: 1 }, { journey: "undo", step: 1 }],
+  }]);
+  assert.deepEqual(third.sharedImages, []);
+  for (const item of second.journeys) assert.match(item.error, /exit 5/);
+  assert.equal(third.passed, true);
+  assert.notEqual(first.directory, third.directory);
+  for (const command of report.runs) {
+    assert.ok(command.durationMs >= 0);
+    assert.match(command.directory, /^\.ra\/walks\//);
+    assert.deepEqual(JSON.parse(readFileSync(join(root, command.directory, "walk.json"), "utf8")), command);
+  }
+  const selected = run("undo", "move");
+  assert.equal(selected.status, 0, selected.stderr);
+  const again = JSON.parse(selected.stdout);
+  assert.equal(again.passed, true);
+  assert.equal(again.runs.length, 1);
+  assert.notEqual(again.runs[0].directory, first.directory);
+  assert.deepEqual(again.runs[0].journeys.map((j: { journey: string }) => j.journey), ["undo", "move"]);
+});

@@ -33,8 +33,10 @@ const HELP = `vlint · visual linter for rendered web UI with repeatable state f
   vlint check [state…]                Every state through every view. Exits 1 when something is wrong.
   vlint snap [state…]                 Remember how the states look now.
   vlint diff [state…]                 What changed since the snapshot.
-  vlint map [journey]                 The project’s user journeys, starting fixtures, actions and expected results.
-  vlint walk <journey>                Replay one journey and keep its evidence.
+  vlint map [journey…]                Read starting fixtures, actions, and expected results.
+      --summary                       Count steps and images per command without starting a replay.
+  vlint walk <journey…>               Replay selected journeys once per distinct command and directory.
+      --all                           Run every journey in this project.
   vlint states                        The states this project names.
   vlint doctor                        Which browser vlint runs, and whether it starts.
 
@@ -57,6 +59,8 @@ interface Flags {
   at?: string;
   in?: string;
   then?: string;
+  all?: boolean;
+  summary?: boolean;
   full?: boolean;
   json?: boolean;
   url?: string;
@@ -323,6 +327,8 @@ async function main(argv: string[]): Promise<number> {
         at: { type: "string", multiple: true },
         in: { type: "string" },
         then: { type: "string" },
+        all: { type: "boolean" },
+        summary: { type: "boolean" },
         full: { type: "boolean" },
         json: { type: "boolean" },
         url: { type: "string" },
@@ -350,9 +356,13 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (command === "map" || command === "walk") {
-    if (Object.keys(flags).some((key) => key !== "json")) throw new UsageError(`vlint ${command} accepts only a journey name and --json.`);
-    return journeyCommand(command, rest, flags.json === true);
+    const option = command === "map" ? "summary" : "all";
+    if (Object.keys(flags).some((key) => key !== "json" && key !== option)) {
+      throw new UsageError(`vlint ${command} accepts only journey names, --${option}, and --json.`);
+    }
+    return journeyCommand(command, rest, flags);
   }
+  if (flags.all || flags.summary) throw new UsageError("Use --all with vlint walk and --summary with vlint map.");
   const project = await loadProject(process.cwd(), flags.config);
   switch (command) {
     case "look":

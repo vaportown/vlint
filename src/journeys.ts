@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ConfigError } from "./config.ts";
 import { workDirectory } from "./run.ts";
@@ -43,6 +43,7 @@ export function readJourneys(from = process.cwd()): { root: string; file: string
     if (!words(journey.title) || !words(journey.start) || !strings(journey.run) || !strings(journey.sources)) {
       fail(`${id} needs a title, starting fixture, replay command as an argument array, and source files.`);
     }
+    if (journey.run.some((arg) => arg.includes("\0"))) fail(`${id}: replay arguments cannot contain null bytes.`);
     for (const source of journey.sources) requirePath(root, source, id);
     if (journey.cwd !== undefined) {
       if (!words(journey.cwd)) fail(`${id}: cwd needs a project-relative directory.`);
@@ -79,25 +80,89 @@ export function stopWalk(signal: NodeJS.Signals): void {
   } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error; }
 }
 
-export async function journeyCommand(command: "map" | "walk", names: string[], json: boolean): Promise<number> {
-  if (names.length > 1 || (command === "walk" && names.length !== 1)) fail(`Usage: vlint ${command} ${command === "map" ? "[journey]" : "<journey>"}`);
-  const project = readJourneys();
-  const id = names[0];
-  const journey = id !== undefined && Object.hasOwn(project.map.journeys, id) ? project.map.journeys[id] : undefined;
-  if (id !== undefined && !journey) fail(`No journey ${JSON.stringify(id)}. Choose from ${Object.keys(project.map.journeys).join(", ")}.`);
-  if (command === "map") {
-    const entries = id && journey ? { [id]: journey } : project.map.journeys;
-    console.log(json ? JSON.stringify({ version: 1, journeys: entries }, null, 2) :
-      Object.entries(entries).map(([key, value]) => describeJourney(key, value)).join("\n\n"));
-    return 0;
+type Entry = [string, Journey];
+interface Replay { cwd: string; run: string[]; entries: Entry[] }
+
+function relativePath(root: string, path: string): string {
+  return relative(root, resolve(root, path)).split(sep).join("/") || ".";
+}
+
+// A fixture receives the same arguments and environment for every journey in its group.
+// Never reuse an earlier invocation's directory, even when the command is unchanged.
+function replays(root: string, entries: Entry[]): Replay[] {
+  const groups = new Map<string, Replay>();
+  for (const entry of entries) {
+    const { cwd = ".", run } = entry[1];
+    const directory = relativePath(root, cwd);
+    const key = JSON.stringify([directory, run]);
+    const group = groups.get(key) ?? { cwd: directory, run, entries: [] };
+    group.entries.push(entry);
+    groups.set(key, group);
   }
-  if (!journey || !id) fail("Choose a journey to replay.");
-  const output = mkdtempSync(join(workDirectory(project, "walks"), id + "-"));
-  const args = journey.run[0] === "vlint" || journey.run[0] === "ra" ? [process.execPath, process.argv[1]!, ...journey.run.slice(1)] : journey.run;
-  if (!json) console.log(describeJourney(id, journey));
+  return [...groups.values()];
+}
+
+interface Reference { journey: string; step: number }
+
+function checkpoints(root: string, entries: Entry[]) {
+  const byImage = new Map<string, Reference[]>();
+  const withoutImages: Reference[] = [];
+  let steps = 0;
+  for (const [journey, fixture] of entries) {
+    steps += fixture.steps.length;
+    for (const [index, step] of fixture.steps.entries()) {
+      const ref = { journey, step: index + 1 };
+      if (!step.image) {
+        withoutImages.push(ref);
+        continue;
+      }
+      const name = relativePath(root, step.image);
+      const references = byImage.get(name) ?? [];
+      references.push(ref);
+      byImage.set(name, references);
+    }
+  }
+  const sharedImages = [...byImage].flatMap(([image, references]) => references.length > 1 ? [{ image, references }] : []);
+  const counts = { steps, imageSteps: steps - withoutImages.length, images: byImage.size, withoutImages, sharedImages };
+  return { byImage, counts };
+}
+
+function describeCheckpoints(counts: ReturnType<typeof checkpoints>["counts"]): void {
+  const list = (refs: Reference[]) => refs.map(({ journey, step }) => `${journey} #${step}`).join(", ");
+  console.log(`  ${counts.imageSteps} of ${counts.steps} steps reference ${counts.images} distinct images.`);
+  if (counts.withoutImages.length) console.log(`  Steps without images: ${list(counts.withoutImages)}`);
+  for (const { image, references } of counts.sharedImages) console.log(`  Shared ${image}: ${list(references)}`);
+}
+
+function summarize(root: string, groups: Replay[], json: boolean): void {
+  const sources = new Set<string>();
+  const runs = groups.map(({ cwd, run, entries }) => {
+    for (const [, journey] of entries) {
+      for (const source of journey.sources) sources.add(relativePath(root, source));
+    }
+    return { cwd, run, journeys: entries.map(([id]) => id), ...checkpoints(root, entries).counts };
+  });
+  const journeys = runs.reduce((sum, group) => sum + group.journeys.length, 0);
+  const steps = runs.reduce((sum, group) => sum + group.steps, 0);
+  const imageSteps = runs.reduce((sum, group) => sum + group.imageSteps, 0);
+  const images = runs.reduce((sum, group) => sum + group.images, 0);
+  if (json) {
+    console.log(JSON.stringify({ journeys, steps, imageSteps, images, sources: sources.size, runs }, null, 2));
+    return;
+  }
+  console.log(`Journeys: ${journeys}. Replay commands: ${runs.length}. Source files: ${sources.size}.`);
+  console.log(`Steps with images: ${imageSteps} of ${steps}. Distinct images across commands: ${images}.`);
+  for (const group of runs) {
+    console.log(`\n${group.journeys.join(", ")}\n  ${JSON.stringify(group.run)} in ${group.cwd}`);
+    describeCheckpoints(group);
+  }
+}
+
+async function replay(group: Replay, root: string, output: string, json: boolean): Promise<string | null> {
+  const args = group.run[0] === "vlint" || group.run[0] === "ra" ? [process.execPath, process.argv[1]!, ...group.run.slice(1)] : group.run;
   const log = openSync(join(output, "replay.log"), "wx");
   const child = spawn(args[0]!, args.slice(1), {
-    cwd: resolve(project.root, journey.cwd ?? "."), env: { ...process.env, VLINT_WALK_DIR: output, RA_WALK_DIR: output },
+    cwd: resolve(root, group.cwd), env: { ...process.env, VLINT_WALK_DIR: output, RA_WALK_DIR: output },
     detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"],
   });
   active = child;
@@ -112,14 +177,69 @@ export async function journeyCommand(command: "map" | "walk", names: string[], j
   });
   closeSync(log);
   active = undefined;
-  const missing = journey.steps.flatMap((step) => {
-    if (!step.image) return [];
-    const stat = statSync(join(output, step.image), { throwIfNoEntry: false });
-    return stat?.isFile() && stat.size > 0 ? [] : [step.image];
+  return problem;
+}
+
+function results(group: Replay, output: string, problem: string | null) {
+  const { byImage, counts } = checkpoints(output, group.entries);
+  const missingImages = [...byImage.keys()].filter((name) => {
+    const stat = statSync(join(output, name), { throwIfNoEntry: false });
+    return !stat?.isFile() || stat.size === 0;
   });
-  const error = problem ?? (missing.length ? `Replay did not produce ${missing.join(", ")}.` : null);
-  const receipt = { journey: id, passed: error === null, error, directory: relative(project.root, output).split(sep).join("/"), steps: journey.steps };
-  writeFileSync(join(output, "walk.json"), JSON.stringify(receipt, null, 2) + "\n");
-  console.log(json ? JSON.stringify(receipt) : `${error ? "Failed" : "Passed"}: ${journey.title}. ${error ?? ""}\nEvidence: ${output}`);
-  return error === null ? 0 : 1;
+  const missing = new Set(missingImages);
+  const journeys = group.entries.map(([journey, { steps }]) => {
+    const absent = steps.flatMap(({ image }) => image && missing.has(relativePath(output, image)) ? [image] : []);
+    const error = problem ?? (absent.length ? `Replay did not produce ${absent.join(", ")}.` : null);
+    return { journey, passed: error === null, error, steps };
+  });
+  const extraImages = readdirSync(output, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && /\.(png|svg|jpe?g|webp|gif|avif)$/iu.test(entry.name))
+    .map((entry) => relativePath(output, join(entry.parentPath, entry.name)))
+    .filter((name) => !byImage.has(name)).sort();
+  return { passed: journeys.every((item) => item.passed), journeys, ...counts, missingImages, extraImages };
+}
+
+export async function journeyCommand(command: "map" | "walk", names: string[],
+  { json = false, all = false, summary = false }: { json?: boolean; all?: boolean; summary?: boolean }): Promise<number> {
+  if (command === "walk" && (all ? names.length > 0 : names.length === 0)) fail("Usage: vlint walk <journey…> | --all");
+  if (new Set(names).size !== names.length) fail("Choose each journey once.");
+  const project = readJourneys();
+  const { journeys } = project.map;
+  const entries: Entry[] = names.length === 0 ? Object.entries(journeys) : names.map((id) => {
+    if (!Object.hasOwn(journeys, id)) fail(`No journey ${JSON.stringify(id)}. Choose from ${Object.keys(journeys).join(", ")}.`);
+    return [id, journeys[id]!];
+  });
+  const groups = replays(project.root, entries);
+  if (command === "map") {
+    if (summary) summarize(project.root, groups, json);
+    else console.log(json ? JSON.stringify({ version: 1, journeys: Object.fromEntries(entries) }, null, 2) :
+      entries.map(([id, journey]) => describeJourney(id, journey)).join("\n\n"));
+    return 0;
+  }
+
+  const single = names.length === 1;
+  const runs = [];
+  for (const group of groups) {
+    const output = mkdtempSync(join(workDirectory(project, "walks"), group.entries[0]![0] + "-"));
+    if (!json) for (const [id, journey] of group.entries) console.log(describeJourney(id, journey));
+    const start = performance.now();
+    const problem = await replay(group, project.root, output, json);
+    const durationMs = Math.round(performance.now() - start);
+    const run = { ...results(group, output, problem), directory: relativePath(project.root, output), durationMs };
+    runs.push(run);
+    // Existing callers read one journey directly from both stdout and walk.json.
+    const receipt = single
+      ? { ...run.journeys[0]!, directory: run.directory, durationMs, extraImages: run.extraImages }
+      : run;
+    writeFileSync(join(output, "walk.json"), JSON.stringify(receipt, null, 2) + "\n");
+    if (!json) {
+      for (const item of run.journeys) console.log(`${item.passed ? "Passed" : "Failed"}: ${item.journey}. ${item.error ?? ""}`);
+      if (!single) describeCheckpoints(run);
+      if (run.extraImages.length) console.log(`Images outside this selection: ${run.extraImages.join(", ")}`);
+      console.log(`Evidence (${durationMs} ms): ${output}`);
+    } else if (single) console.log(JSON.stringify(receipt));
+  }
+  const passed = runs.every((run) => run.passed);
+  if (json && !single) console.log(JSON.stringify({ passed, runs }));
+  return passed ? 0 : 1;
 }
