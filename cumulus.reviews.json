@@ -20,8 +20,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On 6c184ff with patch 188ce2a6, the README parity test matched the 27 finding kinds. All 49 browser tests passed with Playwright 1.65.0 and Chromium 158.0.8127.18. The broken phone fixture returned 52 findings, including the seven illustrated cases. The layout regression kept the low contrast finding on the loaded page.",
-    "fingerprint": "f73a08fead0cb8a7f6c06c197e3dc598f5fdec360a98b4c8bb20d2e5069c1f16"
+    "evidence": "At 6c184ff with patch abfda6bb, the README parity test matched 27 kinds. All 49 browser tests passed with Playwright 1.65.0 and Chromium 158.0.8127.18. The broken phone fixture returned 52 findings including the seven illustrated cases. A late replacement kept genuine low contrast, and an interrupted recheck reported a busy page.",
+    "fingerprint": "fd73bd86ad07b6c29dda7fbb287687155e25e58357a62d4effa996a1a39c4e88"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -50,8 +50,8 @@
   "vlint.outline": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On 6c184ff with patch 188ce2a6, both outline tests pass. A synthetic main with a 140-character button and 90 list items gave 15 lines at the CLI limit of 60, folding 78 items. Infinity gave 92 lines. The button name ended at 89 characters plus an ellipsis. observe passes ariaSnapshot to outlineOf on each read.",
-    "fingerprint": "6b38b66457062a9ea160dfe228caa26c4a2b06ce109d53f4029237e466d22bd5"
+    "evidence": "At 6c184ff with patch abfda6bb, both outline tests passed. The 60-line CLI limit folded 78 of 90 list items into a 15-line outline. Infinity gave 92 lines. A 140-character button label became 89 characters plus an ellipsis. The scoped browser test found the newly mounted price in the outline and replaced the missing-selector diagnostic.",
+    "fingerprint": "16a8feb44ba97bccb2318deae66c443decf376d6c79db0d9ca9a7a6cd3b9d253"
   },
   "vlint.requests": {
     "assessment": "supported",

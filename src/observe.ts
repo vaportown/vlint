@@ -665,6 +665,10 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
     }
 
     if (loaded) {
+      // Only the last capture describes the selected element. Network errors
+      // and the results of one-time assertions belong to the whole look.
+      const captureNotes: string[] = [];
+      let missingScope: string | undefined;
       // A part that never finishes stops the look: what it found so far and
       // what the page asked for are still reported, and the context is closed.
       try {
@@ -718,6 +722,8 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
           await settle();
         }
         const snapshot = async () => {
+          captureNotes.length = 0;
+          missingScope = undefined;
           observation.picture = null;
           observation.outline = [];
           observation.outlineFull = 0;
@@ -725,15 +731,15 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
 
           const target = options.scope === undefined ? page.locator("body") : page.locator(options.scope).first();
           if (options.scope !== undefined && (await bounded(target.count(), project.timeout, "busy", stopped(project.timeout, `looked for ${options.scope}`))) === 0) {
-            add("expect", `Nothing on the page matches ${options.scope}.`);
-          } else {
-            try {
-              const outline = outlineOf(await target.ariaSnapshot({ timeout: 10_000 }), { origin, ...(options.lines === undefined ? {} : { lines: options.lines }) });
-              observation.outline = outline.lines;
-              observation.outlineFull = outline.full;
-            } catch (error) {
-              notes.push(`The outline could not be read: ${firstLine(error)}`);
-            }
+            missingScope = options.scope;
+            return;
+          }
+          try {
+            const outline = outlineOf(await target.ariaSnapshot({ timeout: 10_000 }), { origin, ...(options.lines === undefined ? {} : { lines: options.lines }) });
+            observation.outline = outline.lines;
+            observation.outlineFull = outline.full;
+          } catch (error) {
+            captureNotes.push(`The outline could not be read: ${firstLine(error)}`);
           }
           const picture = options.directory === undefined ? null : join(options.directory, `${state.name}.${view.name}.png`);
           if (options.directory !== undefined) mkdirSync(options.directory, { recursive: true });
@@ -747,7 +753,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
               observation.picture = picture;
             } catch (error) {
               if (error instanceof Overdue) throw error;
-              notes.push(`No picture was taken: ${firstLine(error)}`);
+              captureNotes.push(`No picture was taken: ${firstLine(error)}`);
             }
           }
         };
@@ -811,6 +817,10 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
               await snapshot();
               inspection = await measure();
             }
+          } catch (error) {
+            if (error instanceof Overdue) throw error;
+            // A clean first read says nothing about the replacement page.
+            throw new Overdue("busy", `The final layout could not be verified: ${firstLine(error)}`);
           } finally {
             // What the checks found stands even if the page stops answering while it settles.
             observation.title = inspection.title;
@@ -866,6 +876,9 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
       } catch (error) {
         if (!(error instanceof Overdue)) throw error;
         add(error.kind, error.message);
+      } finally {
+        if (missingScope !== undefined) add("expect", `Nothing on the page matches ${missingScope}.`);
+        notes.push(...captureNotes);
       }
 
       const expected = state.status;

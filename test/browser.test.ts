@@ -389,6 +389,20 @@ export default {
       Object.defineProperty(fonts, "ready", { configurable: true, get() {
         delete fonts.ready;
         section.hidden = false;
+        section.id = "prices";
+        return fonts.ready;
+      } });
+    }) },
+    unreadable: { url: "/delayed", expect: (page) => page.evaluate(() => {
+      const fonts = document.fonts;
+      Object.defineProperty(fonts, "ready", { configurable: true, get() {
+        delete fonts.ready;
+        const section = document.querySelector("section");
+        section.hidden = false;
+        section.getBoundingClientRect = function () {
+          delete section.getBoundingClientRect;
+          throw new Error("Layout was replaced");
+        };
         return fonts.ready;
       } });
     }) },
@@ -417,6 +431,16 @@ export default {
     assert.equal(decodePng(readFileSync(look.fullPicture!)).height, look.page.height);
     assert.ok(look.boxes.some((box) => box.key.includes("Company address") && box.y > 1200));
     assert.equal(ran.status, 1);
+    const unreadable = messages(looks, "unreadable", "phone");
+    assert.equal(unreadable.length, 1, unreadable.join("\n"));
+    assert.match(unreadable[0]!, /^busy: .*Layout was replaced/u);
+    assert.equal(looks.find(({ state }) => state === "unreadable")!.fullPicture, null);
+    const scoped = await vlint(["look", "catalog", "--in", "#prices", "--json"], copy, 60_000);
+    const result = JSON.parse(scoped.out) as { looks: Observation[] };
+    assert.deepEqual(kinds(result.looks, "catalog", "phone"), ["contrast"]);
+    assert.ok(result.looks[0]!.outline.join("\n").includes("Unclear price"));
+    assert.ok(result.looks[0]!.picture);
+    assert.deepEqual(result.looks[0]!.notes, []);
   });
 
   test("gives a request started late as long as the first ones had, and reports one still open after that", async () => {
