@@ -844,9 +844,11 @@ describe("docs", () => {
     assert.deepEqual(bullets.flatMap((m) => names(m[1]!)).sort(), reference.flatMap(names).sort());
   });
 
-  test("the README installs and verifies the release that package.json names", () => {
+  test("the README and citation name the release in package.json", () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
     const { version } = JSON.parse(read("../package.json")) as { version: string };
+    const citation = [...read("../CITATION.cff").matchAll(/^version: "([^"]+)"$/gmu)];
+    assert.deepEqual(citation.map((match) => match[1]), [version], "CITATION.cff must name the package version");
     const readme = read("../README.md");
     const tarball = `https://github.com/vaportown/vlint/releases/download/v${version}/vaportown-vlint-${version}.tgz`;
     for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} vaportown-vlint-${version}.tgz -R vaportown/vlint\n`]) {

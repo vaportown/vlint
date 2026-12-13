@@ -26,7 +26,7 @@ When the project has `vlint.journeys.json`, start with `vlint map`. Use `vlint m
 3. If the project names states, run `vlint snap` before an edit and `vlint diff` afterward. Inspect changes to layout, the outline, and findings.
 4. Run `vlint check` on the named states before handing off. Exit `0` means the views checked had no unaccepted findings. Read the notes and any skipped states.
 
-Run vlint through the project's package runner (`bunx --no-install vlint`, `npx vlint`). It brings and verifies its own browser, so do not start Chrome yourself.
+Run vlint through the project's package runner (`bunx --no-install vlint` or `npx vlint`). For browser checks, vlint looks for Playwright in the project first, then beside vlint. Install Chromium with that version of Playwright. vlint verifies the executable path and launch flags and refuses installed Google Chrome.
 
 ## Reading a look
 
@@ -58,12 +58,12 @@ browser: Chromium 158.0.8127.18, playwright-core 1.65.0, …
 - **The header** gives the address, status, title and page size. A page wider than the view means it scrolls sideways.
 - **The findings** are the point. Each one names the element (`at …`) and says by how much it is wrong. [`docs/findings.md`](../../docs/findings.md) says how each kind is decided. When one faint colour is used in many places, vlint names the first ten texts and counts the rest: fix the colour where it is defined, then look again.
 - **Notes** say what a look had to leave out, such as the part of a very long page below its first 40 screens. `vlint check` prints them under their state, passing or not, and counts them in its last line.
-- **The outline** is what a screen reader would hear. Each line maps onto `getByRole(role, { name })`. Check copy, headings, labels and order here rather than in a picture.
+- **The outline** summarizes Playwright's accessibility snapshot. Use roles and names to find controls and review heading order. vlint can shorten names and group repeated items. To check what a screen reader announces, test with that screen reader.
 - **The layout** lists boxes with their sizes and positions in CSS pixels, with how the children of each are arranged. Check alignment, wrapping and stacking here.
 - **The pictures** are for what words cannot carry, such as a gradient, an illustration or whether something looks right at all.
 - **Exit codes.** A completed `vlint look` exits with `0` even when it prints findings. `vlint check` exits with `1` for unaccepted findings. A failed `vlint walk` replay also exits with `1`. Invalid arguments or configuration errors exit with `2`, and runtime errors exit with `3`.
 
-`--json` gives the same thing as data. `--in "<selector>"` narrows a look to part of the page, and `--full` prints a long outline in full.
+`--json` prints the report as data. `--in "<selector>"` narrows a look to part of the page. `--full` removes the outline's line limit. Long names can appear abbreviated in either mode.
 
 ## Getting to a state
 
@@ -78,7 +78,7 @@ Prefer a named state in `vlint.config.ts`, so the next look is one command:
 ```
 
 - Name states after visual risks: typical, empty, overflowing, failed. Do not name one for every route.
-- Every request the page makes needs a reply, an `allow` or a `block`. An `outside` finding names the host that is missing one.
+- For direct HTTP requests to the app, vlint checks replies and then blocks before asking the app. On a deployment, vlint skips replies for the app. For other hosts, choose a reply, `block`, or `allow`. An `outside` finding names the unexpected host.
 - A reply cannot answer where a redirect leads, because the browser follows redirects without asking. When an `outside` finding says a redirect was stopped, give the address that redirected a reply.
 - An error status that the world is told to give is the state itself. vlint reports how the page handles it, not the error.
 - For calls made by the app's server, use `upstreams` and pass `{upstream.NAME}` to the app in `app.env`.

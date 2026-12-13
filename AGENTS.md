@@ -12,13 +12,21 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Run `cumulus affected --since origin/main` and `cumulus candidates` before handing off changes. [Cumulus](https://github.com/vaportown/cumulus) links the implementation to the README, recipes, and skill. Use `cumulus explain vlint.findings` for the fixture review or substitute `vlint.captures`, `vlint.exits`, or `vlint.journeys` for the other procedures.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.6 or later to trace changes to the README, guides, and skill.
 
-Run `node --test test/journeys.test.ts` to validate the recipe. Its test reads the JSON block as data and runs `map` in a temporary directory. Never execute a replay command copied from documentation.
+```sh
+cumulus affected --since origin/main --summary
+cumulus candidates --uncovered
+cumulus explain vlint.journeys
+cumulus chunks vlint.journeys --jsonl
+```
 
-CI runs `cumulus check --require-reviews --summary`. Verify the examples again if a review is missing or due, or if its inputs change. Use the pinned browser before recording support.
+1. Substitute each affected ID in the last two commands. Compare the passages with the named sources. Distinguish the skill in this checkout from the copy in a published tarball.
+2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Run `cumulus test --json` and compare the exact IDs. An outdated edit needs a new example against the current source.
+3. Verify each changed or overdue claim. For the recipe, run `node --test test/journeys.test.ts`. It reads the example as data and runs `map` in a temporary directory. Never execute a replay command copied from documentation. For browser observations, use the pinned browser and record its version.
+4. Run `cumulus record ID supported --evidence "Revision, command, and observed result" > review.next.json` with your findings. Inspect the diff before replacing `cumulus.reviews.json`. Redirecting over the input erases it.
 
-Write the result of `cumulus record vlint.findings supported --evidence "…"` to a separate file. Include the command, browser version, and observed result in the evidence. Inspect the diff before replacing `cumulus.reviews.json` and rerun the CI command. Redirecting into the original file erases its contents before Cumulus can read them.
+CI runs `cumulus test` and `cumulus check --require-reviews --summary`. A selector test measures which reviews reopen. The review records explain what you verified.
 
 ## User journeys
 
@@ -60,4 +68,4 @@ From the repository root, `node src/cli.ts map` lists each goal, starting fixtur
 
 - Work on a branch and open a pull request to `main`. The `Required` check must pass. Squash-merge it.
 - `dist/` is never committed. The release workflow builds it.
-- To release, bump `version` in `package.json` in the pull request, and change the release address and the `verify-asset` command in `README.md` to match; a unit test checks that they agree. Once CI passes on `main`, `auto-tag` tags the version and `release` publishes an immutable GitHub release with the packed tarball as its one asset. GitHub records the SHA-256 of the asset.
+- To release, bump `version` in `package.json` and `CITATION.cff` together. Update both install commands and `gh release verify-asset` in `README.md`. A unit test compares each version with the package. Before tagging, inspect a local `npm pack --ignore-scripts` tarball and record it as a candidate in Cumulus. Once CI passes on `main`, `auto-tag` tags the version and `release` publishes an immutable GitHub release with the packed tarball as its one asset. GitHub records the SHA-256 of the asset.

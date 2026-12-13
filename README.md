@@ -21,7 +21,7 @@ Read the full guides, findings reference, and agent docs at **[vapor.town/vlint]
 Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
 
 ```sh
-npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.0/vaportown-vlint-0.9.0.tgz playwright-core
+npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.1/vaportown-vlint-0.9.1.tgz playwright-core
 npx playwright-core install chromium
 npx vlint look http://127.0.0.1:3000/ --at phone
 ```
@@ -104,7 +104,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 | Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `band-alignment`, `floating-footer`, `detached-heading`, `small-target`, `image`, `blank` |
 | What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as vlint scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
-| Roles, names, and the document | Each control's role and accessible name, which vlint also prints as the outline, and the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
+| Roles, names, and the document | The outline summarizes roles and names from Playwright's accessibility snapshot. vlint also checks the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
 | The console and the network | Every error logged and every request made, until the network has been quiet for 200 ms or 5 seconds have passed. | `console`, `request`, `outside`, `load`, `busy` |
 
 Your own checks add the last two kinds, `expect` and `steps`.
@@ -259,7 +259,7 @@ pictures: .vlint/look/home.desktop.png (first screen), .vlint/look/home.desktop.
 vlint needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
 
 ```sh
-bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.0/vaportown-vlint-0.9.0.tgz playwright-core
+bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.1/vaportown-vlint-0.9.1.tgz playwright-core
 bunx --no-install playwright-core install chromium
 ```
 
@@ -377,7 +377,7 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 
 | Command | What it does |
 | --- | --- |
-| `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns; `@file.js` reads that code from a file. `--full` prints the whole outline. |
+| `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns. `@file.js` reads that code from a file. `--full` removes the outline's line limit. Long names can appear abbreviated in either mode. |
 | `vlint check [state…]` | Checks the named states through their configured views. Omit the names to select all states. Review any skipped states in the report. |
 | `vlint snap [state…]` | Saves a snapshot of the named states before an edit. |
 | `vlint diff [state…]` | Compares the named states with their snapshots after the edit. Reports views that lack a snapshot. |
@@ -455,12 +455,12 @@ Other settings: `tapTarget` (default 24), `timeout` (default 30000), `settle` (d
 
 ### The browser
 
-vlint runs the Chromium that your project's own `playwright-core` installed, in headless mode. Before launching, it:
+vlint looks for Playwright in your project first, then beside vlint. It starts that version's Chromium in headless mode. Before launch, vlint performs these checks.
 
-- resolves the executable and follows symlinks
-- refuses any path into an installed Google Chrome
-- requires the file to sit in Playwright's versioned browser directory
-- learns Playwright's default switches for that version without starting a browser, by pointing Playwright at a script that writes down its arguments
+- It follows symlinks to resolve the executable.
+- It rejects paths into an installed copy of Google Chrome.
+- It requires the executable to stay in Playwright's versioned browser directory.
+- It learns Playwright's default switches by pointing Playwright at a script that records the arguments without starting a browser.
 
 It then launches with:
 
@@ -468,7 +468,9 @@ It then launches with:
 - `--mute-audio`
 - the closed world: a proxy that refuses everything, bypassed only for the app on its own port and for the allowed hosts; a host-resolver rule that lets no other name resolve; and WebRTC held to proxied connections, which that proxy refuses
 
-After launch, vlint reads `Browser.getBrowserCommandLine` and refuses to continue unless the running browser has every one of these. Every run ends with a receipt line. `vlint doctor` shows the same receipt and tries the closed world: a throwaway app must answer, while another port on this machine, an IP address, an outside host, and a WebRTC connection must each be stopped.
+After launch, vlint reads `Browser.getBrowserCommandLine` to verify the executable and required switches. The text reports for `vlint look` and `vlint check` end with the Chromium version, Playwright version, and executable path.
+
+`vlint doctor` starts Chromium and tests the closed world. A temporary app must answer. The browser must block another local port, an IP address, an outside host, and a WebRTC connection.
 
 vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests run on 1.58.2, 1.62.1, and 1.65.0.
 
@@ -499,14 +501,14 @@ vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser te
 - **vlint does the waiting, and every wait has a limit.** In a study of 235 flaky UI tests from 62 web and Android projects, 45.1% came from a test that did not wait properly for something asynchronous ([Romano et al., ICSE 2021](https://arxiv.org/abs/2103.02669)). A state has no sleeps to write: vlint waits for 200 ms of network quiet and then 120 ms of stillness. By default it reports what is still open after 5 seconds as `busy`, and each part of a look stops at 30 seconds.
 - **Nothing runs inside your app.** vlint's predecessor asked an app to route its outside calls through a port, write adapters, and ship a second build. It carried 18,445 lines of source and 15,786 of tests ([From Direct to vlint](docs/from-direct.md)). vlint is about 6,000 lines, and a first look needs no config.
 - **No pixel baselines in CI.** [Playwright's guide](https://playwright.dev/docs/test-snapshots) warns that rendering varies with the host's operating system, version, settings, hardware, power source, and headless mode. `vlint check` compares a page with rules, not with an earlier picture, so there is no baseline to store or approve. `vlint snap` and `vlint diff` keep their files in `.vlint/`, which ignores itself in git, for the length of one change.
-- **One browser, launched one way.** vlint runs the Chromium that your project's pinned Playwright installed and refuses an installed, auto-updating Chrome, so the browser changes only when your pin does. Every run prints the browser and version it used.
+- **Browser selection.** Pin Playwright and install its Chromium to choose the browser version. vlint checks the executable path and refuses installed Google Chrome.
 
 ## Verification
 
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.9.0 vaportown-vlint-0.9.0.tgz -R vaportown/vlint
+gh release verify-asset v0.9.1 vaportown-vlint-0.9.1.tgz -R vaportown/vlint
 ```
 
 <!-- watch[vlint.findings] -->

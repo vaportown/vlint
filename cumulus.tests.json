@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "cases": {
+    "browser.cleanup": {
+      "path": "src/browser.ts",
+      "before": "for (const context of browser.contexts())",
+      "after": "for (const context of browser.contexts().reverse())",
+      "expect": []
+    },
+    "browser.install": {
+      "path": "src/browser.ts",
+      "before": "executablePath: executable,",
+      "after": "executablePath: playwright.chromium.executablePath(),",
+      "expect": ["vlint.browser"]
+    },
+    "browser.lookup": {
+      "path": "src/browser.ts",
+      "before": "for (const base of [from, import.meta.dirname])",
+      "after": "for (const base of [import.meta.dirname, from])",
+      "expect": ["vlint.browser", "vlint.install"]
+    },
+    "browser.reporting": {
+      "path": "src/report.ts",
+      "before": "out.push(receiptLine(options.receipt));",
+      "after": "",
+      "expect": ["vlint.browser"]
+    },
+    "browser.switches": {
+      "path": "src/browser.ts",
+      "before": "problems = checkCommandLine(argv, executable, plan.features, options.args);",
+      "after": "problems = [];",
+      "expect": ["vlint.browser"]
+    },
+    "browser.symlink": {
+      "path": "src/browser.ts",
+      "before": "rejectInstalledChrome(executable);",
+      "after": "",
+      "expect": ["vlint.browser"]
+    },
+    "capture.background": {
+      "path": "src/observe.ts",
+      "before": "\"websocket\", \"eventsource\", \"media\", \"ping\"",
+      "after": "\"websocket\", \"media\", \"ping\"",
+      "expect": ["vlint.findings"]
+    },
+    "capture.clip": {
+      "path": "src/observe.ts",
+      "before": "Math.min(inspection.page.height, TALLEST)",
+      "after": "inspection.page.height",
+      "expect": ["vlint.captures", "vlint.findings"]
+    },
+    "capture.height": {
+      "path": "src/observe.ts",
+      "before": "const TALLEST = 12_000;",
+      "after": "const TALLEST = 8_000;",
+      "expect": ["vlint.captures", "vlint.findings"]
+    },
+    "check.findings": {
+      "path": "src/cli.ts",
+      "before": "return summary.ok ? 0 : 1;",
+      "after": "return 0;",
+      "expect": ["vlint.exits"]
+    },
+    "check.label": {
+      "path": "src/report.ts",
+      "before": "Look closer: vlint look",
+      "after": "Inspect: vlint look",
+      "expect": []
+    },
+    "cli.help": {
+      "path": "src/cli.ts",
+      "before": "Count steps and images per command",
+      "after": "Count steps and captures per command",
+      "expect": []
+    },
+    "grouping.check": {
+      "path": "src/report.ts",
+      "before": "nameFew(open, sameColours)",
+      "after": "nameFew(open, () => null)",
+      "expect": ["vlint.grouping"]
+    },
+    "grouping.format": {
+      "path": "src/observe.ts",
+      "before": "${problem.sample.text}\" has ${problem.ratio}",
+      "after": "${problem.sample.text}\" shows ${problem.ratio}",
+      "expect": ["vlint.findings", "vlint.grouping"]
+    },
+    "grouping.limit": {
+      "path": "src/report.ts",
+      "before": "const NAMED = 10;",
+      "after": "const NAMED = 20;",
+      "expect": ["vlint.grouping"]
+    },
+    "grouping.look": {
+      "path": "src/report.ts",
+      "before": "nameFew(open, colours)",
+      "after": "nameFew(open, () => null)",
+      "expect": ["vlint.grouping"]
+    },
+    "grouping.requests": {
+      "path": "src/report.ts",
+      "before": "\"request\")];",
+      "after": "\"HTTP request\")];",
+      "expect": []
+    },
+    "install.ci": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: Set up Cumulus",
+      "after": "name: Install Cumulus",
+      "expect": []
+    },
+    "install.citation": {
+      "path": "CITATION.cff",
+      "before": "type: software\nversion:",
+      "after": "type: software\nseries:",
+      "expect": ["vlint.install"]
+    },
+    "install.cli": {
+      "path": "package.json",
+      "before": "\"vlint\": \"./dist/cli.js\"",
+      "after": "\"vlint\": \"./dist/main.js\"",
+      "expect": ["vlint.install", "vlint.legacy"]
+    },
+    "install.keywords": {
+      "path": "CITATION.cff",
+      "before": "- visual-linting",
+      "after": "- visual-testing",
+      "expect": []
+    },
+    "install.matrix": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- { os: ubuntu-24.04, playwright: \"1.58.2\" }",
+      "after": "- { os: ubuntu-24.04, playwright: \"1.61.0\" }",
+      "expect": ["vlint.install"]
+    },
+    "install.metadata": {
+      "path": "package.json",
+      "before": "\"homepage\": \"https://vapor.town/vlint/\"",
+      "after": "\"homepage\": \"https://vapor.town/tools/vlint/\"",
+      "expect": []
+    },
+    "install.node": {
+      "path": "package.json",
+      "before": "\"node\": \">=22.18\"",
+      "after": "\"node\": \">=24\"",
+      "expect": ["vlint.install"]
+    },
+    "install.peer": {
+      "path": "package.json",
+      "before": "\"playwright-core\": \">=1.58\"",
+      "after": "\"playwright-core\": \">=1.64\"",
+      "expect": ["vlint.install"]
+    },
+    "install.skill": {
+      "path": "package.json",
+      "before": "[\"dist\", \"skills\", \"docs\"]",
+      "after": "[\"dist\", \"docs\"]",
+      "expect": ["vlint.install"]
+    },
+    "install.skill-name": {
+      "path": "skills/vlint/SKILL.md",
+      "before": "name: vlint",
+      "after": "name: check-ui",
+      "expect": ["vlint.install"]
+    },
+    "install.skill-tip": {
+      "path": "skills/vlint/SKILL.md",
+      "before": "Do not read every picture.",
+      "after": "Read the findings before choosing pictures.",
+      "expect": []
+    },
+    "legacy.alias": {
+      "path": "package.json",
+      "before": "\"ra\": \"./dist/cli.js\"",
+      "after": "\"ra\": \"./dist/legacy.js\"",
+      "expect": ["vlint.legacy"]
+    },
+    "legacy.dir": {
+      "path": "src/run.ts",
+      "before": "legacy ? \".ra\" : \".vlint\"",
+      "after": "legacy ? \".ra\" : \".screenshots\"",
+      "expect": ["vlint.legacy", "vlint.journeys"]
+    },
+    "legacy.env": {
+      "path": "src/journeys.ts",
+      "before": ", RA_WALK_DIR: output",
+      "after": "",
+      "expect": ["vlint.journeys", "vlint.legacy"]
+    },
+    "legacy.preference": {
+      "path": "src/config.ts",
+      "before": "[\"vlint\", \"ra\"].flatMap",
+      "after": "[\"ra\", \"vlint\"].flatMap",
+      "expect": ["vlint.legacy"]
+    },
+    "look.status": {
+      "path": "src/cli.ts",
+      "before": "return 0;\n  });\n}\n\nfunction selected(",
+      "after": "return 1;\n  });\n}\n\nfunction selected(",
+      "expect": ["vlint.exits"]
+    },
+    "map.config": {
+      "path": "src/cli.ts",
+      "before": "const [command, ...rest] = positionals;",
+      "after": "const [command, ...rest] = positionals;\n  await loadProject();",
+      "expect": ["vlint.journeys"]
+    },
+    "map.summary": {
+      "path": "src/cli.ts",
+      "before": "summary: { type: \"boolean\" },",
+      "after": "",
+      "expect": ["vlint.journeys"]
+    },
+    "outline.comment": {
+      "path": "src/outline.ts",
+      "before": "The most lines to print.",
+      "after": "Maximum number of output lines.",
+      "expect": []
+    },
+    "outline.flag": {
+      "path": "src/cli.ts",
+      "before": "full: { type: \"boolean\" },",
+      "after": "",
+      "expect": ["vlint.outline"]
+    },
+    "outline.full": {
+      "path": "src/cli.ts",
+      "before": "lines: flags.full === true ? Infinity : 60",
+      "after": "lines: 60",
+      "expect": ["vlint.outline"]
+    },
+    "outline.group": {
+      "path": "src/outline.ts",
+      "before": "[Infinity, 12, 6, 3, 2]",
+      "after": "[Infinity]",
+      "expect": ["vlint.outline"]
+    },
+    "outline.input": {
+      "path": "src/observe.ts",
+      "before": "await target.ariaSnapshot({ timeout: 10_000 })",
+      "after": "await target.innerText()",
+      "expect": ["vlint.findings", "vlint.outline"]
+    },
+    "outline.layout": {
+      "path": "src/report.ts",
+      "before": "out.push(\"\", \"layout\");",
+      "after": "out.push(\"\", \"page layout\");",
+      "expect": []
+    },
+    "outline.name": {
+      "path": "src/outline.ts",
+      "before": "clip(node.name, 90)",
+      "after": "node.name",
+      "expect": ["vlint.outline"]
+    },
+    "replay.checkpoint": {
+      "path": "vlint.journeys.json",
+      "before": "02-recipe.png",
+      "after": "02-recipe.webp",
+      "expect": ["vlint.journeys"]
+    },
+    "replay.empty": {
+      "path": "src/journeys.ts",
+      "before": " || stat.size === 0",
+      "after": "",
+      "expect": ["vlint.exits", "vlint.journeys"]
+    },
+    "replay.example": {
+      "path": "vlint.journeys.json",
+      "before": "\"cwd\": \"site\"",
+      "after": "\"cwd\": \".\"",
+      "expect": ["vlint.journeys"]
+    },
+    "replay.group": {
+      "path": "src/journeys.ts",
+      "before": "const key = JSON.stringify([directory, run]);",
+      "after": "const key = JSON.stringify(run);",
+      "expect": ["vlint.journeys"]
+    },
+    "replay.image": {
+      "path": "site/vlint.config.ts",
+      "before": "01-agent-guide.png",
+      "after": "agent-guide.png",
+      "expect": ["vlint.journeys"]
+    },
+    "replay.label": {
+      "path": "src/journeys.ts",
+      "before": "Evidence (${durationMs} ms)",
+      "after": "Results (${durationMs} ms)",
+      "expect": []
+    },
+    "replay.signal": {
+      "path": "src/journeys.ts",
+      "before": "active.kill(signal);",
+      "after": "active.kill();",
+      "expect": []
+    },
+    "replay.status": {
+      "path": "src/journeys.ts",
+      "before": "done(code === 0 ? null",
+      "after": "done(code !== null ? null",
+      "expect": ["vlint.exits", "vlint.journeys"]
+    },
+    "replay.title": {
+      "path": "vlint.journeys.json",
+      "before": "Find how to give an agent a user journey",
+      "after": "Give an agent a user journey",
+      "expect": []
+    },
+    "replay.views": {
+      "path": "site/vlint.config.ts",
+      "before": "[\"desktop\", \"tablet\", \"phone\", \"phone.dark\", \"narrow\"]",
+      "after": "[\"phone\"]",
+      "expect": []
+    },
+    "requests.deploy": {
+      "path": "src/world.ts",
+      "before": "if (options.live === true && sameApp(url, origin))",
+      "after": "if (options.live === false && sameApp(url, origin))",
+      "expect": ["vlint.requests"]
+    },
+    "requests.order": {
+      "path": "src/world.ts",
+      "before": "if (matchesAny(world.block ?? [], method, url, origin)) return \"blocked\";\n  if (sameApp(url, origin)) return \"app\";",
+      "after": "if (sameApp(url, origin)) return \"app\";\n  if (matchesAny(world.block ?? [], method, url, origin)) return \"blocked\";",
+      "expect": ["vlint.requests"]
+    },
+    "requests.route": {
+      "path": "src/world.ts",
+      "before": "await decide(route);",
+      "after": "await route.continue();",
+      "expect": ["vlint.requests"]
+    },
+    "requests.websocket": {
+      "path": "src/world.ts",
+      "before": "type: \"websocket\"",
+      "after": "type: \"socket\"",
+      "expect": []
+    },
+    "views.default": {
+      "path": "src/config.ts",
+      "before": "? [\"desktop\", \"phone\"] : config.views.map",
+      "after": "? [\"desktop\", \"narrow\"] : config.views.map",
+      "expect": ["vlint.views"]
+    },
+    "views.flag": {
+      "path": "src/cli.ts",
+      "before": "at: { type: \"string\", multiple: true }",
+      "after": "at: { type: \"boolean\" }",
+      "expect": ["vlint.views"]
+    },
+    "views.locale": {
+      "path": "src/config.ts",
+      "before": "locale: config.locale ?? \"en-US\"",
+      "after": "locale: config.locale ?? \"en-GB\"",
+      "expect": []
+    },
+    "views.narrow": {
+      "path": "src/config.ts",
+      "before": "narrow: { width: 320",
+      "after": "narrow: { width: 360",
+      "expect": ["vlint.views"]
+    },
+    "views.selection": {
+      "path": "src/cli.ts",
+      "before": "views(project, state, flags.at, \"first\")",
+      "after": "views(project, state, flags.at, \"all\")",
+      "expect": ["vlint.views"]
+    }
+  }
+}
