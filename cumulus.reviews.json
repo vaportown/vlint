@@ -20,8 +20,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a07aa3 the README parity test matched 27 kinds in 26 reference headings. The list, picture, fixture, inspection sources, and browser tests match 39abcd8. Its recorded macOS run with Playwright 1.65.0 and Chromium 158.0.8127.18 reproduced the seven pictured examples among 52 phone findings. All 48 browser tests passed in that run.",
-    "fingerprint": "508a1ebd0e3a85ba7f870174acb5aed6f6e9288d173474ee5d0827df11b09e1b"
+    "evidence": "At 6c184ff with patch abfda6bb, the README parity test matched 27 kinds. All 49 browser tests passed with Playwright 1.65.0 and Chromium 158.0.8127.18. The broken phone fixture returned 52 findings including the seven illustrated cases. A late replacement kept genuine low contrast, and an interrupted recheck reported a busy page.",
+    "fingerprint": "fd73bd86ad07b6c29dda7fbb287687155e25e58357a62d4effa996a1a39c4e88"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -50,8 +50,8 @@
   "vlint.outline": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The two outline unit tests passed. The packed 0.9.1 candidate summarized a synthetic main, heading, button, and 90 list items in 16 lines at the CLI limit of 60. Infinity gave 93 lines. The 140-character name shortened to 89 characters plus an ellipsis. observe passes the Playwright ariaSnapshot to outlineOf.",
-    "fingerprint": "1e9e3f01790a8ac18fab43e623c8e19c1db72e61cb2a33822ae64f8094adef28"
+    "evidence": "At 6c184ff with patch abfda6bb, both outline tests passed. The 60-line CLI limit folded 78 of 90 list items into a 15-line outline. Infinity gave 92 lines. A 140-character button label became 89 characters plus an ellipsis. The scoped browser test found the newly mounted price in the outline and replaced the missing-selector diagnostic.",
+    "fingerprint": "16a8feb44ba97bccb2318deae66c443decf376d6c79db0d9ca9a7a6cd3b9d253"
   },
   "vlint.requests": {
     "assessment": "supported",

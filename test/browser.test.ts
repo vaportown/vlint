@@ -364,6 +364,85 @@ describe("vlint check on the fixture site", () => {
 });
 
 describe("the wait for a page to settle", () => {
+  test("samples the loaded page after a late layout change and keeps genuine contrast failures", async () => {
+    const copy = copySite();
+    writeFileSync(
+      join(copy, "delayed.html"),
+      html("Catalog", `
+        <section hidden style="height:1200px;background:#0b0c0e">
+          <p style="margin:0;padding-top:1050px;color:#181818">Unclear price</p>
+        </section>
+        <footer style="color:#171614;background:white;padding:24px">Company address</footer>
+      `),
+    );
+    // Resolve a pending route when the browser checks its fonts after measuring
+    // the shell. This keeps the layout change independent of machine speed.
+    writeFileSync(join(copy, "vlint.config.ts"), `
+export default {
+  app: { static: "." },
+  views: ["phone"],
+  states: {
+    catalog: { url: "/delayed", expect: (page) => page.evaluate(() => {
+      const section = document.querySelector("section");
+      if (!section.hidden) throw new Error("The expectation ran twice.");
+      const fonts = document.fonts;
+      Object.defineProperty(fonts, "ready", { configurable: true, get() {
+        delete fonts.ready;
+        section.hidden = false;
+        section.id = "prices";
+        return fonts.ready;
+      } });
+    }) },
+    unreadable: { url: "/delayed", expect: (page) => page.evaluate(() => {
+      const fonts = document.fonts;
+      Object.defineProperty(fonts, "ready", { configurable: true, get() {
+        delete fonts.ready;
+        const section = document.querySelector("section");
+        section.hidden = false;
+        section.getBoundingClientRect = function () {
+          delete section.getBoundingClientRect;
+          throw new Error("Layout was replaced");
+        };
+        return fonts.ready;
+      } });
+    }) },
+    moving: { url: "/delayed", expect: (page) => page.evaluate(() => {
+      const ready = document.fonts.ready;
+      Object.defineProperty(document.fonts, "ready", { get() {
+        document.body.style.minHeight = document.documentElement.scrollHeight + 200 + "px";
+        return ready;
+      } });
+    }) },
+  },
+};
+`);
+    const ran = await vlint(["check", "--json"], copy, 60_000);
+    assert.ok(ran.out.startsWith("{"), ran.err);
+    const { looks } = JSON.parse(ran.out) as { looks: Observation[] };
+    const said = messages(looks, "catalog", "phone");
+    assert.equal(said.length, 1, said.join("\n"));
+    assert.match(said[0]!, /^contrast: "Unclear price"/u);
+    const moving = messages(looks, "moving", "phone");
+    assert.equal(moving.length, 1, moving.join("\n"));
+    assert.match(moving[0]!, /^busy: The page changed size/u);
+    const look = looks.find(({ state }) => state === "catalog")!;
+    assert.ok(look.page.height > 1200);
+    assert.ok(look.outline.join("\n").includes("Unclear price"));
+    assert.equal(decodePng(readFileSync(look.fullPicture!)).height, look.page.height);
+    assert.ok(look.boxes.some((box) => box.key.includes("Company address") && box.y > 1200));
+    assert.equal(ran.status, 1);
+    const unreadable = messages(looks, "unreadable", "phone");
+    assert.equal(unreadable.length, 1, unreadable.join("\n"));
+    assert.match(unreadable[0]!, /^busy: .*Layout was replaced/u);
+    assert.equal(looks.find(({ state }) => state === "unreadable")!.fullPicture, null);
+    const scoped = await vlint(["look", "catalog", "--in", "#prices", "--json"], copy, 60_000);
+    const result = JSON.parse(scoped.out) as { looks: Observation[] };
+    assert.deepEqual(kinds(result.looks, "catalog", "phone"), ["contrast"]);
+    assert.ok(result.looks[0]!.outline.join("\n").includes("Unclear price"));
+    assert.ok(result.looks[0]!.picture);
+    assert.deepEqual(result.looks[0]!.notes, []);
+  });
+
   test("gives a request started late as long as the first ones had, and reports one still open after that", async () => {
     const copy = copySite();
     // One request is always open here, but none for long: each is answered in 300ms, and the next starts at once.
