@@ -841,6 +841,13 @@
       "expect": ["vlint.busy", "vlint.findings"],
       "expectBroken": []
     },
+    "busy.assertion-capture": {
+      "path": "src/observe.ts",
+      "before": "await snapshot();\n        const inspectOptions: InspectOptions = {",
+      "after": "const inspectOptions: InspectOptions = {",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
     "busy.snapshot": {
       "path": "src/observe.ts",
       "before": "observation.picture = null;",

@@ -364,8 +364,14 @@ describe("vlint check on the fixture site", () => {
 });
 
 describe("the wait for a page to settle", () => {
-  test("samples the loaded page after a late layout change and keeps genuine contrast failures", async () => {
+  test("captures a fixed dialog after assertions and remeasures a late layout change", async () => {
     const copy = copySite();
+    writeFileSync(join(copy, "shortcuts.html"), html("Help", `
+      <section hidden role="dialog" aria-label="Keyboard shortcuts" aria-modal="true"
+               style="position:fixed;inset:0;background:#121212;color:white">
+        <h2>Keyboard shortcuts</h2>
+      </section>
+    `));
     writeFileSync(
       join(copy, "delayed.html"),
       html("Catalog", `
@@ -378,10 +384,28 @@ describe("the wait for a page to settle", () => {
     // Resolve a pending route when the browser checks its fonts after measuring
     // the shell. This keeps the layout change independent of machine speed.
     writeFileSync(join(copy, "vlint.config.ts"), `
+// Finish a pending step as the assertion begins. The dialog changes no page dimensions.
+const dialog = {
+  url: "/shortcuts",
+  steps: (page) => page.evaluate(() => {
+    if (window.pending) throw new Error("The step ran twice.");
+    window.pending = () => { document.querySelector("section").hidden = false; };
+  }),
+  expect: async (page, { state }) => {
+    await page.evaluate(() => {
+      if (!document.querySelector("section").hidden) throw new Error("The expectation ran twice.");
+      window.pending();
+    });
+    await page.getByRole("dialog", { name: "Keyboard shortcuts" }).waitFor();
+    if (state === "failed") throw new Error("Wrong shortcut.");
+  }
+};
 export default {
   app: { static: "." },
   views: ["phone"],
   states: {
+    shortcuts: dialog,
+    failed: dialog,
     catalog: { url: "/delayed", expect: (page) => page.evaluate(() => {
       const section = document.querySelector("section");
       if (!section.hidden) throw new Error("The expectation ran twice.");
@@ -419,6 +443,21 @@ export default {
     const ran = await vlint(["check", "--json"], copy, 60_000);
     assert.ok(ran.out.startsWith("{"), ran.err);
     const { looks } = JSON.parse(ran.out) as { looks: Observation[] };
+    assert.deepEqual(messages(looks, "shortcuts", "phone"), []);
+    assert.deepEqual(messages(looks, "failed", "phone"), ["expect: Wrong shortcut."]);
+    for (const name of ["shortcuts", "failed"]) {
+      const look = looks.find(({ state }) => state === name)!;
+      assert.deepEqual(look.page, look.viewport);
+      assert.ok(look.boxes.some((box) => box.key.includes("Keyboard shortcuts")));
+      for (const path of [look.fullPicture, look.picture]) {
+        assert.ok(path);
+        const { width, data } = decodePng(readFileSync(path));
+        const at = (200 * width + 8) * 4;
+        assert.deepEqual([...data.slice(at, at + 3)], [18, 18, 18], path);
+      }
+      assert.match(look.outline.join("\n"), /dialog "Keyboard shortcuts"/u);
+    }
+
     const said = messages(looks, "catalog", "phone");
     assert.equal(said.length, 1, said.join("\n"));
     assert.match(said[0]!, /^contrast: "Unclear price"/u);
@@ -548,6 +587,9 @@ export default defineConfig({
     assert.deepEqual(said("stuck"), ["steps: The steps for this state did not finish within 2s, so the look stopped there."]);
     assert.deepEqual(said("sleeper"), ["steps: The steps for this state did not finish within 2s, so the look stopped there."]);
     assert.deepEqual(said("waiting"), ["expect: The expect for this state did not finish within 2s, so the look stopped there."]);
+    assert.equal(look("waiting").picture, null);
+    assert.equal(look("waiting").fullPicture, null);
+    assert.deepEqual(look("waiting").outline, []);
     assert.deepEqual(said("moving"), []);
     assert.ok(look("moving").notes.includes("The page never stopped changing; it was looked at while still moving."), look("moving").notes.join("\n"));
     // What the checks found before the page stopped answering still stands.
