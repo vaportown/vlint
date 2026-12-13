@@ -1,8 +1,26 @@
 {
+  "vlint.captures": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "In src/observe.ts, TALLEST is 12,000. The clip caps the page height at that value for both captures passed to findLowContrast. Taller pages receive a note with the limit.",
+    "fingerprint": "03238e1aa33d52e38e415188b716c4a14793392a066a4255a27a4b72b90172d6"
+  },
+  "vlint.exits": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "On 1bf2c6c, CI job 150878989753 passed the rows fixture with Playwright 1.65.0 and its Chromium 158.0.8127.18 pin. Twelve contrast findings gave look 0 and check 1. The CLI skips local states on deployments. The journey tests returned 1 for failed replays and 2 for invalid input.",
+    "fingerprint": "4464d53257f008986b96801b5633238c32baca33bc669d5a268383d1c8b17b5f"
+  },
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-12",
     "evidence": "The README parity test matches 27 reference kinds, including expect and steps separately. On macOS with Playwright 1.65.0 and Chromium 158.0.8127.18, vlint look broken --at phone --json reproduced all seven pictured examples among 52 findings. All 48 browser tests passed.",
     "fingerprint": "408ccf52a4cbac82412662bc59e84250aec45b0d71a897ab1d409de6be18409f"
+  },
+  "vlint.journeys": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "bun run check passed all five journey tests. The recipe mapped reschedule-meeting with moved.png and restored.png without invoking the runner. Separate fixtures covered shared commands, failed replays, and missing or empty images.",
+    "fingerprint": "3508804f175d3eb28479ca4024a432c781084d8c49767366ed0d877ee888670f"
   }
 }

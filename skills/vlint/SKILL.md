@@ -19,12 +19,12 @@ Do not use vlint to test logic, to restate the implementation, or to check that 
 
 ## The loop
 
-When the project has `vlint.journeys.json`, start with `vlint map`. Choose the user's goal, read its starting fixture and expected results, then run `vlint walk <journey>` in the project's test environment. For a broader review, use `vlint map --summary` to inspect commands and steps without images. Pass several journey names to `vlint walk` to share identical replays. Open the checkpoint images in order to review the design. A replay failure identifies behavior to investigate in the listed sources. `vlint map <journey> --json` and `vlint walk <journey> --json` provide the same map and result for tools.
+When the project has `vlint.journeys.json`, start with `vlint map`. Use `vlint map --summary` to inspect commands and steps without images. Read the fixture and expected results before running `vlint walk <journey>` in a trusted checkout. Pass several names to share replays with the same command and working directory. Open the checkpoint images in order and compare each with the expected result. Add `--json` to read the map or result as data.
 
 1. `vlint states` lists the states the project names. Without a config, `vlint look http://127.0.0.1:3000/path` works on any running app.
 2. `vlint look <state> --at phone` shows one state. Read the findings, fix them, and look again. Use `--at phone,desktop` or `--at all` when more views matter.
-3. Before a change whose reach you cannot see, run `vlint snap`. After it, run `vlint diff`. It says which elements moved, resized, appeared or vanished, which outline lines changed, and which findings are new.
-4. Before handing off, run `vlint check`. Exit 0 means nothing is wrong in any state at any view.
+3. If the project names states, run `vlint snap` before an edit and `vlint diff` afterward. Inspect changes to layout, the outline, and findings.
+4. Run `vlint check` on the named states before handing off. Exit `0` means the views checked had no unaccepted findings. Read the notes and any skipped states.
 
 Run vlint through the project's package runner (`bunx --no-install vlint`, `npx vlint`). It brings and verifies its own browser, so do not start Chrome yourself.
 
@@ -61,7 +61,7 @@ browser: Chromium 158.0.8127.18, playwright-core 1.65.0, …
 - **The outline** is what a screen reader would hear. Each line maps onto `getByRole(role, { name })`. Check copy, headings, labels and order here rather than in a picture.
 - **The layout** lists boxes with their sizes and positions in CSS pixels, with how the children of each are arranged. Check alignment, wrapping and stacking here.
 - **The pictures** are for what words cannot carry, such as a gradient, an illustration or whether something looks right at all.
-- **Exit codes:** 0 fine; 1 `vlint check` found something; 2 the command or config is wrong; 3 the app or the browser could not run. The message says what to do.
+- **Exit codes.** A completed `vlint look` exits with `0` even when it prints findings. `vlint check` exits with `1` for unaccepted findings. A failed `vlint walk` replay also exits with `1`. Invalid arguments or configuration errors exit with `2`, and runtime errors exit with `3`.
 
 `--json` gives the same thing as data. `--in "<selector>"` narrows a look to part of the page, and `--full` prints a long outline in full.
 
