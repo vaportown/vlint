@@ -38,8 +38,8 @@
   "vlint.grouping": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.2 candidate passed the report tests for ten, eleven, and twelve matching texts, separate colours, accepted findings, and view sets. A local install with Chromium 158.0.8127.18 named ten texts and counted two more in look. Check returned exit 1 and kept all twelve contrast findings in JSON. The version edit only changed the findings URL.",
-    "fingerprint": "0296e8f46b4717c85401a5af2e11b07e178ebf96a8ef9934e6004890daf7818a"
+    "evidence": "The 0.9.3 report tests passed for ten, eleven, and twelve texts, separate colours, accepted findings, and view sets. I replayed the twelve-row fixture from Chromium 158.0.8127.18 through the packed reporter. The text named ten rows and counted two more. The check failed on all twelve JSON findings. Only the findings link changed in the skill.",
+    "fingerprint": "019a60928b71dbb3c09b5ffa4ce37daf98c18dd3d8a2db33deb5f51cecac15a0"
   },
   "vlint.image": {
     "assessment": "supported",
@@ -50,8 +50,8 @@
   "vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "I inspected the 0.9.2 candidate after npm pack --offline --ignore-scripts. Both install commands, CITATION.cff, and the findings link name 0.9.2. An offline install exposed both CLI names, the compiled CLI, and byte-identical README and skill files. The local consumer loaded playwright-core 1.65.0, a macOS CI version. The Linux jobs also cover 1.58.2 and 1.62.1.",
-    "fingerprint": "77c07f8298036e61187a40896fe0420a707aaceafec8595bbfae796e84294889"
+    "evidence": "I packed the 0.9.3 candidate twice with npm pack --offline --ignore-scripts and compared all 39 files with an offline install. Both CLI names reported 0.9.3 with and without the optional Playwright peer. The README commands, citation, and copied skill link match 0.9.3. The manifest requires Node 22.18 or later. loadPlaywright resolves the project peer, and CI covers 1.58.2, 1.62.1, and 1.65.0.",
+    "fingerprint": "b582724789c305c48e1da7da9ff5ffd5022ee42fb6492ff3da359768bf7368c0"
   },
   "vlint.journeys": {
     "assessment": "supported",

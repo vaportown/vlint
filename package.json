@@ -1,6 +1,6 @@
 {
   "name": "@vaportown/vlint",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "vlint is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, vlint walk runs your project’s UI tests and keeps their screenshots and logs.",
   "license": "MIT",
   "type": "module",
