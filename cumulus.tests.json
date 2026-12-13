@@ -1,6 +1,111 @@
 {
   "version": 1,
   "cases": {
+    "guide.minimum": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "0.7 or later",
+      "after": "0.6 or later",
+      "expect": ["review.commands"]
+    },
+    "guide.inline-test": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus test --json",
+      "after": "cumulus test --json --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.ci-test-prose": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "CI runs `cumulus test",
+      "after": "CI runs `cumulus test --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.record": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus record ID supported",
+      "after": "cumulus record ID supported --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.redirect": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "> review.next.json",
+      "after": "> cumulus.reviews.json",
+      "expect": ["review.commands"]
+    },
+    "guide.affected": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus affected --since origin/main --selectors",
+      "after": "cumulus affected --since origin/main --selectors --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.candidates": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus candidates --uncovered",
+      "after": "cumulus candidates --uncovered --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.explain": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus explain vlint.journeys",
+      "after": "cumulus explain vlint.journeys --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.chunks": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus chunks vlint.journeys --jsonl",
+      "after": "cumulus chunks vlint.journeys --jsonl --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.ci-prose": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "`cumulus check --require-reviews --summary",
+      "after": "`cumulus check --require-reviews --summary --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.fixture": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "look broken --at phone",
+      "after": "look broken --at desktop",
+      "expect": []
+    },
+    "guide.ci-pin": {
+      "path": ".github/workflows/ci.yml",
+      "before": "uses: vaportown/cumulus@",
+      "after": "uses: vaportown/cumulus@0",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.ci-test": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus test",
+      "after": "run: cumulus test --bad-option",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.ci-check": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus check --require-reviews --summary",
+      "after": "run: cumulus check --summary",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.ci-neighbor": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: bun run check",
+      "after": "run: bun run build",
+      "expect": [],
+      "expectBroken": []
+    },
     "browser.cleanup": {
       "path": "src/browser.ts",
       "before": "for (const context of browser.contexts())",

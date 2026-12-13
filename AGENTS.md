@@ -24,6 +24,7 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to trace changes to the README, guides, and skill.
 
+<!-- watch[review.commands] -->
 ```sh
 cumulus affected --since origin/main --selectors
 cumulus candidates --uncovered
