@@ -119,7 +119,8 @@
       "path": "package.json",
       "before": "\"vlint\": \"./dist/cli.js\"",
       "after": "\"vlint\": \"./dist/main.js\"",
-      "expect": ["vlint.install", "vlint.legacy"]
+      "expect": ["vlint.install", "vlint.legacy"],
+      "expectBroken": ["vlint.install", "vlint.legacy"]
     },
     "install.keywords": {
       "path": "CITATION.cff",
@@ -143,19 +144,22 @@
       "path": "package.json",
       "before": "\"node\": \">=22.18\"",
       "after": "\"node\": \">=24\"",
-      "expect": ["vlint.install"]
+      "expect": ["vlint.install"],
+      "expectBroken": ["vlint.install"]
     },
     "install.peer": {
       "path": "package.json",
       "before": "\"playwright-core\": \">=1.58\"",
       "after": "\"playwright-core\": \">=1.64\"",
-      "expect": ["vlint.install"]
+      "expect": ["vlint.install"],
+      "expectBroken": ["vlint.install"]
     },
     "install.skill": {
       "path": "package.json",
       "before": "[\"dist\", \"skills\", \"docs\"]",
       "after": "[\"dist\", \"docs\"]",
-      "expect": ["vlint.install"]
+      "expect": ["vlint.install"],
+      "expectBroken": []
     },
     "install.skill-name": {
       "path": "skills/vlint/SKILL.md",
@@ -173,7 +177,8 @@
       "path": "package.json",
       "before": "\"ra\": \"./dist/cli.js\"",
       "after": "\"ra\": \"./dist/legacy.js\"",
-      "expect": ["vlint.legacy"]
+      "expect": ["vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
     },
     "legacy.dir": {
       "path": "src/run.ts",
@@ -366,6 +371,446 @@
       "before": "views(project, state, flags.at, \"first\")",
       "after": "views(project, state, flags.at, \"all\")",
       "expect": ["vlint.views"]
+    },
+    "install.name": {
+      "path": "package.json",
+      "before": "\"name\": \"@vaportown/vlint\"",
+      "after": "\"name\": \"vlint\"",
+      "expect": ["vlint.install"],
+      "expectBroken": ["vlint.install"]
+    },
+    "install.peer-required": {
+      "path": "package.json",
+      "before": "\"optional\": true",
+      "after": "\"optional\": false",
+      "expect": ["vlint.install"],
+      "expectBroken": ["vlint.install"]
+    },
+    "install.peer-type": {
+      "path": "package.json",
+      "before": "\"optional\": true",
+      "after": "\"optional\": \"true\"",
+      "expect": ["vlint.install"],
+      "expectBroken": ["vlint.install"]
+    },
+    "install.peer-format": {
+      "path": "package.json",
+      "before": "\"optional\": true",
+      "after": "\"optional\":true",
+      "expect": [],
+      "expectBroken": []
+    },
+    "readme.fixture": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "with seven numbered problems",
+      "after": "with nine numbered problems",
+      "expect": ["vlint.findings"]
+    },
+    "readme.fixture-caption": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "The picture shows seven findings",
+      "after": "The picture shows nine findings",
+      "expect": ["vlint.findings"]
+    },
+    "readme.first-kind": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "the page scrolls sideways.",
+      "after": "the page scrolls vertically.",
+      "expect": ["vlint.findings"]
+    },
+    "readme.last-kind": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "your own checks or steps failed",
+      "after": "the browser failed to open",
+      "expect": ["vlint.findings"]
+    },
+    "readme.unrelated-heading": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "## What it finds",
+      "after": "## Findings",
+      "expect": []
+    },
+    "readme.watch": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "reports planted problems",
+      "after": "ignores planted problems",
+      "expect": ["vlint.findings"]
+    },
+    "readme.map": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Neither form runs project code.",
+      "after": "Both forms run project code.",
+      "expect": ["vlint.journeys"]
+    },
+    "readme.walk": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "once per command and directory",
+      "after": "once per step",
+      "expect": ["vlint.journeys"]
+    },
+    "readme.neighboring-command": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Lists the states this project names",
+      "after": "Lists the project’s states",
+      "expect": []
+    },
+    "recipes.map": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "without loading the app or running the command",
+      "after": "by starting the app and running the command",
+      "expect": ["vlint.journeys"]
+    },
+    "recipes.image": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "\"image\": \"restored.png\"",
+      "after": "\"image\": \"moved.png\"",
+      "expect": ["vlint.journeys"]
+    },
+    "recipes.batch": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "A missing or empty image fails the journeys",
+      "after": "Only a missing image fails the journeys",
+      "expect": ["vlint.exits", "vlint.journeys"]
+    },
+    "recipes.share": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "counts each image path once per command and working directory",
+      "after": "counts every reference to an image",
+      "expect": ["vlint.journeys"]
+    },
+    "recipes.intro": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "at `tests/reschedule.mjs`.",
+      "after": "at `tests/move.mjs`.",
+      "expect": ["vlint.journeys"]
+    },
+    "skill.shared-run": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "Pass several names to share replays",
+      "after": "Pass several names to force independent replays",
+      "expect": ["vlint.journeys"]
+    },
+    "readme.look-exit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "exits with `0` even when it reports findings",
+      "after": "exits with `1` when it reports findings",
+      "expect": ["vlint.exits"]
+    },
+    "readme.bad-input": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "configuration errors exit with `2`",
+      "after": "configuration errors exit with `3`",
+      "expect": ["vlint.exits"]
+    },
+    "skill.walk-exit": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "replay also exits with `1`",
+      "after": "replay exits with `2`",
+      "expect": ["vlint.exits"]
+    },
+    "skill.skipped": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "the views checked had no unaccepted findings",
+      "after": "every state ran successfully",
+      "expect": ["vlint.exits"]
+    },
+    "readme.capture-limit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "the first 12,000px",
+      "after": "the first 20,000px",
+      "expect": ["vlint.captures"]
+    },
+    "readme.capture-instructions": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "cover the first 12,000 pixels",
+      "after": "cover every pixel",
+      "expect": ["vlint.captures"]
+    },
+    "readme.neighboring-limit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "When a page scrolls inside an element",
+      "after": "When an element scrolls within the page",
+      "expect": []
+    },
+    "readme.install-runtime": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Node 22.18 or later on macOS",
+      "after": "Node 20 or later on macOS",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-npm": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "npx playwright-core install chromium",
+      "after": "npx playwright-core install firefox",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-bun": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "bunx --no-install playwright-core install chromium",
+      "after": "bunx --no-install playwright-core install firefox",
+      "expect": ["vlint.install"]
+    },
+    "readme.release-verify": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "-R vaportown/vlint",
+      "after": "-R vaportown/tools",
+      "expect": ["vlint.install"]
+    },
+    "readme.copy-skill": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "cp -R node_modules/@vaportown/vlint/skills/vlint .claude/skills/\n",
+      "after": "cp -R node_modules/@vaportown/vlint/skill .claude/skills/\n",
+      "expect": ["vlint.install"]
+    },
+    "source.skill.release-link": {
+      "path": "skills/vlint/SKILL.md",
+      "before": "/docs/findings.md) for the measurements",
+      "after": "/docs/recipes.md) for the measurements",
+      "expect": []
+    },
+    "skill.release-link": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "/docs/findings.md) for the measurements",
+      "after": "/docs/recipes.md) for the measurements",
+      "expect": ["vlint.grouping", "vlint.install"]
+    },
+    "skill.install-browser": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "with the project's own Playwright",
+      "after": "with a global Playwright",
+      "expect": ["vlint.install"]
+    },
+    "skill.neighboring-header": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "A page wider than the view",
+      "after": "A page wider than its viewport",
+      "expect": []
+    },
+    "readme.legacy-preference": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "vlint prefers files named for vlint",
+      "after": "vlint prefers legacy files",
+      "expect": ["vlint.legacy"]
+    },
+    "readme.legacy-snapshots": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "A legacy file writes to `.ra/`",
+      "after": "A legacy file writes to `.vlint/`",
+      "expect": ["vlint.legacy"]
+    },
+    "readme.phone": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`phone` (390×844, touch)",
+      "after": "`phone` (375×812, touch)",
+      "expect": ["vlint.views"]
+    },
+    "readme.select-view": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "or the views given with `--at`",
+      "after": "ignoring `--at`",
+      "expect": ["vlint.outline", "vlint.views"]
+    },
+    "readme.custom-view": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Custom views are",
+      "after": "Declare custom views as",
+      "expect": []
+    },
+    "recipes.narrow": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "(320px) when layouts are tight",
+      "after": "(360px) when layouts are tight",
+      "expect": ["vlint.views"]
+    },
+    "skill.at": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "or `--at all` when more views matter",
+      "after": "or `--all` when more views matter",
+      "expect": ["vlint.views"]
+    },
+    "readme.grouping": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "ten texts and counts the rest. On one",
+      "after": "ten texts and discards the rest. On one",
+      "expect": ["vlint.grouping"]
+    },
+    "skill.grouping": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "ten texts and counts the rest",
+      "after": "ten texts and omits the rest",
+      "expect": ["vlint.grouping", "vlint.install"]
+    },
+    "source.findings.grouping": {
+      "path": "docs/findings.md",
+      "before": "counts the rest, so",
+      "after": "hides the rest, so",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.grouping": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "counts the rest, so",
+      "after": "hides the rest, so",
+      "expect": ["vlint.grouping"]
+    },
+    "source.findings.neighboring-rule": {
+      "path": "docs/findings.md",
+      "before": "a small control with room around it",
+      "after": "a small control with space around it",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.neighboring-rule": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "a small control with room around it",
+      "after": "a small control with space around it",
+      "expect": []
+    },
+    "readme.http-order": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "a reply, then a block, then the app itself",
+      "after": "the app itself, then a block, then a reply",
+      "expect": ["vlint.requests"]
+    },
+    "readme.http-unmatched": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Anything else is stopped and reported",
+      "after": "Anything else goes through and is reported",
+      "expect": ["vlint.requests"]
+    },
+    "recipes.deployment": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "no reply rule stands in for it",
+      "after": "a reply rule can stand in for it",
+      "expect": ["vlint.requests"]
+    },
+    "recipes.neighboring-question": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "what monitoring is for",
+      "after": "a monitoring task",
+      "expect": []
+    },
+    "source.findings.unmatched-host": {
+      "path": "docs/findings.md",
+      "before": "The page asked an outside host",
+      "after": "The page asked an allowed host",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.unmatched-host": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "The page asked an outside host",
+      "after": "The page asked an allowed host",
+      "expect": ["vlint.requests"]
+    },
+    "skill.deployment": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "vlint skips replies for the app",
+      "after": "vlint uses replies for the app",
+      "expect": ["vlint.requests"]
+    },
+    "readme.browser-order": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "first, then beside vlint",
+      "after": "after looking beside vlint",
+      "expect": ["vlint.browser"]
+    },
+    "readme.browser-path": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "It rejects paths into an installed copy",
+      "after": "It accepts paths into an installed copy",
+      "expect": ["vlint.browser"]
+    },
+    "readme.browser-switches": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "- `--mute-audio`",
+      "after": "- `--enable-audio`",
+      "expect": ["vlint.browser"]
+    },
+    "skill.browser-order": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "in the project first, then beside vlint",
+      "after": "beside vlint first, then in the project",
+      "expect": ["vlint.browser"]
+    },
+    "readme.outline": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Use the outline to find controls by role and name",
+      "after": "Use the outline to find controls by pixel coordinates",
+      "expect": ["vlint.outline"]
+    },
+    "skill.outline": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "group repeated items",
+      "after": "retain every repeated item",
+      "expect": ["vlint.outline"]
+    },
+    "skill.full": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "Long names can appear abbreviated in either mode",
+      "after": "Full mode always prints unabbreviated names",
+      "expect": ["vlint.outline"]
+    },
+    "skill.neighboring-layout": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "lists boxes with their sizes",
+      "after": "lists boxes with their dimensions",
+      "expect": []
     }
   }
 }

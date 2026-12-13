@@ -12,17 +12,17 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.6 or later to trace changes to the README, guides, and skill.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to trace changes to the README, guides, and skill.
 
 ```sh
-cumulus affected --since origin/main --summary
+cumulus affected --since origin/main --selectors
 cumulus candidates --uncovered
 cumulus explain vlint.journeys
 cumulus chunks vlint.journeys --jsonl
 ```
 
-1. Substitute each affected ID in the last two commands. Compare the passages with the named sources. Distinguish the skill in this checkout from the copy in a published tarball.
-2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Run `cumulus test --json` and compare the exact IDs. An outdated edit needs a new example against the current source.
+1. Substitute each affected ID in the last two commands. Compare the passages with the named sources. Each `sources[N]` identifies an entry in that claim's `sources` array, counting from zero. Distinguish the skill in this checkout from the copy in a published tarball.
+2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Use `"kind":"document"` to change a qualifier beside a quote. Test the source separately when a file serves both roles, as `docs/findings.md` does. Use `expectBroken` to distinguish a failed requirement from a changed value. Run `cumulus test --json` and compare the exact IDs.
 3. Verify each changed or overdue claim. For the recipe, run `node --test test/journeys.test.ts`. It reads the example as data and runs `map` in a temporary directory. Never execute a replay command copied from documentation. For browser observations, use the pinned browser and record its version.
 4. Run `cumulus record ID supported --evidence "Revision, command, and observed result" > review.next.json` with your findings. Inspect the diff before replacing `cumulus.reviews.json`. Redirecting over the input erases it.
 

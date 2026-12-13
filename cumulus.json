@@ -14,7 +14,8 @@
       ],
       "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare the pictured examples. Totals can vary with Chromium and the platform.",
       "targets": [
-        {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"}
+        {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"},
+        {"path": "README.md", "quote": "**Layout:**"}
       ],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
     },
@@ -121,7 +122,7 @@
         {"path": "README.md", "quote": "gh release verify-asset"},
         {"path": "README.md", "quote": "The bundled vlint skill"},
         {"path": "README.md", "quote": "mkdir -p .claude/skills"},
-        {"path": "skills/vlint/SKILL.md", "quote": "rules for this release"},
+        {"path": "skills/vlint/SKILL.md", "quote": "rules for this release", "context": "line"},
         {"path": "README.md", "quote": "vlint ships a ready-to-use skill"},
         {"path": "README.md", "quote": "vlint runs on macOS and Linux with playwright-core"},
         {"path": "skills/vlint/SKILL.md", "quote": "When `vlint doctor` says the browser is missing"},
