@@ -56,7 +56,7 @@ browser: Chromium 158.0.8127.18, playwright-core 1.65.0, …
 ```
 
 - **The header** gives the address, status, title and page size. A page wider than the view means it scrolls sideways.
-- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.9.1/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
+- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.9.2/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
 - **Notes** say what a look had to leave out, such as the part of a very long page below its first 40 screens. `vlint check` prints them under their state, passing or not, and counts them in its last line.
 - **The outline** summarizes Playwright's accessibility snapshot. Use roles and names to find controls and review heading order. vlint can shorten names and group repeated items. To check what a screen reader announces, test with that screen reader.
 - **The layout** lists boxes with their sizes and positions in CSS pixels, with how the children of each are arranged. Check alignment, wrapping and stacking here.
