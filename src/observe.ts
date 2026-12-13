@@ -757,7 +757,6 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
             }
           }
         };
-        await snapshot();
 
         for (const wanted of state.see ?? []) {
           try {
@@ -781,6 +780,9 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
           }
         }
 
+        // A text check or assertion can wait for a dialog without changing the
+        // page size. Capture that state even when the assertion reports an error.
+        await snapshot();
         const inspectOptions: InspectOptions = {
           scope: options.scope ?? null,
           touch: view.touch,

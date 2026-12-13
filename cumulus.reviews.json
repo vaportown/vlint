@@ -14,8 +14,8 @@
   "vlint.busy": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 11c5e03, the observer looks for 200 ms of network quiet and 120 ms without DOM changes when scripts run. The default settle interval is five seconds and the timeout is 30 seconds. CI job 151079283308 passed the late request and layout tests. In 16 synthetic observer cases, either dimension could trigger a second measurement and a fresh outline and picture. Steps and assertions ran once. A second change or a failed retry gave busy without contrast. Reload and tab icon controls stayed quiet.",
-    "fingerprint": "f96b2c396d5f6a87756c98a3f2b436d0c5ee8060e131cc1994d80c6417ec4cd0"
+    "evidence": "In src/observe.ts (blob 5cfed36), vlint waits for 200 ms of network quiet and, with scripts enabled, 120 ms without DOM changes. The default settle interval is five seconds and the timeout is 30 seconds. The Chromium fixture kept a fixed dialog in both pictures after a passing or failing assertion. The step and assertion each ran once. A timed-out assertion stopped before capture. Separate width and height probes each triggered one new measurement. A second resize and an unreadable replacement reported busy without a contrast sample.",
+    "fingerprint": "736c199458de24223fd80ce79d66a83c563bdba5b991aef58eb5b2f5e96b4b18"
   },
   "vlint.captures": {
     "assessment": "supported",
@@ -32,8 +32,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The README parity test matched 27 kinds against 26 reference headings at 11c5e03 with the revised descriptions. The inspection code, tests, and phone fixture match that release. Its recorded Chromium 158.0.8127.18 run with Playwright 1.65.0 found the seven illustrated cases among 52 findings. All 49 browser tests passed in macOS job 151079283308.",
-    "fingerprint": "c562ecfb3dd5e81eacac586b317c886febc3a754e52d57a42df0092d148dcbca"
+    "evidence": "Compared src/observe.ts (blob 5cfed36) and test/browser.test.ts (blob e1ac341) with the reference. The README parity test matched 27 finding kinds across 26 headings. In Chromium 158.0.8127.18 with Playwright 1.65.0, the broken phone fixture produced 52 findings. All seven illustrated examples matched, including 84 pixels cut off the subscription button, the covered payment button, and 1.9:1 grey text.",
+    "fingerprint": "905a16fc007647b4c7e267d9d6e70ec2b5c339c1bd578831cb8da67afc88fcda"
   },
   "vlint.grouping": {
     "assessment": "supported",
