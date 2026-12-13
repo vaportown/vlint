@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "documents": ["README.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
+  "documents": ["README.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",
@@ -13,33 +13,60 @@
         {"path": "test/browser.test.ts"}
       ],
       "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare the pictured examples. Totals can vary with Chromium and the platform.",
-      "targets": [{"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"}],
+      "targets": [
+        {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"}
+      ],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
     },
     "vlint.journeys": {
-      "statement": "The recipe defines a journey that map can inspect without executing the runner. Walk runs the configured command and checks the declared images.",
+      "statement": "Map validates source paths and summarizes journeys without loading the app or starting a replay. Walk groups runs by command and directory, then checks the declared images.",
       "sources": [
-        {"path": "src/journeys.ts"},
-        {"path": "src/cli.ts", "range": {"start": "if (command === \"map\" || command === \"walk\") {", "end": "return journeyCommand(command, rest, flags);"}},
+        {"path": "src/cli.ts", "line": "allowPositionals: true,"},
+        {"path": "src/cli.ts", "range": {"start": "all: { type: \"boolean\" },", "end": "summary: { type: \"boolean\" },"}},
+        {"path": "src/cli.ts", "line": "json: { type: \"boolean\" },"},
+        {"path": "src/cli.ts", "range": {"start": "const { positionals } = parsed;", "end": "const project = await loadProject(process.cwd(), flags.config);"}},
+        {"path": "src/journeys.ts", "range": {"start": "const files = [\"vlint.journeys.json\", \"ra.journeys.json\"];", "end": "return { root, file, map: map as unknown as MapFile };"}},
+        {"path": "src/journeys.ts", "range": {"start": "function relativePath(root: string, path: string): string {", "end": "return { byImage, counts };"}},
+        {"path": "src/journeys.ts", "range": {"start": "function summarize(root: string, groups: Replay[], json: boolean): void {", "end": "console.log(JSON.stringify({ journeys, steps, imageSteps, images, sources: sources.size, runs }, null, 2));"}},
+        {"path": "src/journeys.ts", "range": {"start": "async function replay(group: Replay, root: string, output: string, json: boolean): Promise<string | null> {", "end": "return problem;"}},
+        {"path": "src/journeys.ts", "range": {"start": "function results(group: Replay, output: string, problem: string | null) {", "end": "writeFileSync(join(output, \"walk.json\"), JSON.stringify(receipt, null, 2) + \"\\n\");"}},
+        {"path": "src/journeys.ts", "range": {"start": "const passed = runs.every((run) => run.passed);", "end": "return passed ? 0 : 1;"}},
+        {"path": "src/run.ts", "range": {"start": "export function workDirectory(project: Pick<Project, \"root\" | \"file\">, name: string): string {", "end": "return directory;"}},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/run"},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/cwd"},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/sources"},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/steps"},
+        {"path": "site/vlint.config.ts", "range": {"start": "\"find-the-journey-recipe\": {", "end": "if (process.env.VLINT_WALK_DIR) await page.screenshot({ path: `${process.env.VLINT_WALK_DIR}/02-recipe.png` });"}},
         {"path": "test/journeys.test.ts"}
       ],
-      "review": "Run node --test test/journeys.test.ts. Check the literal recipe with map only. Compare the command, source paths, and two checkpoint names. Verify shared replays and missing images with the test fixtures.",
+      "review": "Run node --test test/journeys.test.ts. Check the literal recipe with map only. Verify shared replays and missing images with the test fixtures. Compare node src/cli.ts map --summary --json with the README walkthrough.",
       "targets": [
         {"path": "docs/recipes.md", "quote": "\"reschedule-meeting\": {"},
         {"path": "docs/recipes.md", "quote": "Replace `run`"},
         {"path": "README.md", "quote": "`vlint map [journey…]`", "context": "line"},
-        {"path": "README.md", "quote": "`vlint walk <journey…>`", "context": "line"}
+        {"path": "README.md", "quote": "`vlint walk <journey…>`", "context": "line"},
+        {"path": "README.md", "quote": "checks its exit status and the declared images"},
+        {"path": "README.md", "quote": "Upload `.vlint/walks/`"},
+        {"path": "README.md", "quote": "`vlint walk` runs your project’s UI tests"},
+        {"path": "README.md", "quote": "node src/cli.ts map find-the-journey-recipe"},
+        {"path": "README.md", "quote": "This repository has a journey that opens"}
       ],
       "mentions": ["vlint map --summary", "vlint walk reschedule-meeting", "VLINT_WALK_DIR", "vlint walk --all --json", "replay.log", "sharedImages", "Inspect the map first", "Run `vlint walk` only"],
       "terms": ["vlint.journeys.json", "vlint walk", "vlint map"]
     },
     "vlint.exits": {
-      "statement": "A completed look can report findings and exit 0. Check exits 1 for unaccepted findings in the views it ran. Walk exits 1 when a replay fails.",
+      "statement": "A completed look can report findings and exit 0. Check exits 1 for unaccepted findings in the views it ran. Walk exits 1 for a failed replay or a missing or empty checkpoint.",
       "sources": [
-        {"path": "src/cli.ts", "range": {"start": "async function look(project: Project, flags: Flags, names: string[]): Promise<number> {", "end": "async function snap(project: Project, flags: Flags, names: string[]): Promise<number> {"}},
+        {"path": "src/cli.ts", "range": {"start": "return withSession(project, flags, { ...(url === undefined ? {} : { url }), states: [state] }, async (session) => {", "end": "directory: workDirectory(project, \"look\"),"}},
+        {"path": "src/cli.ts", "range": {"start": "...(then === undefined ? {} : { then }),", "end": "async function snap(project: Project, flags: Flags, names: string[]): Promise<number> {"}},
         {"path": "src/cli.ts", "range": {"start": "let interrupted = false;", "end": "finish(usage ? 2 : 3);"}},
-        {"path": "src/report.ts", "range": {"start": "const open = groupFindings(looks, false);", "end": "return { ok: findings === 0, findings, text: out.join(\"\\n\") };"}},
-        {"path": "src/journeys.ts", "range": {"start": "function results(group: Replay, output: string, problem: string | null) {", "end": "return passed ? 0 : 1;"}},
+        {"path": "src/report.ts", "range": {"start": "function groupFindings(observations: readonly Observation[], accepted: boolean): Grouped[] {", "end": "return [...groups.values()];"}},
+        {"path": "src/report.ts", "range": {"start": "const open = groupFindings(looks, false);", "end": "findings += open.length;"}},
+        {"path": "src/report.ts", "line": "return { ok: findings === 0, findings, text: out.join(\"\\n\") };"},
+        {"path": "src/journeys.ts", "range": {"start": "const problem = await new Promise<string | null>((done) => {", "end": "return problem;"}},
+        {"path": "src/journeys.ts", "range": {"start": "function results(group: Replay, output: string, problem: string | null) {", "end": "return { passed: journeys.every((item) => item.passed), journeys, ...counts, missingImages, extraImages };"}},
+        {"path": "src/journeys.ts", "range": {"start": "const problem = await replay(group, project.root, output, json);", "end": "runs.push(run);"}},
+        {"path": "src/journeys.ts", "range": {"start": "const passed = runs.every((run) => run.passed);", "end": "return passed ? 0 : 1;"}},
         {"path": "test/browser.test.ts", "range": {"start": "const said = await vlint([\"look\", \"rows\"], project, 120_000);", "end": "assert.equal(checked.status, 1, checked.err);"}}
       ],
       "review": "Compare look and check on the same contrast fixture in the pinned browser tests. Check skipped states and error handling in src/cli.ts. Run node --test test/journeys.test.ts for invalid input and failed replays.",
@@ -47,7 +74,8 @@
         {"path": "README.md", "quote": "`vlint check [state…]`", "context": "line"},
         {"path": "README.md", "quote": "Invalid arguments or configuration errors"},
         {"path": "skills/vlint/SKILL.md", "quote": "on the named states before handing off", "context": "line"},
-        {"path": "skills/vlint/SKILL.md", "quote": "**Exit codes.", "context": "line"}
+        {"path": "skills/vlint/SKILL.md", "quote": "**Exit codes.", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "the walk exits with `1`"}
       ],
       "mentions": ["exits 1 for unaccepted findings", "exit with `1` for unaccepted findings"],
       "terms": ["exit 0", "exit 1", "exits with", "unaccepted findings"]
@@ -64,6 +92,186 @@
         {"path": "README.md", "quote": "the `.full.png` capture", "context": "line"}
       ],
       "terms": ["whole page", "12,000"]
+    },
+    "vlint.install": {
+      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks.",
+      "scope": "Package contents and runtime requirements. The released skill can differ from this checkout.",
+      "sources": [
+        {"path": "package.json", "pointer": "/name", "equals": "@vaportown/vlint"},
+        {"path": "package.json", "pointer": "/version"},
+        {"path": "CITATION.cff", "range": {"start": "type: software", "end": "authors:"}},
+        {"path": "package.json", "pointer": "/bin/vlint", "equals": "./dist/cli.js"},
+        {"path": "package.json", "pointer": "/engines/node", "equals": ">=22.18"},
+        {"path": "package.json", "pointer": "/peerDependencies/playwright-core", "equals": ">=1.58"},
+        {"path": "package.json", "pointer": "/peerDependenciesMeta/playwright-core/optional", "equals": true},
+        {"path": "package.json", "pointer": "/files"},
+        {"path": "skills/vlint/SKILL.md", "line": "name: vlint"},
+        {"path": "src/browser.ts", "range": {"start": "function findCore(base: string): string | null {", "end": "return { chromium, version, root: dirname(manifest) };"}},
+        {"path": "src/browser.ts", "range": {"start": "if (process.platform === \"win32\") throw new BrowserPolicyError(\"vlint starts browsers on macOS and Linux only.\");", "end": "const executable = resolveExecutable(playwright.chromium.executablePath(), playwright.version);"}},
+        {"path": ".github/workflows/release.yml", "line": "tarball=\"vaportown-vlint-${GITHUB_REF_NAME#v}.tgz\""},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "matrix:", "end": "- { os: macos-latest, playwright: \"1.65.0\" }"}}
+      ],
+      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions.",
+      "targets": [
+        {"path": "README.md", "quote": "You’ll need Node"},
+        {"path": "README.md", "quote": "npm install -D https://"},
+        {"path": "README.md", "quote": "If your project already has `playwright`"},
+        {"path": "README.md", "quote": "vlint needs Node"},
+        {"path": "README.md", "quote": "bun add -d https://"},
+        {"path": "README.md", "quote": "gh release verify-asset"},
+        {"path": "README.md", "quote": "The bundled vlint skill"},
+        {"path": "README.md", "quote": "mkdir -p .claude/skills"},
+        {"path": "skills/vlint/SKILL.md", "quote": "rules for this release"},
+        {"path": "README.md", "quote": "vlint ships a ready-to-use skill"},
+        {"path": "README.md", "quote": "vlint runs on macOS and Linux with playwright-core"},
+        {"path": "skills/vlint/SKILL.md", "quote": "When `vlint doctor` says the browser is missing"},
+        {"path": "README.md", "quote": "playwright-core install --with-deps chromium"}
+      ],
+      "terms": ["Node 22.18", "playwright-core install", "skills/vlint/SKILL.md", "vaportown-vlint-"],
+      "maxAgeDays": 180
+    },
+    "vlint.legacy": {
+      "statement": "The ra command invokes vlint. A vlint config or journey map takes precedence at the same directory level. Legacy files use .ra, and replays set both output variables.",
+      "sources": [
+        {"path": "package.json", "pointer": "/bin/ra", "equals": "./dist/cli.js"},
+        {"path": "package.json", "pointer": "/bin/vlint", "equals": "./dist/cli.js"},
+        {"path": "src/config.ts", "range": {"start": "const FILES = [\"vlint\", \"ra\"].flatMap((name) =>", "end": "if (existsSync(file)) return file;"}},
+        {"path": "src/journeys.ts", "range": {"start": "const files = [\"vlint.journeys.json\", \"ra.journeys.json\"];", "end": "const file = join(root, name);"}},
+        {"path": "src/journeys.ts", "range": {"start": "const args = group.run[0] === \"vlint\" || group.run[0] === \"ra\" ? [process.execPath, process.argv[1]!, ...group.run.slice(1)] : group.run;", "end": "cwd: resolve(root, group.cwd), env: { ...process.env, VLINT_WALK_DIR: output, RA_WALK_DIR: output },"}},
+        {"path": "src/run.ts", "range": {"start": "export function workDirectory(project: Pick<Project, \"root\" | \"file\">, name: string): string {", "end": "return directory;"}}
+      ],
+      "review": "Run node --test test/journeys.test.ts. Check the legacy command, snapshot path, replay directory, and both environment variables. Add a vlint map and config beside the legacy files and confirm which each command selects.",
+      "targets": [
+        {"path": "README.md", "quote": "before installing `@vaportown/vlint`"},
+        {"path": "README.md", "quote": "The `ra` command"}
+      ],
+      "terms": ["ra.config", "ra.journeys.json", "RA_WALK_DIR", ".ra/"],
+      "maxAgeDays": 180
+    },
+    "vlint.views": {
+      "statement": "The built-in views are desktop (1440×900), tablet (820×1180), phone (390×844), and narrow (320×640). All except desktop use touch. Projects default to desktop and phone. Look uses the first view unless --at selects others.",
+      "sources": [
+        {"path": "src/config.ts", "range": {"start": "const BUILT_IN: Record<string, Omit<ViewSpec, \"name\">> = {", "end": "export const VIEW_NAMES: readonly string[] = Object.keys(BUILT_IN);"}},
+        {"path": "src/config.ts", "range": {"start": "export function resolveView(name: string, custom: readonly ViewSpec[] = []): View {", "end": "return view;"}},
+        {"path": "src/config.ts", "range": {"start": "const viewNames = config.views === undefined ? [\"desktop\", \"phone\"] : config.views.map((view) => (typeof view === \"string\" ? view : view.name));", "end": "const views = viewNames.map((name) => resolveView(name, custom));"}},
+        {"path": "src/config.ts", "line": "views: ownViews === undefined ? views : ownViews.map((view) => resolveView(view, custom)),"},
+        {"path": "src/cli.ts", "line": "at: { type: \"string\", multiple: true },"},
+        {"path": "src/cli.ts", "range": {"start": "const { at, ...others } = parsed.values;", "end": "const flags: Flags = { ...others, ...(at === undefined ? {} : { at: at.join(\",\") }) };"}},
+        {"path": "src/cli.ts", "range": {"start": "function views(project: Project, state: State, at: string | undefined, otherwise: \"first\" | \"all\"): View[] {", "end": "return at.split(\",\").map((name) => resolveView(name.trim(), project.customViews));"}},
+        {"path": "src/cli.ts", "line": "const jobs: Job[] = views(project, state, flags.at, \"first\").map((view) => ({ state, view }));"},
+        {"path": "src/observe.ts", "range": {"start": "const context = await browser.newContext({", "end": "reducedMotion: view.motion ? \"no-preference\" : \"reduce\","}}
+      ],
+      "review": "Run the views and config tests in test/unit.test.ts. Compare all four resolveView results with the README. Inspect readConfig with omitted views and with narrow and phone overrides. Trace --at all and comma-separated names to the browser viewport.",
+      "targets": [
+        {"path": "README.md", "quote": "The built-in views", "context": "line"},
+        {"path": "README.md", "quote": "The default is `[\"desktop\", \"phone\"]`", "context": "line"},
+        {"path": "README.md", "quote": "A size such as `1024x768`", "context": "line"},
+        {"path": "README.md", "quote": "Any of these can be followed by", "context": "line"},
+        {"path": "README.md", "quote": "A 320px view is built in", "context": "line"},
+        {"path": "README.md", "quote": "Looks at one state through its first view", "context": "line"},
+        {"path": "README.md", "quote": "home at desktop (1440×900)", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "Add `narrow`"},
+        {"path": "skills/vlint/SKILL.md", "quote": "Use `--at phone,desktop`", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "broken at phone (390×844)", "context": "line"},
+        {"path": "README.md", "quote": "WCAG reflow checks at 320px"}
+      ],
+      "terms": ["320px", "390px", "390×844", "1440×900", "--at all"],
+      "maxAgeDays": 180
+    },
+    "vlint.grouping": {
+      "statement": "Text reports name up to ten open contrast findings with matching colours and ratios, then count the rest. Check groups them by view set. JSON keeps the findings.",
+      "sources": [
+        {"path": "src/report.ts", "range": {"start": "const NAMED = 10;", "end": "function requestsLine(observation: Observation): string {"}},
+        {"path": "src/report.ts", "range": {"start": "const open = observation.findings.filter((finding) => finding.accepted === undefined);", "end": "if (more > 0) out.push(moreLine(more, width));"}},
+        {"path": "src/report.ts", "range": {"start": "function groupFindings(observations: readonly Observation[], accepted: boolean): Grouped[] {", "end": "return [...groups.values()];"}},
+        {"path": "src/report.ts", "range": {"start": "const sameColours = (group: Grouped) => {", "end": "if (more > 0) failing.push(moreLine(more, width, some(group)));"}},
+        {"path": "src/observe.ts", "line": "`\"${problem.sample.text}\" has ${problem.ratio}:1 contrast (${problem.text} on ${problem.background}); text this size needs ${problem.needs}:1.`,"},
+        {"path": "src/cli.ts", "line": "print(JSON.stringify({ origin: session.origin, receipt: session.receipt, notes: session.notes, looks: observations }, null, 2));"},
+        {"path": "src/cli.ts", "line": "print(JSON.stringify({ ok: summary.ok, origin: session.origin, live: session.live, receipt: session.receipt, notes: session.notes, skipped, looks: observations }, null, 2));"}
+      ],
+      "review": "Run the report tests in test/unit.test.ts with ten, eleven, and twelve matching texts. Check separate colours, accepted findings, and view sets. Compare the rows fixture in test/browser.test.ts with the JSON and printed reports.",
+      "targets": [
+        {"path": "README.md", "quote": "a look names the first ten texts"},
+        {"path": "skills/vlint/SKILL.md", "quote": "vlint names the first ten texts", "context": "line"},
+        {"path": "docs/findings.md", "quote": "The printed report names the first ten texts", "context": "line"},
+        {"path": "README.md", "quote": "`vlint check --json` prints every look"}
+      ],
+      "terms": ["ten texts", "the same colours", "counts the rest"],
+      "maxAgeDays": 180
+    },
+    "vlint.requests": {
+      "statement": "A routed HTTP request tries a reply, a block, the app, and an allow rule in order. A deployment skips replies for its own origin. An unmatched external request produces an outside finding.",
+      "scope": "Direct HTTP requests. Redirect hops, WebSockets, and server upstreams follow separate paths.",
+      "sources": [
+        {"path": "src/world.ts", "range": {"start": "const LOOPBACK = new Set([\"127.0.0.1\", \"localhost\", \"[::1]\", \"0.0.0.0\"]);", "end": "function glob(pattern: string): RegExp {"}},
+        {"path": "src/world.ts", "range": {"start": "export function judge(world: World, origin: string, method: string, url: URL, options: JudgeOptions = {}): Verdict {", "end": "return \"unexpected\";"}},
+        {"path": "src/world.ts", "range": {"start": "export async function closeWorld(context: BrowserContext, options: WorldOptions): Promise<void> {", "end": "await decide(route);"}},
+        {"path": "src/run.ts", "line": "const LOOPBACK = new Set([\"localhost\", \"127.0.0.1\", \"[::1]\", \"0.0.0.0\"]);"},
+        {"path": "src/run.ts", "line": "const live = !LOOPBACK.has(new URL(origin).hostname);"},
+        {"path": "src/run.ts", "range": {"start": "return observe({", "end": "reachable: hosts,"}},
+        {"path": "src/observe.ts", "range": {"start": "const live = options.live === true;", "end": "await closeWorld(context, { world: state.world, origin, live, calls, onReplyError: (message) => refused.push(message) });"}},
+        {"path": "src/observe.ts", "range": {"start": "const strays = new Map<string, { key: string; fate: number; list: Call[] }>();", "end": "for (const { key, list } of [...strays.values()].sort((a, b) => a.fate - b.fate)) {"}},
+        {"path": "src/observe.ts", "range": {"start": "} else if (first.type === \"document\") {", "end": "options.accepted?.(applyAccepts(findings, state.accept));"}}
+      ],
+      "review": "Run the closed world tests in test/unit.test.ts. Compare judge on local and deployed app paths with overlapping rules. Check an external reply, a block plus allow, and an unmatched host. Trace closeWorld through the outside finding.",
+      "targets": [
+        {"path": "README.md", "quote": "**A reply you wrote**"},
+        {"path": "README.md", "quote": "vlint decides what happens to each request"},
+        {"path": "README.md", "quote": "Against a deployment, the deployment answers"},
+        {"path": "docs/recipes.md", "quote": "The deployment answers for itself"},
+        {"path": "docs/findings.md", "quote": "A request left the app and nothing"},
+        {"path": "skills/vlint/SKILL.md", "quote": "For direct HTTP requests to the app", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "Do not `allow` an API", "context": "line"}
+      ],
+      "terms": ["answers for itself", "an `outside` finding", "the app itself", "HTTP requests"],
+      "maxAgeDays": 180
+    },
+    "vlint.browser": {
+      "statement": "vlint looks for Playwright in the project first, then beside the CLI. It checks the Chromium path and launch switches, rejects installed Google Chrome, and reports the running browser in look and check.",
+      "sources": [
+        {"path": "src/browser.ts", "range": {"start": "export const REQUIRED_DISABLED_FEATURES: readonly string[] = [\"PaintHolding\", \"MacAppCodeSignClone\"];", "end": "const REVISION = /[/\\\\]((?:chromium|chromium_headless_shell|chrome-headless-shell)-\\d+)[/\\\\]/u;"}},
+        {"path": "src/browser.ts", "range": {"start": "function findCore(base: string): string | null {", "end": "return { chromium, version, root: dirname(manifest) };"}},
+        {"path": "src/browser.ts", "range": {"start": "export function rejectInstalledChrome(path: string): void {", "end": "return executable;"}},
+        {"path": "src/browser.ts", "range": {"start": "export function planLaunch(defaults: readonly string[], extra: readonly string[] = []): LaunchPlan {", "end": "return problems;"}},
+        {"path": "src/browser.ts", "range": {"start": "export async function defaultArguments(playwright: Playwright, options: { fresh?: boolean } = {}): Promise<string[]> {", "end": "return defaults;"}},
+        {"path": "src/browser.ts", "range": {"start": "async function commandLine(browser: Browser): Promise<string[]> {", "end": "receipt: { executable, version: browser.version(), playwright: playwright.version, disabledFeatures: names, muted: true },"}},
+        {"path": "src/run.ts", "range": {"start": "owned = await openBrowser({", "end": "from: project.root,"}},
+        {"path": "src/report.ts", "range": {"start": "export function receiptLine(receipt: BrowserReceipt): string {", "end": "return `browser: Chromium ${receipt.version}, playwright-core ${receipt.playwright}, ${receipt.executable.replace(homedir(), \"~\")}`;"}},
+        {"path": "src/cli.ts", "line": "print(receiptLine(session.receipt));"},
+        {"path": "src/report.ts", "line": "out.push(receiptLine(options.receipt));"}
+      ],
+      "review": "Run the browser launch policy tests in test/unit.test.ts. Verify project Playwright selection in a disposable package install. Trace the executable, switches, and reported version from openBrowser to both text reports. Use the pinned browser suite for live launch changes.",
+      "targets": [
+        {"path": "skills/vlint/SKILL.md", "quote": "Run vlint through the project's package runner"},
+        {"path": "README.md", "quote": "vlint looks for Playwright in your project"},
+        {"path": "README.md", "quote": "It follows symlinks to resolve"},
+        {"path": "README.md", "quote": "a single `--disable-features` switch"},
+        {"path": "README.md", "quote": "After launch, vlint reads"},
+        {"path": "README.md", "quote": "**Browser selection.**", "context": "line"},
+        {"path": "README.md", "quote": "reports the browser it used"}
+      ],
+      "terms": ["its own browser", "installed Google Chrome", "launch flags", "executable path", "installed Chrome", "browser version"],
+      "maxAgeDays": 180
+    },
+    "vlint.outline": {
+      "statement": "The outline summarizes Playwright’s accessibility snapshot. It can group repeated items and shorten names. The --full flag removes the line limit while preserving name abbreviations.",
+      "sources": [
+        {"path": "src/observe.ts", "range": {"start": "const target = options.scope === undefined ? page.locator(\"body\") : page.locator(options.scope).first();", "end": "observation.outlineFull = outline.full;"}},
+        {"path": "src/outline.ts", "range": {"start": "const PROSE = new Set([", "end": "return compactOutline(parseOutline(snapshot), options);"}},
+        {"path": "src/cli.ts", "line": "full: { type: \"boolean\" },"},
+        {"path": "src/cli.ts", "line": "lines: flags.full === true ? Infinity : 60,"},
+        {"path": "src/report.ts", "range": {"start": "if (options.sameOutlineAs !== undefined) {", "end": "for (const line of observation.outline) out.push(`  ${line}`);"}}
+      ],
+      "review": "Trace ariaSnapshot through outlineOf. Run the outline tests in test/unit.test.ts. Compare 90 list items and a 140-character control name at 60 lines and Infinity. Check whether grouping and abbreviations survive each mode.",
+      "targets": [
+        {"path": "skills/vlint/SKILL.md", "quote": "**The outline**", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "`--full` removes the outline"},
+        {"path": "README.md", "quote": "The outline summarizes roles and names", "context": "line"},
+        {"path": "README.md", "quote": "`--full` removes the outline", "context": "line"},
+        {"path": "README.md", "quote": "Use the outline to find controls"}
+      ],
+      "terms": ["accessibility snapshot", "screen reader", "getByRole(role", "--full"],
+      "maxAgeDays": 180
     }
   }
 }

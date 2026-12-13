@@ -1,4 +1,10 @@
 {
+  "vlint.browser": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The six browser launch policy tests passed on the 0.9.1 candidate. A local project fixture took precedence in loadPlaywright. The packed policy accepted the planned flags and rejected the installed Chrome path. Source inspection traced openBrowser through receiptLine in look and check. No browser launch was needed for these tests.",
+    "fingerprint": "b0002a9f429524c508205dc8028355592d142a233f6eadffffdde6651ba4afd5"
+  },
   "vlint.captures": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -8,8 +14,8 @@
   "vlint.exits": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On 1bf2c6c, CI job 150878989753 passed the rows fixture with Playwright 1.65.0 and its Chromium 158.0.8127.18 pin. Twelve contrast findings gave look 0 and check 1. The CLI skips local states on deployments. The journey tests returned 1 for failed replays and 2 for invalid input.",
-    "fingerprint": "4464d53257f008986b96801b5633238c32baca33bc669d5a268383d1c8b17b5f"
+    "evidence": "CI job 150878989753 on 1bf2c6c exercised the same source and browser tests as this candidate. Twelve contrast findings gave look 0 and check 1 with Playwright 1.65.0 and Chromium 158.0.8127.18. At 6cf33bc the journey tests confirmed exit 1 for a failed runner or missing or empty images. An invalid flag gave 2. The CLI skips local states on deployments and assigns 3 to runtime errors.",
+    "fingerprint": "07d60612f1398f46c9a55a9a41e30a36a38b45898ba6f02db623f8814b0f8bc2"
   },
   "vlint.findings": {
     "assessment": "supported",
@@ -17,10 +23,46 @@
     "evidence": "The README parity test matches 27 reference kinds, including expect and steps separately. On macOS with Playwright 1.65.0 and Chromium 158.0.8127.18, vlint look broken --at phone --json reproduced all seven pictured examples among 52 findings. All 48 browser tests passed.",
     "fingerprint": "408ccf52a4cbac82412662bc59e84250aec45b0d71a897ab1d409de6be18409f"
   },
+  "vlint.grouping": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The four colour grouping tests in test/unit.test.ts passed at 6cf33bc. Ten texts print in full. The eleventh and twelfth count toward the total. Accepted findings, different colours, and distinct view sets stay separate. CI job 150878989753 on 1bf2c6c verified all twelve rows in look --json with Chromium 158.0.8127.18.",
+    "fingerprint": "a68814bb8bd417d6e5e6ae1cf8e0eb3664d8bb65b46c53ccb7e0a48f2654b5d3"
+  },
+  "vlint.install": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The citation and README test passed for 0.9.1. After bun run build, npm pack --ignore-scripts produced the local candidate vaportown-vlint-0.9.1.tgz. The packed README and skill matched this checkout byte for byte. The manifest declared Node >=22.18 and optional playwright-core >=1.58. CI pins 1.58.2, 1.62.1, and 1.65.0. The offline install reported 0.9.1. The skill copied into a separate project links to the findings document at the candidate tag. The version test and packaged file comparison passed.",
+    "fingerprint": "45ab309bd85468f96b03530d1f2720cabcf232f56c6ec456ba8bb08d8d60f1ee"
+  },
   "vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "bun run check passed all five journey tests. The recipe mapped reschedule-meeting with moved.png and restored.png without invoking the runner. Separate fixtures covered shared commands, failed replays, and missing or empty images.",
-    "fingerprint": "3508804f175d3eb28479ca4024a432c781084d8c49767366ed0d877ee888670f"
+    "evidence": "At 6cf33bc, node --test test/journeys.test.ts passed five cases. Map read moved.png and restored.png without running the recipe. Separate fixtures verified shared replays, nonzero exits, and missing or empty images. node src/cli.ts map --summary --json listed one site command and two steps with distinct images. Their names match the screenshot calls in site/vlint.config.ts.",
+    "fingerprint": "dc6bc4974f98a1afc489ff5ddcba3f15646077b5931fffe0a5641a28f4b4fc54"
+  },
+  "vlint.legacy": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Both ra --version and vlint --version reported 0.9.1 after an offline install of the local candidate. The legacy test in test/journeys.test.ts at 6cf33bc confirmed .ra paths, equal RA_WALK_DIR and VLINT_WALK_DIR, and preference for the vlint config and map.",
+    "fingerprint": "712a691e7310f6c034a6309a5a031f7ec56c9e897d9164dd54f91a01109c8ce5"
+  },
+  "vlint.outline": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The two outline unit tests passed. The packed 0.9.1 candidate summarized a synthetic main, heading, button, and 90 list items in 16 lines at the CLI limit of 60. Infinity gave 93 lines. The 140-character name shortened to 89 characters plus an ellipsis. observe passes the Playwright ariaSnapshot to outlineOf.",
+    "fingerprint": "1e9e3f01790a8ac18fab43e623c8e19c1db72e61cb2a33822ae64f8094adef28"
+  },
+  "vlint.requests": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Nine simulated HTTP routes through closeWorld agreed at 6cf33bc and in the packed 0.9.1 candidate. Local replies took priority over blocks. Deployment requests to the app skipped replies and honored blocks. An unmatched host aborted as unexpected, which observe reports as outside. The packed skill describes the app exception.",
+    "fingerprint": "8303af7750f16a4717ccbf951fd878849b4f1c0b53b2dc31eead6d130217ab6c"
+  },
+  "vlint.views": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "In the packed 0.9.1 candidate resolveView returned 1440×900, 820×1180, 390×844, and 320×640. Only desktop omitted touch. readConfig defaulted to desktop and phone. The receipt example listed narrow and phone for both states in states --json. The CLI selects the first view for look and expands --at all to every configured view.",
+    "fingerprint": "1a1548453bd615b8a0957c01ec9c7d35edb58ea27839c33f7c271a45d71ee075"
   }
 }
