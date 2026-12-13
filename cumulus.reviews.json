@@ -20,8 +20,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a07aa3 the README parity test matched 27 kinds in 26 reference headings. The list, picture, fixture, inspection sources, and browser tests match 39abcd8. Its recorded macOS run with Playwright 1.65.0 and Chromium 158.0.8127.18 reproduced the seven pictured examples among 52 phone findings. All 48 browser tests passed in that run.",
-    "fingerprint": "508a1ebd0e3a85ba7f870174acb5aed6f6e9288d173474ee5d0827df11b09e1b"
+    "evidence": "On 6c184ff with patch 188ce2a6, the README parity test matched the 27 finding kinds. All 49 browser tests passed with Playwright 1.65.0 and Chromium 158.0.8127.18. The broken phone fixture returned 52 findings, including the seven illustrated cases. The layout regression kept the low contrast finding on the loaded page.",
+    "fingerprint": "f73a08fead0cb8a7f6c06c197e3dc598f5fdec360a98b4c8bb20d2e5069c1f16"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -50,8 +50,8 @@
   "vlint.outline": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The two outline unit tests passed. The packed 0.9.1 candidate summarized a synthetic main, heading, button, and 90 list items in 16 lines at the CLI limit of 60. Infinity gave 93 lines. The 140-character name shortened to 89 characters plus an ellipsis. observe passes the Playwright ariaSnapshot to outlineOf.",
-    "fingerprint": "1e9e3f01790a8ac18fab43e623c8e19c1db72e61cb2a33822ae64f8094adef28"
+    "evidence": "On 6c184ff with patch 188ce2a6, both outline tests pass. A synthetic main with a 140-character button and 90 list items gave 15 lines at the CLI limit of 60, folding 78 items. Infinity gave 92 lines. The button name ended at 89 characters plus an ellipsis. observe passes ariaSnapshot to outlineOf on each read.",
+    "fingerprint": "6b38b66457062a9ea160dfe228caa26c4a2b06ce109d53f4029237e466d22bd5"
   },
   "vlint.requests": {
     "assessment": "supported",

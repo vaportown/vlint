@@ -717,35 +717,41 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
           }
           await settle();
         }
-        observation.url = page.url();
+        const snapshot = async () => {
+          observation.picture = null;
+          observation.outline = [];
+          observation.outlineFull = 0;
+          observation.url = page.url();
 
-        const target = options.scope === undefined ? page.locator("body") : page.locator(options.scope).first();
-        if (options.scope !== undefined && (await bounded(target.count(), project.timeout, "busy", stopped(project.timeout, `looked for ${options.scope}`))) === 0) {
-          add("expect", `Nothing on the page matches ${options.scope}.`);
-        } else {
-          try {
-            const outline = outlineOf(await target.ariaSnapshot({ timeout: 10_000 }), { origin, ...(options.lines === undefined ? {} : { lines: options.lines }) });
-            observation.outline = outline.lines;
-            observation.outlineFull = outline.full;
-          } catch (error) {
-            notes.push(`The outline could not be read: ${firstLine(error)}`);
+          const target = options.scope === undefined ? page.locator("body") : page.locator(options.scope).first();
+          if (options.scope !== undefined && (await bounded(target.count(), project.timeout, "busy", stopped(project.timeout, `looked for ${options.scope}`))) === 0) {
+            add("expect", `Nothing on the page matches ${options.scope}.`);
+          } else {
+            try {
+              const outline = outlineOf(await target.ariaSnapshot({ timeout: 10_000 }), { origin, ...(options.lines === undefined ? {} : { lines: options.lines }) });
+              observation.outline = outline.lines;
+              observation.outlineFull = outline.full;
+            } catch (error) {
+              notes.push(`The outline could not be read: ${firstLine(error)}`);
+            }
           }
-        }
-        const picture = options.directory === undefined ? null : join(options.directory, `${state.name}.${view.name}.png`);
-        if (options.directory !== undefined) mkdirSync(options.directory, { recursive: true });
-        if (picture !== null) {
-          try {
-            await inTouchLayout(page, view.touch, project.timeout, () =>
-              options.scope === undefined
-                ? pictured(page.screenshot({ path: picture, scale: "css", animations: "disabled", caret: "hide" }), actionWait(project.timeout))
-                : pictured(target.screenshot({ path: picture, scale: "css", animations: "disabled", caret: "hide", timeout: 10_000 }), 10_000),
-            );
-            observation.picture = picture;
-          } catch (error) {
-            if (error instanceof Overdue) throw error;
-            notes.push(`No picture was taken: ${firstLine(error)}`);
+          const picture = options.directory === undefined ? null : join(options.directory, `${state.name}.${view.name}.png`);
+          if (options.directory !== undefined) mkdirSync(options.directory, { recursive: true });
+          if (picture !== null) {
+            try {
+              await inTouchLayout(page, view.touch, project.timeout, () =>
+                options.scope === undefined
+                  ? pictured(page.screenshot({ path: picture, scale: "css", animations: "disabled", caret: "hide" }), actionWait(project.timeout))
+                  : pictured(target.screenshot({ path: picture, scale: "css", animations: "disabled", caret: "hide", timeout: 10_000 }), 10_000),
+              );
+              observation.picture = picture;
+            } catch (error) {
+              if (error instanceof Overdue) throw error;
+              notes.push(`No picture was taken: ${firstLine(error)}`);
+            }
           }
-        }
+        };
+        await snapshot();
 
         for (const wanted of state.see ?? []) {
           try {
@@ -778,20 +784,42 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
         };
         try {
           // The checks wait up to IMAGE_WAIT for images by design, so they get that on top of the timeout.
-          const inspection = await bounded(
+          const measure = () => bounded(
             page.evaluate(inspectPage, inspectOptions),
             project.timeout + IMAGE_WAIT,
             "busy",
             `The page stopped answering: vlint's checks on it did not finish within ${seconds(project.timeout + IMAGE_WAIT)}, so the look stopped there.`,
           );
-          // What the checks found stands even if the page stops answering while it settles.
-          observation.title = inspection.title;
-          observation.page = inspection.page;
-          observation.regions = inspection.regions;
-          observation.boxes = inspection.boxes;
-          findings.push(...inspection.findings);
-          notes.push(...inspection.notes);
-          await settle();
+          let inspection = await measure();
+          try {
+            // A late route can replace a short shell while we wait. Its footer
+            // coordinates would sample unrelated pixels in the full picture.
+            // Repeat the read once, without replaying steps or assertions.
+            for (let attempt = 0; ; attempt++) {
+              await settle();
+              const matches = await bounded(
+                page.evaluate(({ width, height }) => {
+                  const { documentElement: root, body, compatMode } = window.document;
+                  const sizer = compatMode === "BackCompat" && body ? body : root;
+                  return Math.max(root.scrollWidth, body?.scrollWidth ?? 0, sizer.clientWidth || innerWidth) === width &&
+                    Math.max(root.scrollHeight, body?.scrollHeight ?? 0, sizer.clientHeight || innerHeight) === height;
+                }, inspection.page),
+                project.timeout, "busy", stopped(project.timeout, "checked the page size"),
+              );
+              if (matches) break;
+              if (attempt > 0) throw new Overdue("busy", "The page changed size during both measurements, so vlint could not check text contrast.");
+              await snapshot();
+              inspection = await measure();
+            }
+          } finally {
+            // What the checks found stands even if the page stops answering while it settles.
+            observation.title = inspection.title;
+            observation.page = inspection.page;
+            observation.regions = inspection.regions;
+            observation.boxes = inspection.boxes;
+            findings.push(...inspection.findings);
+            notes.push(...inspection.notes);
+          }
 
           const height = Math.min(inspection.page.height, TALLEST);
           if (inspection.page.height > TALLEST) notes.push(`The page is ${inspection.page.height}px tall; pictures and contrast cover its first ${TALLEST}px.`);
