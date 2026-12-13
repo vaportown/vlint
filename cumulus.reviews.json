@@ -2,8 +2,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Cumulus 0.7.1 from CI at c7638ee accepted all four guide commands. The 23 vlint.journeys chunks matched their file ranges. Both CI checks passed. Adding --bad-option to each command separately reopened only review.commands. Changing the fixture viewport left reviews current.",
-    "fingerprint": "d1e898675b6cd8c89558e388185d25ad5e341aeef0d578892b8d9446b93ca629"
+    "evidence": "Cumulus 0.7.0 and the CI pin at 1af8485 (0.7.1) accepted the guide commands. All 23 vlint.journeys chunks matched their file ranges. The record command wrote only the proposed review.commands change to a separate map and preserved the input. Changing a flag, the minimum version, or the redirect reopened only review.commands. The fixture edit left reviews current.",
+    "fingerprint": "b0dcf9f4d4d7e26606f206ab4ddf5d40bef8face7b565d97f213858ab99f50eb"
   },
   "vlint.async-study": {
     "assessment": "supported",

@@ -3,15 +3,18 @@
   "documents": ["README.md", "AGENTS.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "review.commands": {
-      "statement": "The Cumulus release pinned in CI supports the guide's commands to find affected claims, search for uncovered passages, and inspect vlint.journeys. CI tests the saved edits and requires current reviews.",
+      "statement": "Cumulus 0.7 supports the guide's commands to find passages, inspect vlint.journeys, test edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
       "sources": [
         {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@1326825dd00e09e6eb2b6c919ac9a562b6ace20b # v0.7.1", "end": "run: cumulus check --require-reviews --summary"}}
       ],
       "targets": [
-        {"path": "AGENTS.md", "quote": "CI runs `cumulus"}
+        {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
+        {"path": "AGENTS.md", "quote": "Run `cumulus test", "context": "line"},
+        {"path": "AGENTS.md", "quote": "Run `cumulus record", "context": "line"},
+        {"path": "AGENTS.md", "quote": "CI runs `cumulus", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Run the four commands with the pinned CLI. Compare the vlint.journeys passages and line numbers with the files. Run both CI commands. In a disposable checkout, add --bad-option to each guide command separately. Expect only review.commands to reopen. Edit the nearby fixture command as a control."
+      "review": "Run the guide commands and both CI checks with the minimum and pinned releases. Compare the vlint.journeys chunks with their file ranges. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
     },
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",

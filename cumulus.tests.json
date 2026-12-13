@@ -1,6 +1,41 @@
 {
   "version": 1,
   "cases": {
+    "guide.minimum": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "0.7 or later",
+      "after": "0.6 or later",
+      "expect": ["review.commands"]
+    },
+    "guide.inline-test": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus test --json",
+      "after": "cumulus test --json --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.ci-test-prose": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "CI runs `cumulus test",
+      "after": "CI runs `cumulus test --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.record": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus record ID supported",
+      "after": "cumulus record ID supported --bad-option",
+      "expect": ["review.commands"]
+    },
+    "guide.redirect": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "> review.next.json",
+      "after": "> cumulus.reviews.json",
+      "expect": ["review.commands"]
+    },
     "guide.affected": {
       "kind": "document",
       "path": "AGENTS.md",
