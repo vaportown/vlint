@@ -27,13 +27,13 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The four colour grouping tests in test/unit.test.ts passed at 6cf33bc. Ten texts print in full. The eleventh and twelfth count toward the total. Accepted findings, different colours, and distinct view sets stay separate. CI job 150878989753 on 1bf2c6c verified all twelve rows in look --json with Chromium 158.0.8127.18.",
-    "fingerprint": "2a5f1d08a84a6d8f774a5d35d2d7e630ebb80758469087e59cd5ed44b43ac045"
+    "fingerprint": "a68814bb8bd417d6e5e6ae1cf8e0eb3664d8bb65b46c53ccb7e0a48f2654b5d3"
   },
   "vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The citation and README test passed for 0.9.1. After bun run build, npm pack --ignore-scripts produced the local candidate vaportown-vlint-0.9.1.tgz. The packed README and skill matched this checkout byte for byte. The manifest declared Node >=22.18 and optional playwright-core >=1.58. CI pins 1.58.2, 1.62.1, and 1.65.0. The offline install reported 0.9.1.",
-    "fingerprint": "8fd978da780cc63b57f2579f20c94d09e54b9d5491f842f82c5eea3535dc2365"
+    "evidence": "The citation and README test passed for 0.9.1. After bun run build, npm pack --ignore-scripts produced the local candidate vaportown-vlint-0.9.1.tgz. The packed README and skill matched this checkout byte for byte. The manifest declared Node >=22.18 and optional playwright-core >=1.58. CI pins 1.58.2, 1.62.1, and 1.65.0. The offline install reported 0.9.1. The skill copied into a separate project links to the findings document at the candidate tag. The version test and packaged file comparison passed.",
+    "fingerprint": "45ab309bd85468f96b03530d1f2720cabcf232f56c6ec456ba8bb08d8d60f1ee"
   },
   "vlint.journeys": {
     "assessment": "supported",

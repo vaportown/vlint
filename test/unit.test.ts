@@ -844,12 +844,15 @@ describe("docs", () => {
     assert.deepEqual(bullets.flatMap((m) => names(m[1]!)).sort(), reference.flatMap(names).sort());
   });
 
-  test("the README and citation name the release in package.json", () => {
+  test("the README, copied skill, and citation name the release in package.json", () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
     const { version } = JSON.parse(read("../package.json")) as { version: string };
     const citation = [...read("../CITATION.cff").matchAll(/^version: "([^"]+)"$/gmu)];
     assert.deepEqual(citation.map((match) => match[1]), [version], "CITATION.cff must name the package version");
     const readme = read("../README.md");
+    // The project installation copies only skills/vlint, without the repository docs.
+    const skill = read("../skills/vlint/SKILL.md");
+    assert.ok(skill.includes(`](https://github.com/vaportown/vlint/blob/v${version}/docs/findings.md)`));
     const tarball = `https://github.com/vaportown/vlint/releases/download/v${version}/vaportown-vlint-${version}.tgz`;
     for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} vaportown-vlint-${version}.tgz -R vaportown/vlint\n`]) {
       assert.ok(readme.includes(line), `README.md should have this line for ${version}: ${line}`);
