@@ -235,7 +235,10 @@ This answers "does the deployment look right?". It does not answer "do the servi
 
 ## Map and replay a user journey
 
-An agent can start with a user's goal, follow the controls in order and compare what appears with the expected result. Put `vlint.journeys.json` at the project root. Give each journey a small starting fixture, the user's actions and the visible results, the files that implement or check the flow, and one command that replays the whole sequence. Include a recovery or cancellation path where it matters.
+<!-- claim[vlint.journeys] -->
+Give an agent a way to replay a task and check what the user sees. This example assumes your project has a test runner at `tests/reschedule.mjs`. It moves a meeting, checks the new time, and verifies that Undo restores the original time.
+
+Save the map as `vlint.journeys.json` at the project root. Replace `run` with your command and its arguments as an array. List the files it uses in `sources`.
 
 ```json
 {
@@ -263,22 +266,25 @@ An agent can start with a user's goal, follow the controls in order and compare 
 }
 ```
 
-Run `vlint map` to read every journey or `vlint map reschedule-meeting --json` for one structured walkthrough. Reading the map validates its source paths. `vlint walk reschedule-meeting` starts the project's listed command once from the map's directory. Set `cwd` to a project-relative directory if the runner lives in a subproject. A command starting with `vlint` uses the same CLI, for example `["vlint", "check", "reschedule-meeting"]` for a browser state whose steps perform the entire interaction.
-
-The replay owns its fixture and assertions. A browser journey can use the project's vlint state, and a native journey can use the platform's fixture renderer or UI tests. At each illustrated checkpoint, have the replay write its image under the fresh directory in `VLINT_WALK_DIR`. vlint checks every declared image exists and keeps the walkthrough and outcome in `walk.json` there. A failed assertion or missing image fails the walk. Inspect the images in order when reviewing the design. Use `vlint walk reschedule-meeting --json` to get the evidence directory and outcome as data. Run walks from trusted project checkouts.
-
-The run directory also keeps the runner’s output in `replay.log`. When a walk fails, read the assertion there and inspect the last image it produced.
-
-To review a group of flows, preview the commands and their image coverage first.
+Inspect the map first. `vlint map` checks that the source files exist without loading the app or running the command.
 
 ```sh
+vlint map reschedule-meeting --json
 vlint map --summary
-vlint walk reschedule-meeting cancel-meeting
-vlint walk --all --json
 ```
 
-The middle command assumes the map also defines `cancel-meeting`. The summary reads the map without running project code. It counts each image path once per command and working directory and lists steps without screenshots. Such steps can have assertions in the runner. A map cannot identify screens the project has yet to describe.
+Run `vlint walk` only in a trusted checkout. It starts the command in the map's directory unless you set a project-relative `cwd`. A command starting with `vlint` uses the same CLI. A browser journey can run a named `vlint check` state, and a native journey can run your platform's UI tests.
 
-A walk with several names or `--all` runs each distinct argument list and working directory once, in order of first appearance. Runs are sequential and each gets a fresh evidence directory. A failed command fails every journey that uses it. A missing or empty image fails the journeys that require that image. Other commands continue, and the walk exits with `1` if any journey fails.
+Your runner sets up the fixture, checks each result, and exits with a nonzero status on failure. Have it save `moved.png` and `restored.png` in the fresh directory named by `VLINT_WALK_DIR`.
+
+```sh
+vlint walk reschedule-meeting --json
+```
+
+Open the reported directory. `walk.json` records the result and `replay.log` holds the runner's output. A failed command or a missing or empty checkpoint file fails the walk. Inspect the images in order to judge what the user sees.
+
+For a project with several journeys, `vlint map --summary` counts each image path once per command and working directory and lists steps without screenshots. A step without a screenshot can have assertions in the runner.
+
+Pass several names to `vlint walk` to select a group or use `vlint walk --all --json` to replay the whole map. vlint runs each distinct command and working directory once in order of first appearance. Each run gets its own directory. A failed command fails every journey that uses it. A missing or empty image fails the journeys that require that image. Other commands continue, and the walk exits with `1` if any journey fails.
 
 In batch mode, `--json` returns `passed` and a `runs` array. Each run records its directory, elapsed command time in `durationMs`, and the result of each journey. The summary and the run both list the journeys and step numbers that share each picture under `sharedImages`. Count these once when reviewing coverage. `images` counts distinct declared paths, including any in `missingImages`. Look at `extraImages` for screenshots the runner wrote outside the selected steps. These can point to missing map entries. Compare the images and the test assertions to assess the design.

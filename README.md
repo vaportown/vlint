@@ -109,7 +109,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 
 Your own checks add the last two kinds, `expect` and `steps`.
 
-What comes out is text first, with two pictures for when the words leave a doubt. `vlint check` takes the same look at every state through every view, and exits 1 when anything is wrong.
+Read the findings first and open the pictures when you need to see the result. Use `vlint check` in CI to exit with `1` for unaccepted findings.
 
 ## How it compares
 
@@ -138,7 +138,7 @@ Run them together where each is strongest. Use Playwright CLI or Playwright MCP 
 
 ## Replay web and native user journeys
 
-Describe each goal in `vlint.journeys.json` with a fixture, actions, expected results, screenshots, source files, and a replay command. Use `vlint map --summary` to count the steps with images and see which goals share a replay. Run `vlint walk <journey>` for one goal or name several together. Journeys with the same command and working directory share a single run.
+Describe each goal in `vlint.journeys.json` with a fixture, actions, expected results, source files, and a replay command. Add an image path to each step you want to inspect. Use `vlint map --summary` to count the steps with images and see which goals share a replay. In a trusted checkout, run `vlint walk <journey>` for one goal or name several together. Journeys with the same command and working directory share a single run.
 
 ### Can vlint test a native app?
 
@@ -198,16 +198,16 @@ mkdir -p .claude/skills
 cp -R node_modules/@vaportown/vlint/skills/vlint .claude/skills/
 ```
 
-When a project has `vlint.journeys.json`, start with `vlint map`. Use `vlint map --summary` to find shared fixtures and steps without images. Run `vlint walk <journey>` for a person’s goal or name several together. Compare each checkpoint with the expected result and inspect the runner’s assertions. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
+When a project has `vlint.journeys.json`, start with `vlint map`. Use `vlint map --summary` to find shared commands and steps without images. In a trusted checkout, run `vlint walk <journey>` for one goal or name several together. Compare each checkpoint with the expected result and inspect the runner’s assertions. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
 
 For browser states:
 
 1. Run `vlint look <state> --at phone`, read the findings and the outline, and fix what is wrong.
 2. Run `vlint look` again to confirm. Run `vlint check` before handing off.
-3. For a change with a wide reach, run `vlint snap` first and `vlint diff` afterwards.
-4. Open a picture only when the words leave a doubt, such as how a gradient looks. Every look writes `.vlint/look/<state>.<view>.png` (the first screen) and `.full.png` (the whole page).
+3. With named states, run `vlint snap` before a shared style change and `vlint diff` afterward.
+4. Inspect the saved pictures when the report leaves a question, such as how a gradient looks. On tall pages, the `.full.png` capture and contrast checks cover the first 12,000 pixels.
 
-A look is short, and it is text the agent can act on. On vlint's fixture site, a page with nothing wrong prints 52 lines, about 500 tokens at four characters a token: “no findings”, an outline whose lines map onto `getByRole`, a sketch of the layout, and where the pictures are. The broken page at phone prints 123 lines, about 1,900 tokens, for 37 findings. A picture of that whole page, 921×2523, would cost up to 3,003 tokens under [Claude's formula](https://platform.claude.com/docs/en/build-with-claude/vision) of one token for each 28×28-pixel patch.
+Use the outline to find controls by role and name. The layout sketch gives their positions and sizes, and the report lists the pictures it saved.
 
 When one faint colour is used in many places, a look names the first ten texts and counts the rest. On one public page, 235 of 237 findings were the same grey at 3.5:1: listing every one took 532 lines, and naming ten takes 83 ([#11](https://github.com/vaportown/vlint/pull/11)).
 
@@ -314,7 +314,7 @@ Then:
 ```sh
 npx vlint states                     # what this project names
 npx vlint look inbox-empty --at phone
-npx vlint check                      # every state through every view; exits 1 on findings
+npx vlint check                      # exits 1 for unaccepted findings
 npx vlint snap && $EDITOR app.css && npx vlint diff
 ```
 
@@ -330,7 +330,7 @@ Run `vlint check` in GitHub Actions or any CI pipeline to lint rendered layout a
 - run: bunx --no-install vlint check
 ```
 
-A failing check prints each finding once, tagged with the views it shows at when that is not every view, and ends with a receipt for the browser it ran. This is vlint's own fixture site, trimmed:
+A check groups repeated findings across views and reports the browser it used. Here is part of the report from the fixture site.
 
 ```
 $ vlint check
@@ -378,9 +378,9 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 | Command | What it does |
 | --- | --- |
 | `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns; `@file.js` reads that code from a file. `--full` prints the whole outline. |
-| `vlint check [state…]` | Looks at every state through every view. Each finding is listed once, with the views it shows at. Exits 1 when anything is wrong. |
-| `vlint snap [state…]` | Keeps how the states look now. |
-| `vlint diff [state…]` | Says what changed since the snapshot, in words, and writes a copy of each changed picture with the changes framed. |
+| `vlint check [state…]` | Checks the named states through their configured views. Omit the names to select all states. Review any skipped states in the report. |
+| `vlint snap [state…]` | Saves a snapshot of the named states before an edit. |
+| `vlint diff [state…]` | Compares the named states with their snapshots after the edit. Reports views that lack a snapshot. |
 | `vlint map [journey…]` | Read a project’s fixtures, actions, and expected results. Add `--summary` to see commands, distinct image counts, and steps without screenshots. Neither form runs project code. |
 | `vlint walk <journey…>` | Run selected journeys once per command and directory. Use `vlint walk --all` to run all journeys in a trusted checkout. |
 | `vlint states` | Lists the states this project names. |
@@ -388,7 +388,10 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 
 Use `--json` with any command to print data. For browser commands, `--url <origin>` uses an app that is already running, or a deployment. `--allow <host>` lets the page reach that host during this run. `--config <file>` and `--jobs <n>` do what they say.
 
-vlint exits with `0` on success, `1` for findings or a failed walk, `2` for invalid input, and `3` when the app or browser cannot start. On Ctrl-C, vlint closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
+<!-- claim[vlint.exits] -->
+A completed `vlint look` exits with `0` even when it reports findings. Use `vlint check` to fail CI with `1` for unaccepted findings in the states it checked. `vlint walk` exits with `1` if a replay fails or a declared checkpoint file is missing or empty.
+
+Invalid arguments or configuration errors exit with `2`. Runtime errors, including app or browser startup failures, exit with `3`. On Ctrl-C, vlint closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
 
 ### Config
 

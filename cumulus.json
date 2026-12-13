@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "documents": ["README.md"],
+  "documents": ["README.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",
@@ -15,6 +15,55 @@
       "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare the pictured examples. Totals can vary with Chromium and the platform.",
       "targets": [{"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"}],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
+    },
+    "vlint.journeys": {
+      "statement": "The recipe defines a journey that map can inspect without executing the runner. Walk runs the configured command and checks the declared images.",
+      "sources": [
+        {"path": "src/journeys.ts"},
+        {"path": "src/cli.ts", "range": {"start": "if (command === \"map\" || command === \"walk\") {", "end": "return journeyCommand(command, rest, flags);"}},
+        {"path": "test/journeys.test.ts"}
+      ],
+      "review": "Run node --test test/journeys.test.ts. Check the literal recipe with map only. Compare the command, source paths, and two checkpoint names. Verify shared replays and missing images with the test fixtures.",
+      "targets": [
+        {"path": "docs/recipes.md", "quote": "\"reschedule-meeting\": {"},
+        {"path": "docs/recipes.md", "quote": "Replace `run`"},
+        {"path": "README.md", "quote": "`vlint map [journey…]`", "context": "line"},
+        {"path": "README.md", "quote": "`vlint walk <journey…>`", "context": "line"}
+      ],
+      "mentions": ["vlint map --summary", "vlint walk reschedule-meeting", "VLINT_WALK_DIR", "vlint walk --all --json", "replay.log", "sharedImages", "Inspect the map first", "Run `vlint walk` only"],
+      "terms": ["vlint.journeys.json", "vlint walk", "vlint map"]
+    },
+    "vlint.exits": {
+      "statement": "A completed look can report findings and exit 0. Check exits 1 for unaccepted findings in the views it ran. Walk exits 1 when a replay fails.",
+      "sources": [
+        {"path": "src/cli.ts", "range": {"start": "async function look(project: Project, flags: Flags, names: string[]): Promise<number> {", "end": "async function snap(project: Project, flags: Flags, names: string[]): Promise<number> {"}},
+        {"path": "src/cli.ts", "range": {"start": "let interrupted = false;", "end": "finish(usage ? 2 : 3);"}},
+        {"path": "src/report.ts", "range": {"start": "const open = groupFindings(looks, false);", "end": "return { ok: findings === 0, findings, text: out.join(\"\\n\") };"}},
+        {"path": "src/journeys.ts", "range": {"start": "function results(group: Replay, output: string, problem: string | null) {", "end": "return passed ? 0 : 1;"}},
+        {"path": "test/browser.test.ts", "range": {"start": "const said = await vlint([\"look\", \"rows\"], project, 120_000);", "end": "assert.equal(checked.status, 1, checked.err);"}}
+      ],
+      "review": "Compare look and check on the same contrast fixture in the pinned browser tests. Check skipped states and error handling in src/cli.ts. Run node --test test/journeys.test.ts for invalid input and failed replays.",
+      "targets": [
+        {"path": "README.md", "quote": "`vlint check [state…]`", "context": "line"},
+        {"path": "README.md", "quote": "Invalid arguments or configuration errors"},
+        {"path": "skills/vlint/SKILL.md", "quote": "on the named states before handing off", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "**Exit codes.", "context": "line"}
+      ],
+      "mentions": ["exits 1 for unaccepted findings", "exit with `1` for unaccepted findings"],
+      "terms": ["exit 0", "exit 1", "exits with", "unaccepted findings"]
+    },
+    "vlint.captures": {
+      "statement": "The page capture and contrast checks cover at most the first 12,000 pixels of a tall page.",
+      "sources": [
+        {"path": "src/observe.ts", "line": "const TALLEST = 12_000;"},
+        {"path": "src/observe.ts", "range": {"start": "const height = Math.min(inspection.page.height, TALLEST);", "end": "for (const problem of findLowContrast(inspection.texts, decodePng(painted), decodePng(bare))) {"}}
+      ],
+      "review": "Trace the screenshot clip height in src/observe.ts through both pictures used for contrast. Compare the limit and the note for tall pages with the README.",
+      "targets": [
+        {"path": "README.md", "quote": "Pictures and contrast cover", "context": "line"},
+        {"path": "README.md", "quote": "the `.full.png` capture", "context": "line"}
+      ],
+      "terms": ["whole page", "12,000"]
     }
   }
 }

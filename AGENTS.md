@@ -10,9 +10,11 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 - `bun run test:browser` runs the real CLI against `test/fixtures/site` in a real browser. It needs Chromium for the pinned playwright-core: `node node_modules/playwright-core/cli.js install chromium`. Run it after any change to `src/`. On a shared machine, run it through the machine's scheduler, not alongside other browser work.
 - `cd test/fixtures/site && node ../../../src/cli.ts look broken --at phone` shows what the fixture prints.
 
-## Review finding descriptions
+## Review documentation with Cumulus
 
-Run `cumulus affected --since origin/main` when you change findings or the phone fixture. [Cumulus](https://github.com/vaportown/cumulus) links the implementation to the README examples and image description through `vlint.findings`. Use `cumulus explain vlint.findings` for the review procedure and `cumulus candidates` to find unmarked mentions.
+Run `cumulus affected --since origin/main` and `cumulus candidates` before handing off changes. [Cumulus](https://github.com/vaportown/cumulus) links the implementation to the README, recipes, and skill. Use `cumulus explain vlint.findings` for the fixture review or substitute `vlint.captures`, `vlint.exits`, or `vlint.journeys` for the other procedures.
+
+Run `node --test test/journeys.test.ts` to validate the recipe. Its test reads the JSON block as data and runs `map` in a temporary directory. Never execute a replay command copied from documentation.
 
 CI runs `cumulus check --require-reviews --summary`. Verify the examples again if a review is missing or due, or if its inputs change. Use the pinned browser before recording support.
 

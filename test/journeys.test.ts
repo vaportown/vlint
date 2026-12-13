@@ -10,6 +10,34 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+
+test("the journey recipe maps its example and names only declared journeys", (t) => {
+  const recipe = readFileSync(new URL("../docs/recipes.md", import.meta.url), "utf8")
+    .split(/^## /mu).find((section) => section.includes("vlint.journeys.json"));
+  assert.ok(recipe);
+  const json = /^```json\r?\n([\s\S]*?)^```\s*$/mu.exec(recipe)?.[1];
+  assert.ok(json);
+  const root = mkdtempSync(join(tmpdir(), "vlint-recipe-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  // Treat the recipe as data. Only map it, with a fixed source path and no runnable fixture.
+  mkdirSync(join(root, "tests"));
+  writeFileSync(join(root, "tests/reschedule.mjs"), 'throw Error("map ran the example")');
+  writeFileSync(join(root, "vlint.journeys.json"), json);
+  const result = spawnSync(process.execPath, [cli, "map", "reschedule-meeting", "--json"], { cwd: root, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const map = JSON.parse(result.stdout);
+  assert.deepEqual(map, JSON.parse(json));
+  const journey = map.journeys["reschedule-meeting"];
+  assert.deepEqual(journey.run, ["node", "tests/reschedule.mjs"]);
+  assert.deepEqual(journey.steps.map((step: { image: string }) => step.image), ["moved.png", "restored.png"]);
+  for (const [, args] of recipe.matchAll(/^vlint (?:map|walk) (.+)$/gmu)) {
+    for (const name of args!.split(/\s+/u).filter((arg) => !arg.startsWith("-"))) {
+      assert.ok(Object.hasOwn(map.journeys, name), `No journey named ${name} in the recipe`);
+    }
+  }
+  assert.ok(!existsSync(join(root, ".vlint")));
+});
+
 test("an agent discovers a journey without loading the app and replays its fixture once", (t) => {
   const root = mkdtempSync(join(tmpdir(), "vlint-journey-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
