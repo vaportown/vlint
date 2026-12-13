@@ -1,7 +1,7 @@
 # Funnel Display provenance
 
 - Family: Funnel Display (variable, weights 300–700)
-- Use: headings, the header's name and the HRANESS footer wordmark on ra's site, as on hraness.com and dawnav.com
+- The vlint site uses Funnel Display for headings, the site name in the header, and the Hraness wordmark in the footer.
 - Upstream: https://github.com/Dicotype/Funnel
 - Source artifact: `public/fonts/FunnelDisplay.a18ddd52.woff2` in `hraness/site` (commit `f969c11fbc8b9222be45835fe2494142a639541c`)
 - Artifact SHA-256: `a18ddd522b00cee8b8cfc1e24f7bd8b37e600af760879a5241f305824a1c04a7`
