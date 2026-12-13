@@ -144,7 +144,8 @@ A control has no accessible name, or an image has no `alt` attribute.
 
 ### `image`
 
-An image did not load, or is shown at a different aspect ratio from its own (more than 8% off) with `object-fit: fill`. SVGs and images smaller than 24px are not checked for stretching.
+<!-- claim[vlint.image] -->
+vlint checks visible images for failed loads. For stretching, it compares the displayed aspect ratio with the natural one when `object-fit` is `fill`. A difference greater than 8% triggers a finding. Both content dimensions must exceed 24px. The stretch check skips `.svg` URLs and SVG data URLs.
 
 ### `blank`
 
@@ -156,7 +157,8 @@ The page has no title. On touch views, the page has no `<meta name="viewport">`.
 
 ### `error-overlay`
 
-A Vite, Next.js or webpack dev-server error overlay is showing, with its message.
+<!-- claim[vlint.overlay] -->
+During a full-page check, vlint looks for a Vite, Next.js, or webpack dev-server error overlay in the DOM. It reports the overlay even if CSS hides it. The finding includes the error text when available.
 
 ## Behaviour
 
@@ -180,9 +182,14 @@ The page did not load: a network error, a timeout, or a navigation the closed wo
 
 ### `busy`
 
-Requests were still open when the settle time ran out (5 seconds by default). Usually a long poll, a stream or a request that never answers. A request the page started late, such as a picture that a live animation brought into view, gets as long as the first ones had, so only a request open for the whole settle time is reported. Give it a reply in the world, or block it. The browser's own fetch of the tab's icon is not waited for, since nothing on the page waits for it either; what it answers is still judged. A new document cancels what the old one still had open, so a reload in a state's steps leaves nothing loading behind it.
+<!-- watch[vlint.busy] -->
+**Open request.** A request stayed open for the entire `settle` interval (5 seconds by default). A late request gets the same time. Give a long poll a reply in the world or block it. vlint skips the wait for the tab icon but checks its response. When a new document loads, vlint stops waiting for requests from the previous one.
 
-Or the page stopped answering: vlint's own checks on it, its pictures of it, or its wait for the page to settle, did not finish within the project's `timeout` (30 seconds by default) plus the few seconds those waits take by design, usually because a script keeps the page busy. The message says what vlint was doing. What the checks found before then is still reported; the look stops there, and the run goes on with the next one.
+<!-- watch[vlint.busy] -->
+**Timeout.** The message names the operation that timed out. The project's `timeout` defaults to 30 seconds. Screenshots and waits for images or layout have their own time allowances. vlint reports earlier findings and continues with the next look.
+
+<!-- claim[vlint.busy] -->
+**Page size changed.** Before checking text contrast, vlint compares the document width and height with the dimensions it measured. If either differs, vlint repeats the measurement once and refreshes the outline and any requested screenshot. Your steps and assertions run once. If the size changes again or vlint cannot verify the final layout, it reports `busy` and skips contrast. If your page replaces a loading screen, set `ready` to a selector that appears with the content.
 
 ### `expect` and `steps`
 

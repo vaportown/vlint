@@ -41,7 +41,8 @@
       "path": "src/observe.ts",
       "before": "\"websocket\", \"eventsource\", \"media\", \"ping\"",
       "after": "\"websocket\", \"media\", \"ping\"",
-      "expect": ["vlint.findings"]
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": ["vlint.busy"]
     },
     "capture.clip": {
       "path": "src/observe.ts",
@@ -811,6 +812,454 @@
       "before": "lists boxes with their sizes",
       "after": "lists boxes with their dimensions",
       "expect": []
+    },
+    "busy.width": {
+      "path": "src/observe.ts",
+      "before": "sizer.clientWidth || innerWidth) === width",
+      "after": "sizer.clientWidth || innerWidth) !== width",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.height": {
+      "path": "src/observe.ts",
+      "before": "sizer.clientHeight || innerHeight) === height",
+      "after": "sizer.clientHeight || innerHeight) !== height",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.retries": {
+      "path": "src/observe.ts",
+      "before": "if (attempt > 0) throw new Overdue",
+      "after": "if (attempt > 1) throw new Overdue",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.remeasure": {
+      "path": "src/observe.ts",
+      "before": "await snapshot();\n              inspection = await measure();",
+      "after": "await snapshot();",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.snapshot": {
+      "path": "src/observe.ts",
+      "before": "observation.picture = null;",
+      "after": "observation.picture = 'cached.png';",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.diagnostics": {
+      "path": "src/observe.ts",
+      "before": "throw new Overdue(\"busy\", `The final layout",
+      "after": "throw new Overdue(\"load\", `The final layout",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.report": {
+      "path": "src/observe.ts",
+      "before": "add(error.kind, error.message);",
+      "after": "add(\"console\", error.message);",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.late-request": {
+      "path": "src/observe.ts",
+      "before": "(opened.get(request) ?? 0) < project.settle",
+      "after": "(opened.get(request) ?? 0) < 200",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.reload": {
+      "path": "src/observe.ts",
+      "before": "if (!request.isNavigationRequest()) pending.delete(request);",
+      "after": "if (request.isNavigationRequest()) pending.delete(request);",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.remove-icon": {
+      "path": "src/observe.ts",
+      "before": "if (icon) pending.delete(request);",
+      "after": "if (icon) pending.add(request);",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.result": {
+      "path": "src/observe.ts",
+      "before": "if (stillLoading.length > 0) add(\"busy\",",
+      "after": "if (stillLoading.length > 0) add(\"load\",",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.window": {
+      "path": "src/config.ts",
+      "before": "settle: config.settle ?? 5_000,",
+      "after": "settle: config.settle ?? 3_000,",
+      "expect": ["vlint.busy"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.timeout": {
+      "path": "src/config.ts",
+      "before": "timeout: config.timeout ?? 30_000,",
+      "after": "timeout: config.timeout ?? 300,",
+      "expect": ["vlint.busy"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.fixture": {
+      "path": "test/browser.test.ts",
+      "before": "/^busy: The page changed size/u",
+      "after": "/^load: The page changed size/u",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.console-control": {
+      "path": "src/observe.ts",
+      "before": "if (message.type() !== \"error\") return;",
+      "after": "if (message.type() !== \"warning\") return;",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "overlay.selector": {
+      "path": "src/inspect.ts",
+      "before": "doc.querySelector(\"nextjs-portal\")",
+      "after": "doc.querySelector(\"nextjs-error\")",
+      "expect": ["vlint.findings", "vlint.overlay"],
+      "expectBroken": []
+    },
+    "overlay.visibility": {
+      "path": "src/inspect.ts",
+      "before": "if (overlay) {",
+      "after": "if (overlay && visible(overlay)) {",
+      "expect": ["vlint.findings", "vlint.overlay"],
+      "expectBroken": []
+    },
+    "overlay.message": {
+      "path": "src/inspect.ts",
+      "before": "cut(text, 240)",
+      "after": "cut(text, 160)",
+      "expect": ["vlint.findings", "vlint.overlay"],
+      "expectBroken": ["vlint.overlay"]
+    },
+    "overlay.neighbor": {
+      "path": "src/inspect.ts",
+      "before": "report(\"blank\",",
+      "after": "report(\"empty\",",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "image.width": {
+      "path": "src/inspect.ts",
+      "before": "if (width > 24 && height > 24)",
+      "after": "if (width >= 24 && height > 24)",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "image.height": {
+      "path": "src/inspect.ts",
+      "before": "if (width > 24 && height > 24)",
+      "after": "if (width > 24 && height >= 24)",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "image.ratio": {
+      "path": "src/inspect.ts",
+      "before": "drift > 1.08 || drift < 0.92",
+      "after": "drift > 1.18 || drift < 0.82",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "image.fit": {
+      "path": "src/inspect.ts",
+      "before": "cs(image).objectFit === \"fill\"",
+      "after": "cs(image).objectFit === \"contain\"",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "image.failure": {
+      "path": "src/inspect.ts",
+      "before": "image.naturalWidth === 0 && address",
+      "after": "image.naturalWidth === 1 && address",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "image.alt-control": {
+      "path": "src/inspect.ts",
+      "before": "noAlt.push(image);",
+      "after": "continue;",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "source.findings.image": {
+      "path": "docs/findings.md",
+      "before": "must exceed 24px",
+      "after": "must reach 24px",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.image": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "must exceed 24px",
+      "after": "must reach 24px",
+      "expect": ["vlint.image"]
+    },
+    "source.findings.overlay": {
+      "path": "docs/findings.md",
+      "before": "even if CSS hides it",
+      "after": "only when visible",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.overlay": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "even if CSS hides it",
+      "after": "only when visible",
+      "expect": ["vlint.overlay"]
+    },
+    "source.findings.busy": {
+      "path": "docs/findings.md",
+      "before": "repeats the measurement once",
+      "after": "repeats the measurement twice",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.busy": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "repeats the measurement once",
+      "after": "repeats the measurement twice",
+      "expect": ["vlint.busy"]
+    },
+    "source.findings.busy-window": {
+      "path": "docs/findings.md",
+      "before": "5 seconds by default",
+      "after": "15 seconds by default",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.busy-window": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "5 seconds by default",
+      "after": "15 seconds by default",
+      "expect": ["vlint.busy"]
+    },
+    "source.findings.neighboring-status": {
+      "path": "docs/findings.md",
+      "before": "The page has no title.",
+      "after": "The page has an empty title.",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.neighboring-status": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "The page has no title.",
+      "after": "The page has an empty title.",
+      "expect": []
+    },
+    "busy.window-control": {
+      "path": "src/config.ts",
+      "before": "tapTarget: config.tapTarget ?? 24,",
+      "after": "tapTarget: config.tapTarget ?? 48,",
+      "expect": [],
+      "expectBroken": []
+    },
+    "busy.grace": {
+      "path": "src/observe.ts",
+      "before": "const PICTURE_GRACE = 2000;",
+      "after": "const PICTURE_GRACE = 0;",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.scoped-picture": {
+      "path": "src/observe.ts",
+      "before": "pictured(target.screenshot(",
+      "after": "pictured(page.screenshot(",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.measured-width": {
+      "path": "src/inspect.ts",
+      "before": "page: { width: Math.max(pageWidth, vw)",
+      "after": "page: { width: vw",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "overlay.fixture": {
+      "path": "test/browser.test.ts",
+      "before": "overlay.attachShadow({ mode: \"open\" })",
+      "after": "overlay.attachShadow({ mode: \"closed\" })",
+      "expect": ["vlint.findings", "vlint.overlay"],
+      "expectBroken": []
+    },
+    "image.svg": {
+      "path": "src/inspect.ts",
+      "before": "|^data:image\\/svg",
+      "after": "|^svg",
+      "expect": ["vlint.findings", "vlint.image"],
+      "expectBroken": []
+    },
+    "source.findings.busy-timeout": {
+      "path": "docs/findings.md",
+      "before": "defaults to 30 seconds",
+      "after": "defaults to 1 second",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.busy-timeout": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "defaults to 30 seconds",
+      "after": "defaults to 1 second",
+      "expect": ["vlint.busy"]
+    },
+    "source.findings.busy-marker": {
+      "path": "docs/findings.md",
+      "before": "<!-- claim[vlint.busy] -->",
+      "after": "",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.busy-marker": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "<!-- claim[vlint.busy] -->",
+      "after": "",
+      "expect": ["vlint.busy"]
+    },
+    "readme.busy-table": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "full `settle` interval",
+      "after": "first `settle` interval",
+      "expect": ["vlint.busy"]
+    },
+    "readme.busy-late": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Each late request gets the full interval.",
+      "after": "Late requests share the interval.",
+      "expect": ["vlint.busy"]
+    },
+    "readme.busy-default": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "(default `30000`)",
+      "after": "(default `60000`)",
+      "expect": ["vlint.busy"]
+    },
+    "readme.busy-timer": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "120 ms without DOM changes",
+      "after": "100 ms without DOM changes",
+      "expect": ["vlint.busy"]
+    },
+    "readme.async-share": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "accounted for about 45%",
+      "after": "accounted for about 55%",
+      "expect": ["vlint.async-study"]
+    },
+    "readme.async-url": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "2103.02669#page=3",
+      "after": "2103.02669#page=1",
+      "expect": ["vlint.async-study"]
+    },
+    "readme.settings-control": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`timezone` to `UTC`",
+      "after": "`timezone` to `GMT`",
+      "expect": []
+    },
+    "busy.dom": {
+      "path": "src/observe.ts",
+      "before": "let timer = setTimeout(finish, 120);",
+      "after": "let timer = setTimeout(finish, 200);",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.quiet": {
+      "path": "src/observe.ts",
+      "before": "performance.now() - lastActivity >= 200",
+      "after": "performance.now() - lastActivity >= 250",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.limit": {
+      "path": "src/config.ts",
+      "before": "LONGEST_WAIT = 2_147_483_647;",
+      "after": "LONGEST_WAIT = 2147;",
+      "expect": ["vlint.busy"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.validation": {
+      "path": "src/config.ts",
+      "before": "timeout <= LONGEST_WAIT",
+      "after": "timeout < LONGEST_WAIT",
+      "expect": ["vlint.busy"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.navigation": {
+      "path": "src/observe.ts",
+      "before": "page.setDefaultNavigationTimeout(project.timeout);",
+      "after": "page.setDefaultNavigationTimeout(750);",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": ["vlint.busy"]
+    },
+    "busy.steps": {
+      "path": "src/observe.ts",
+      "before": "then(() => steps(page, reached))",
+      "after": "then(() => steps(page, reached)).then(() => steps(page, reached))",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "busy.expect": {
+      "path": "src/observe.ts",
+      "before": "then(() => expect(page, reached))",
+      "after": "then(() => expect(page, reached)).then(() => expect(page, reached))",
+      "expect": ["vlint.busy", "vlint.findings"],
+      "expectBroken": []
+    },
+    "source.findings.neighboring-steps": {
+      "path": "docs/findings.md",
+      "before": "The look stops there, its browser",
+      "after": "The check stops there, its browser",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "findings.neighboring-steps": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "The look stops there, its browser",
+      "after": "The check stops there, its browser",
+      "expect": []
+    },
+    "readme.image": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "aspect ratio changed",
+      "after": "aspect ratio matched",
+      "expect": ["vlint.findings", "vlint.image"]
+    },
+    "readme.overlay": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "appears in the DOM",
+      "after": "appears on screen",
+      "expect": ["vlint.findings", "vlint.overlay"]
+    },
+    "readme.busy": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "verify the page size",
+      "after": "verify the font size",
+      "expect": ["vlint.busy", "vlint.findings"]
     }
   }
 }

@@ -19,6 +19,75 @@
       ],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
     },
+    "vlint.busy": {
+      "statement": "vlint reports busy for a request open past its wait, a timed-out check, or a failed layout verification. A changed width or height triggers one new measurement. Another size change or a failed recheck stops contrast sampling.",
+      "sources": [
+        {"path": "src/config.ts", "line": "export const LONGEST_WAIT = 2_147_483_647;"},
+        {"path": "src/config.ts", "line": "if (timeout !== undefined && !(typeof timeout === \"number\" && Number.isFinite(timeout) && timeout > 0 && timeout <= LONGEST_WAIT)) {"},
+        {"path": "src/observe.ts", "range": {"start": "async function holdStill(cap: number): Promise<boolean> {", "end": "return left() <= 0;"}},
+        {"path": "src/observe.ts", "line": "page.setDefaultNavigationTimeout(project.timeout);"},
+        {"path": "src/observe.ts", "range": {"start": "if (state.ready !== undefined) {", "end": "const snapshot = async () => {"}},
+        {"path": "src/observe.ts", "range": {"start": "if (state.expect !== undefined) {", "end": "const inspectOptions: InspectOptions = {"}},
+        {"path": "src/config.ts", "line": "timeout: config.timeout ?? 30_000,"},
+        {"path": "src/config.ts", "line": "settle: config.settle ?? 5_000,"},
+        {"path": "src/observe.ts", "line": "const BACKGROUND = new Set([\"websocket\", \"eventsource\", \"media\", \"ping\"]);"},
+        {"path": "src/observe.ts", "range": {"start": "function actionWait(timeout: number): number {", "end": "const IMAGE_WAIT = 3000;"}},
+        {"path": "src/observe.ts", "range": {"start": "let navigation: Request | null = null;", "end": "if (icon) pending.delete(request);"}},
+        {"path": "src/observe.ts", "range": {"start": "const settle = async () => {", "end": "if (pending.size === 0) break;"}},
+        {"path": "src/observe.ts", "range": {"start": "const snapshot = async () => {", "end": "observation.url = page.url();"}},
+        {"path": "src/observe.ts", "range": {"start": "const picture = options.directory === undefined ? null : join(options.directory, `${state.name}.${view.name}.png`);", "end": "for (const wanted of state.see ?? []) {"}},
+        {"path": "src/observe.ts", "range": {"start": "const measure = () => bounded(", "end": "notes.push(...inspection.notes);"}},
+        {"path": "src/observe.ts", "range": {"start": "if (!(error instanceof Overdue)) throw error;", "end": "notes.push(...captureNotes);"}},
+        {"path": "src/observe.ts", "line": "if (stillLoading.length > 0) add(\"busy\", `The page was still loading after ${project.settle / 1000}s: ${stillLoading.join(\", \")}.`);"},
+        {"path": "src/inspect.ts", "line": "page: { width: Math.max(pageWidth, vw), height: Math.max(root.scrollHeight, body.scrollHeight, vh) },"},
+        {"path": "test/browser.test.ts", "range": {"start": "const said = messages(looks, \"catalog\", \"phone\");", "end": "assert.deepEqual(kinds(result.looks, \"catalog\", \"phone\"), [\"contrast\"]);"}}
+      ],
+      "review": "Compare the timeout, settle interval, and quiet periods with the config and observer. Check late requests and page navigation. Run the late layout fixture in test/browser.test.ts. Try changes in width and height separately. Compare the final outline, screenshot, and findings. Check that steps and assertions run once and a second size change or an unreadable replacement gives busy without a contrast result.",
+      "targets": [
+        {"path": "README.md", "quote": "[`busy`](docs/findings.md#busy)", "context": "line"},
+        {"path": "README.md", "quote": "| The console and the network |", "context": "line"},
+        {"path": "README.md", "quote": "Use `settle` to set", "context": "line"},
+        {"path": "README.md", "quote": "Set `timeout` in milliseconds", "context": "line"},
+        {"path": "README.md", "quote": "of network quiet.", "context": "line"}
+      ],
+      "terms": ["page size changed", "repeats the measurement", "skips contrast", "`settle` interval"],
+      "maxAgeDays": 180
+    },
+    "vlint.async-study": {
+      "statement": "Asynchronous waits account for about 45% of the 235 flaky UI tests in Table IV of the study by Romano and colleagues.",
+      "scope": "The web and Android sample from 62 projects in An Empirical Analysis of UI-based Flaky Tests.",
+      "review": "Open the linked paper and check the sample in the abstract. Sum the three Async Wait totals in Table IV and divide by the total in that table. Compare the rounded percentage and sample size with the design note.",
+      "targets": [
+        {"path": "README.md", "quote": "Romano et al., Table IV", "context": "line"}
+      ],
+      "terms": ["2103.02669", "flaky UI tests"],
+      "maxAgeDays": 365
+    },
+    "vlint.overlay": {
+      "statement": "On a full page, vlint reports a matching dev-server overlay in the DOM even when hidden. Error text is optional.",
+      "sources": [
+        {"path": "src/inspect.ts", "range": {"start": "const vite = doc.querySelector(\"vite-error-overlay\");", "end": "report(\"error-overlay\", `The dev server is showing an error over the page${text ? `: ${cut(text, 240)}` : \".\"}`, null);"}},
+        {"path": "test/browser.test.ts", "range": {"start": "join(copy, \"overlay.html\"),", "end": "'error-overlay: The dev server is showing an error over the page: Failed to resolve import \"./missing.ts\" from \"src/main.ts\".',"}}
+      ],
+      "review": "Compare the Vite element, Next.js portal dialog, and webpack selector with the reference. Try hidden nodes with and without text, a missing overlay, and a look scoped to a matching element.",
+      "targets": [
+        {"path": "README.md", "quote": "(docs/findings.md#error-overlay)", "context": "line"}
+      ],
+      "terms": ["error overlay", "overlay in the DOM"],
+      "maxAgeDays": 180
+    },
+    "vlint.image": {
+      "statement": "vlint checks visible images for failed loads. The stretch check requires object-fit: fill, both content dimensions above 24px, and an aspect ratio change greater than 8%. It skips .svg URLs and SVG data URLs.",
+      "sources": [
+        {"path": "src/inspect.ts", "range": {"start": "const images = all.filter((el): el is HTMLImageElement => el instanceof HTMLImageElement && visible(el) && subject(el));", "end": "`An image is stretched: ${cut(short(address), 60)} is ${image.naturalWidth}×${image.naturalHeight} and is shown at ${Math.round(width)}×${Math.round(height)}.`,"}}
+      ],
+      "review": "Compare loaded and broken images in inspectPage. Test both sides of 24px in each dimension and ratios at and beyond 8% in each direction. Try cover, an SVG URL, and an SVG data URL.",
+      "targets": [
+        {"path": "README.md", "quote": "(docs/findings.md#image)", "context": "line"}
+      ],
+      "terms": ["aspect ratio", "object-fit: fill", "stretch check"],
+      "maxAgeDays": 180
+    },
     "vlint.journeys": {
       "statement": "Map validates source paths and summarizes journeys without loading the app or starting a replay. Walk groups runs by command and directory, then checks the declared images.",
       "sources": [

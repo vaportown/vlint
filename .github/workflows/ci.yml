@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Cumulus
-        uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0
+        uses: vaportown/cumulus@1326825dd00e09e6eb2b6c919ac9a562b6ace20b # v0.7.1
       - name: Test which source changes reopen reviews
         run: cumulus test
       - name: Review documentation against its sources

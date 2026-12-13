@@ -61,16 +61,16 @@ The picture shows seven findings from `vlint look broken --at phone` on the [fix
   - [`combobox`](docs/findings.md#combobox): an expanded combobox hides its choices from assistive technology or points to an unavailable choice.
   - [`no-name`](docs/findings.md#no-name): a control has no accessible name, or an image has no alt text.
 - **Content:**
-  - [`image`](docs/findings.md#image): an image did not load, or is stretched.
+  - [`image`](docs/findings.md#image): an image failed to load, or its aspect ratio changed by more than 8% under `object-fit: fill`.
   - [`blank`](docs/findings.md#blank): the page shows nothing.
   - [`document`](docs/findings.md#document): there is no title or viewport, or the status is unexpected.
-  - [`error-overlay`](docs/findings.md#error-overlay): a dev-server error overlay is showing.
+  - [`error-overlay`](docs/findings.md#error-overlay): a dev-server error overlay appears in the DOM.
 - **Behaviour:**
   - [`console`](docs/findings.md#console): an error was logged.
   - [`request`](docs/findings.md#request): a request failed or answered 4xx/5xx.
   - [`outside`](docs/findings.md#outside): a request left the world.
   - [`load`](docs/findings.md#load): the page did not load.
-  - [`busy`](docs/findings.md#busy): the page never went quiet.
+  - [`busy`](docs/findings.md#busy): a request stayed open too long, a check timed out, or vlint could not verify the page size.
   - [`expect` and `steps`](docs/findings.md#expect-and-steps): your own checks or steps failed.
 
 A false alarm sends an agent to change a page that was right, so vlint counts one as a bug. Its twin fixture, [`tricky.html`](test/fixtures/site/tricky.html), holds 14 sections of things that only look wrong, such as deliberate ellipses, line clamps, scrolling strips, off-screen drawers, and screen-reader-only text. vlint's tests fail if it reports anything there, at desktop or phone size, in dark mode, with scripts off, or after a jump down the page. [docs/findings.md](docs/findings.md) says how each kind is decided, what it deliberately leaves alone, and how to accept one.
@@ -105,7 +105,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 | What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as vlint scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
 | Roles, names, and the document | The outline summarizes roles and names from Playwright's accessibility snapshot. vlint also checks the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
-| The console and the network | Every error logged and every request made, until the network has been quiet for 200 ms or 5 seconds have passed. | `console`, `request`, `outside`, `load`, `busy` |
+| The console and the network | Console errors, failed requests, and requests that stay open for the full `settle` interval (5 seconds by default). | `console`, `request`, `outside`, `load`, `busy` |
 
 Your own checks add the last two kinds, `expect` and `steps`.
 
@@ -451,7 +451,11 @@ Against a deployment, the deployment answers for itself: no reply rule stands in
 
 **`accept`** lists findings you have decided to live with: `{ finding: "contrast", match: "hero", why: "The hero text sits on a photo we test by hand." }`. A `why` is required, and it is printed wherever the finding appears. When every state is checked, `vlint check` names the accept entries that matched nothing, so stale ones get removed.
 
-Other settings: `tapTarget` (default 24), `timeout` (default 30000), `settle` (default 5000), `locale` (default `en-US`), and `timezone` (default `UTC`). `timeout` is how long vlint waits for a page to load and for its `ready` mark, and how long a state's `steps`, its `expect`, and vlint's own checks may take. A part that runs longer is reported, and the run goes on with the next look. A state's `steps` and the `--then` code are timed as a whole, so a long flow may need a larger `timeout`. It takes milliseconds above 0 and up to 2147483647.
+`tapTarget` defaults to `24`, `locale` to `en-US`, and `timezone` to `UTC`.
+
+Use `settle` to set how long vlint waits for requests in milliseconds (default `5000`). Each late request gets the full interval.
+
+Set `timeout` in milliseconds above zero and up to `2147483647` (default `30000`). Page loads, the `ready` selector, `steps`, `--then`, and `expect` each get that time. All the actions in `steps` share one timer. A long flow may need a larger `timeout`. Screenshots and waits for images or layout have [separate allowances](docs/findings.md#busy).
 
 ### The browser
 
@@ -498,7 +502,8 @@ vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser te
 - **Contrast comes from painted pixels, not from CSS.** WCAG asks for 4.5:1, or 3:1 for large text ([SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Text often sits on something CSS names no single colour for, such as a gradient, a photo, a blur, or a shadow. [`tricky.html`](test/fixtures/site/tricky.html) has white text on a dark gradient, which reads well, and vlint must stay quiet about it. vlint reads the background across each whole line, reports the line only when three quarters of that background falls short, and prints the median ratio.
 - **Small tap targets are reported only when crowded.** WCAG's minimum is 24 by 24 CSS pixels, and its exceptions include a target with enough room around it and a link in a sentence ([SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). vlint leaves the same two alone, and `tricky.html` holds both. `broken.html` has two 18 by 18 buttons side by side, and vlint reports them.
 - **A 320px view is built in.** WCAG's reflow criterion asks that a page work at 320 CSS pixels wide without scrolling sideways ([SC 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)). A page can fit the 390px `phone` view and still scroll sideways at 320px, which the `narrow` view shows.
-- **vlint does the waiting, and every wait has a limit.** In a study of 235 flaky UI tests from 62 web and Android projects, 45.1% came from a test that did not wait properly for something asynchronous ([Romano et al., ICSE 2021](https://arxiv.org/abs/2103.02669)). A state has no sleeps to write: vlint waits for 200 ms of network quiet and then 120 ms of stillness. By default it reports what is still open after 5 seconds as `busy`, and each part of a look stops at 30 seconds.
+- **vlint waits for the page to settle.** In a study of 235 flaky UI tests from 62 web and Android projects, asynchronous waits accounted for about 45% ([Romano et al., Table IV](https://arxiv.org/pdf/2103.02669#page=3)).
+  vlint looks for 200 ms of network quiet. With scripts enabled, it also looks for 120 ms without DOM changes. The `settle` interval limits how long it waits for each request.
 - **Nothing runs inside your app.** vlint's predecessor asked an app to route its outside calls through a port, write adapters, and ship a second build. It carried 18,445 lines of source and 15,786 of tests ([From Direct to vlint](docs/from-direct.md)). vlint is about 6,000 lines, and a first look needs no config.
 - **No pixel baselines in CI.** [Playwright's guide](https://playwright.dev/docs/test-snapshots) warns that rendering varies with the host's operating system, version, settings, hardware, power source, and headless mode. `vlint check` compares a page with rules, not with an earlier picture, so there is no baseline to store or approve. `vlint snap` and `vlint diff` keep their files in `.vlint/`, which ignores itself in git, for the length of one change.
 - **Browser selection.** Pin Playwright and install its Chromium to choose the browser version. vlint checks the executable path and refuses installed Google Chrome.
