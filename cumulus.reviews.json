@@ -2,8 +2,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.11.0 installed by action 4892c11 accepted the guide commands. All 23 vlint.journeys passages and seven review.commands passages matched their file ranges. The image probe reported broken vlint.journeys and exited 0. The expect probe exited 1. Neither edited the map. Changing the version, command flags, or redirect reopened only review.commands. The fixture edit stayed quiet. Recording to a separate file changed only review.commands and preserved the input.",
-    "fingerprint": "9575ba24be099e4aa0020d69c841e30b65ab4fb442f263b8b279c109b37d344d"
+    "evidence": "Cumulus 0.13.0 from action 5433546 ran the guide commands. Seven guide passages and 23 vlint.journeys passages matched their file ranges. The image probe reported broken vlint.journeys and exited 0. The expect probe exited 1. Neither changed the map. Changing the minimum version, flags, or redirect reopened only review.commands. The fixture edit stayed quiet. Recording to a separate file changed only review.commands and preserved the input.",
+    "fingerprint": "4459e6bbb02ff7b705df187be59bca14ad001b8ad7f2735fa2bbf5e900745256"
   },
   "vlint.async-study": {
     "assessment": "supported",
@@ -62,14 +62,14 @@
   "vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 0fa0f4f with test/journeys.test.ts blob 4686672, node --test test/journeys.test.ts passed six tests. Map read the recipe without running it and validated the guide's actions and results. Fixtures covered shared runs, nonzero exits, and missing or empty images. node src/cli.ts map --summary --json reported one site command, three sources, and two image steps. The map listed 01-agent-guide.png and 02-recipe.png in the order of the screenshot calls in site/vlint.config.ts. Cumulus 0.11 rejected changed, missing, reordered, and extra image names and ignored edits to action and expect.",
-    "fingerprint": "7a6e37b944537f3acf58d1eda63992d1321ef01e83b7422b92970cc3017bb353"
+    "evidence": "At 89654a0 with test/journeys.test.ts blob 16faa3f, node --test test/journeys.test.ts passed six tests. Map read the recipe without running it. Fixtures covered shared commands, nonzero exits, missing or empty images, and replay receipts. node src/cli.ts map --summary --json reported one site command, three sources, and two image steps. The map listed 01-agent-guide.png and 02-recipe.png in the order of the screenshot calls in site/vlint.config.ts. Cumulus 0.13 rejected changed, missing, reordered, and extra image names and ignored edits to action and expect.",
+    "fingerprint": "b7b8e900c75d5c6dc0040d444abc7effeb9e887b2d3cb6ff3ef19c885d357810"
   },
   "vlint.legacy": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Both ra --version and vlint --version reported 0.9.1 after an offline install of the local candidate. The legacy test in test/journeys.test.ts at 6cf33bc confirmed .ra paths, equal RA_WALK_DIR and VLINT_WALK_DIR, and preference for the vlint config and map.",
-    "fingerprint": "712a691e7310f6c034a6309a5a031f7ec56c9e897d9164dd54f91a01109c8ce5"
+    "date": "2026-12-14",
+    "evidence": "Installed the signed vlint 0.9.3 tarball offline. Both ra and vlint selected the preferred config and map independently. Replays wrote matching walk.json receipts in .ra/walks after adding the vlint config and .vlint/walks after adding the vlint map. Both output variables matched. A malformed preferred map exited 2. At 89654a0, snap and diff both use base. The legacy projects test in blob 16faa3f loaded each config, verified .ra/base and .vlint/base, and caught a dropped config path and a replay forced into .ra.",
+    "fingerprint": "6b2552012fb4eb59949a323a6ab148a67a72f9676e579473fcd538f71157b310"
   },
   "vlint.outline": {
     "assessment": "supported",

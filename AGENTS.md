@@ -22,7 +22,7 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.11 or later to trace changes to the README, guides, and skill.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.13 or later to trace changes to the README, guides, and skill.
 
 <!-- watch[review.commands] -->
 ```sh
@@ -48,6 +48,9 @@ cumulus probe vlint.journeys.json --pointer "$step/expect" --value '"The recipe 
 ```
 
 CI runs `cumulus test` and `cumulus check --require-reviews --summary`. A selector test measures which reviews reopen. The review records explain what you verified.
+
+<!-- watch[vlint.legacy] -->
+Test a migration from `ra` in two steps. After you rename the config, `snap` writes to `.vlint/base/`. With only `ra.journeys.json`, replays write to `.ra/walks/`. Add the new map beside it and look for `walk.json` under `.vlint/walks/`. Run `node --test --test-name-pattern 'legacy projects' test/journeys.test.ts` to try both steps.
 
 ## User journeys
 

@@ -90,14 +90,17 @@ test("an agent discovers a journey without loading the app and replays its fixtu
 });
 
 test("legacy projects keep their snapshots, replay command, and evidence paths", async (t) => {
-  const { findConfig } = await import("../src/config.ts");
+  const { findConfig, loadProject } = await import("../src/config.ts");
   const { workDirectory } = await import("../src/run.ts");
   const root = mkdtempSync(join(tmpdir(), "vlint-legacy-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = join(root, "ra.config.ts");
-  writeFileSync(file, "throw Error('map loaded config')");
+  writeFileSync(file, "export default { states: {} }");
   assert.equal(findConfig(root), file);
-  assert.equal(workDirectory({ root, file }, "snap"), join(root, ".ra/snap"));
+  const legacy = await loadProject(root);
+  assert.equal(legacy.file, file);
+  assert.equal(workDirectory(legacy, "base"), join(root, ".ra/base"));
+  writeFileSync(file, "throw Error('map loaded config')");
   const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args, "--json"], { cwd: root, encoding: "utf8", env: { ...process.env, PATH: "" } });
   const journey = {
     title: "Replay", start: "Fixture", sources: ["ra.config.ts"],
@@ -107,16 +110,30 @@ test("legacy projects keep their snapshots, replay command, and evidence paths",
   writeFileSync(map, JSON.stringify({ version: 1, journeys: { version: journey, env: {
     ...journey, run: [process.execPath, "-e", "if(!process.env.RA_WALK_DIR || process.env.RA_WALK_DIR !== process.env.VLINT_WALK_DIR)process.exit(1)"],
   } } }));
-  for (const id of ["version", "env"]) {
+  const walk = (id: string, base: string) => {
     const result = run("walk", id);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(JSON.parse(result.stdout).directory, /^\.ra\/walks\//);
-  }
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.journey, id);
+    assert.ok(receipt.directory.startsWith(`${base}/walks/`), receipt.directory);
+    assert.deepEqual(JSON.parse(readFileSync(join(root, receipt.directory, "walk.json"), "utf8")), receipt);
+  };
+  walk("version", ".ra");
+  walk("env", ".ra");
+
+  // The config controls snapshots. Walks follow the map, even during a partial rename.
   const primary = join(root, "vlint.config.js");
-  writeFileSync(primary, "throw Error('map loaded config')");
+  writeFileSync(primary, "module.exports = { states: {} }");
   assert.equal(findConfig(root), primary);
+  const current = await loadProject(root);
+  assert.equal(current.file, primary);
+  assert.equal(workDirectory(current, "base"), join(root, ".vlint/base"));
+  writeFileSync(primary, "throw Error('map loaded config')");
+  walk("version", ".ra");
   writeFileSync(join(root, "vlint.journeys.json"), JSON.stringify({ version: 1, journeys: { primary: journey } }));
   assert.deepEqual(Object.keys(JSON.parse(run("map").stdout).journeys), ["primary"]);
+  walk("primary", ".vlint");
+  assert.equal(run("walk", "version").status, 2);
 });
 
 test("map --summary counts shared images per command and working directory without running code", (t) => {
