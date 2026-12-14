@@ -4,8 +4,8 @@
     "guide.minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.11 or later",
-      "after": "0.10 or later",
+      "before": "0.13 or later",
+      "after": "0.12 or later",
       "expect": ["review.commands"]
     },
     "guide.probe-step": {
@@ -314,23 +314,82 @@
       "expect": ["vlint.legacy"],
       "expectBroken": ["vlint.legacy"]
     },
+    "legacy.config-result": {
+      "path": "src/config.ts",
+      "before": "return readConfig(loaded.default, dirname(found), found);",
+      "after": "return readConfig(loaded.default, dirname(found));",
+      "expect": ["vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
+    },
+    "legacy.config-error": {
+      "path": "src/config.ts",
+      "before": "Could not load",
+      "after": "Failed to read",
+      "expect": [],
+      "expectBroken": []
+    },
+    "legacy.snap-base": {
+      "path": "src/cli.ts",
+      "before": "const directory = workDirectory(project, \"base\");",
+      "after": "const directory = workDirectory(project, \"snap\");",
+      "expect": ["vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
+    },
+    "legacy.diff-base": {
+      "path": "src/cli.ts",
+      "before": "const base = workDirectory(project, \"base\");",
+      "after": "const base = workDirectory(project, \"snap\");",
+      "expect": ["vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
+    },
+    "legacy.map-result": {
+      "path": "src/journeys.ts",
+      "before": "return { root, file, map: map as unknown as MapFile };",
+      "after": "return { root, file: \"vlint.journeys.json\", map: map as unknown as MapFile };",
+      "expect": ["vlint.journeys", "vlint.legacy"],
+      "expectBroken": ["vlint.journeys", "vlint.legacy"]
+    },
+    "legacy.walk-path": {
+      "path": "src/journeys.ts",
+      "before": "workDirectory(project, \"walks\")",
+      "after": "workDirectory({ ...project, file: \"ra.journeys.json\" }, \"walks\")",
+      "expect": ["vlint.journeys", "vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
+    },
+    "legacy.walk-timer": {
+      "path": "src/journeys.ts",
+      "before": "const start = performance.now();",
+      "after": "const start = Date.now();",
+      "expect": ["vlint.journeys"],
+      "expectBroken": []
+    },
+    "legacy.migration": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "replays write to `.ra/walks/`",
+      "after": "replays write to `.vlint/walks/`",
+      "expect": ["vlint.legacy"]
+    },
     "legacy.dir": {
       "path": "src/run.ts",
       "before": "legacy ? \".ra\" : \".vlint\"",
       "after": "legacy ? \".ra\" : \".screenshots\"",
-      "expect": ["vlint.legacy", "vlint.journeys"]
+      "expect": ["vlint.legacy", "vlint.journeys"],
+      "expectBroken": []
     },
     "legacy.env": {
       "path": "src/journeys.ts",
       "before": ", RA_WALK_DIR: output",
       "after": "",
-      "expect": ["vlint.journeys", "vlint.legacy"]
+      "expect": ["vlint.journeys", "vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
     },
     "legacy.preference": {
       "path": "src/config.ts",
       "before": "[\"vlint\", \"ra\"].flatMap",
       "after": "[\"ra\", \"vlint\"].flatMap",
-      "expect": ["vlint.legacy"]
+      "expect": ["vlint.legacy"],
+      "expectBroken": ["vlint.legacy"]
     },
     "look.status": {
       "path": "src/cli.ts",

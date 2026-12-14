@@ -3,9 +3,9 @@
   "documents": ["README.md", "AGENTS.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "review.commands": {
-      "statement": "Cumulus 0.11 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
+      "statement": "Cumulus 0.13 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
       "sources": [
-        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@4892c11f949795c309e0a183dca5e97fe36f8241 # v0.11.0", "end": "run: cumulus check --require-reviews --summary"}}
+        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b # v0.13.0", "end": "run: cumulus check --require-reviews --summary"}}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
@@ -215,16 +215,21 @@
       "maxAgeDays": 180
     },
     "vlint.legacy": {
-      "statement": "The ra command invokes vlint. A vlint config or journey map takes precedence at the same directory level. Legacy files use .ra, and replays set both output variables.",
+      "statement": "The ra command invokes vlint. At the same directory level, vlint prefers its own config and journey map independently. The config selects .ra/base or .vlint/base for snapshots. The map selects .ra/walks or .vlint/walks for replays, which set both output variables.",
       "sources": [
         {"path": "package.json", "pointer": "/bin/ra", "equals": "./dist/cli.js"},
         {"path": "package.json", "pointer": "/bin/vlint", "equals": "./dist/cli.js"},
         {"path": "src/config.ts", "range": {"start": "const FILES = [\"vlint\", \"ra\"].flatMap((name) =>", "end": "if (existsSync(file)) return file;"}},
+        {"path": "src/config.ts", "line": "return readConfig(loaded.default, dirname(found), found);"},
+        {"path": "src/cli.ts", "line": "const directory = workDirectory(project, \"base\");"},
+        {"path": "src/cli.ts", "line": "const base = workDirectory(project, \"base\");"},
         {"path": "src/journeys.ts", "range": {"start": "const files = [\"vlint.journeys.json\", \"ra.journeys.json\"];", "end": "const file = join(root, name);"}},
+        {"path": "src/journeys.ts", "line": "return { root, file, map: map as unknown as MapFile };"},
+        {"path": "src/journeys.ts", "line": "const output = mkdtempSync(join(workDirectory(project, \"walks\"), group.entries[0]![0] + \"-\"));"},
         {"path": "src/journeys.ts", "range": {"start": "const args = group.run[0] === \"vlint\" || group.run[0] === \"ra\" ? [process.execPath, process.argv[1]!, ...group.run.slice(1)] : group.run;", "end": "cwd: resolve(root, group.cwd), env: { ...process.env, VLINT_WALK_DIR: output, RA_WALK_DIR: output },"}},
         {"path": "src/run.ts", "range": {"start": "export function workDirectory(project: Pick<Project, \"root\" | \"file\">, name: string): string {", "end": "return directory;"}}
       ],
-      "review": "Run node --test test/journeys.test.ts. Check the legacy command, snapshot path, replay directory, and both environment variables. Add a vlint map and config beside the legacy files and confirm which each command selects.",
+      "review": "Run node --test test/journeys.test.ts. Compare the config passed to workDirectory with the base directories used by snap and diff. Rename the config first and the map second. Read each walk.json and check both output variables. Verify ra and vlint with the same fixture from the packed CLI.",
       "targets": [
         {"path": "README.md", "quote": "before installing `@vaportown/vlint`"},
         {"path": "README.md", "quote": "The `ra` command"}
