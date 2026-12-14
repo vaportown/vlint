@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>vlint look broken --at phone</title>
+<!--
+  The README's second picture, showing seven findings from `vlint look broken --at phone`
+  beside the rendered phone screenshot of test/fixtures/site/broken.html.
+  `bun run figures` renders .github/media/vlint-look.png and vlint-look-dark.png from this file
+  at the README's width (830px) and 2x.
+-->
+<style>
+  :root {
+    --paper: #f7f6f3;
+    --ink: #17191d;
+    --muted: #5d6470;
+    --line: #d9dbe0;
+    --kind: #2f55c8;
+    --pin: #cc3a1e;
+    --pin-ink: #ffffff;
+    --pin-ring: #f7f6f3;
+    --shadow: 0 8px 24px rgba(15, 17, 21, 0.08);
+    --text: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .dark {
+    --paper: #0f1115;
+    --ink: #e8eaee;
+    --muted: #9aa1ad;
+    --line: #2a2e36;
+    --kind: #8fa8ff;
+    --pin: #ff6b4a;
+    --pin-ink: #17191d;
+    --pin-ring: #0f1115;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 830px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 13px/1.45 var(--text);
+  }
+  p { margin: 0; }
+
+  .look {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 48px;
+    align-items: start;
+    width: 830px;
+    padding: 24px;
+    background: var(--paper);
+  }
+
+  .phone-wrap {
+    position: relative;
+    width: 240px;
+    height: 519px;
+  }
+  .phone-frame {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    box-shadow: var(--shadow);
+  }
+  .phone-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pin {
+    position: absolute;
+    right: -13px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid var(--pin-ring);
+    background: var(--pin);
+    color: var(--pin-ink);
+    font: 700 12px/1 var(--text);
+  }
+
+  .report {
+    padding-top: 2px;
+  }
+  .cmd {
+    font: 700 14px/1.35 var(--mono);
+    letter-spacing: -0.01em;
+  }
+  .cmd .prompt {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .summary {
+    margin-top: 5px;
+    color: var(--muted);
+    font: 400 13px/1.4 var(--mono);
+  }
+
+  .findings {
+    display: grid;
+    gap: 13px;
+    margin-top: 18px;
+  }
+  .finding {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 11px;
+    align-items: start;
+    font: 400 12px/1.5 var(--mono);
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: var(--pin);
+    color: var(--pin-ink);
+    font: 700 11.5px/1 var(--text);
+  }
+  .kind {
+    color: var(--kind);
+    font-weight: 700;
+  }
+
+  .more {
+    margin-top: 16px;
+    padding-left: 33px;
+    color: var(--muted);
+    font: 400 13px/1.45 var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="look">
+  <div class="phone-wrap">
+    <div class="phone-frame">
+      <img id="shot" alt="" />
+    </div>
+    <span class="pin" data-pin="1" style="top: 50.4%">1</span>
+    <span class="pin" data-pin="2" style="top: 59.3%">2</span>
+    <span class="pin" data-pin="3" style="top: 68.2%">3</span>
+    <span class="pin" data-pin="4" style="top: 75.5%">4</span>
+    <span class="pin" data-pin="5" style="top: 83.2%">5</span>
+    <span class="pin" data-pin="6" style="top: 90.8%">6</span>
+    <span class="pin" data-pin="7" style="top: 97.6%">7</span>
+  </div>
+  <div class="report">
+    <p class="cmd"><span class="prompt">$</span> vlint look broken --at phone</p>
+    <p class="summary">52 findings, each naming the element and by how much</p>
+    <div class="findings">
+      <div class="finding">
+        <span class="num">1</span>
+        <p><span class="kind">page-scroll</span> The page scrolls sideways by 531px. Sticking out: div.too-wide "This box is 900 pixels wide whatever th…" (900px wide, ends 530px past the edge).</p>
+      </div>
+      <div class="finding">
+        <span class="num">2</span>
+        <p><span class="kind">cut-off</span> "Subscribe to updates" is cut off on the right by its own box (84px hidden).</p>
+      </div>
+      <div class="finding">
+        <span class="num">3</span>
+        <p><span class="kind">spill</span> "Supercalifragilisticexpialidocious" runs 119px past the right edge of its box, div.tight.</p>
+      </div>
+      <div class="finding">
+        <span class="num">4</span>
+        <p><span class="kind">overlap</span> "The first line of two that co…" and "The second line sits on the f…" are drawn on top of each other.</p>
+      </div>
+      <div class="finding">
+        <span class="num">5</span>
+        <p><span class="kind">covered</span> button "Pay now" is covered by span.veil; a click or tap on it would land on that instead.</p>
+      </div>
+      <div class="finding">
+        <span class="num">6</span>
+        <p><span class="kind">small-target</span> 2 tap targets in section#tiny.tiny are smaller than 24px with other controls close by, starting with button "Previous" (18×18).</p>
+      </div>
+      <div class="finding">
+        <span class="num">7</span>
+        <p><span class="kind">contrast</span> "This grey text is too pale to read comf…" has 1.9:1 contrast (#b9bdc7 on #ffffff); text this size needs 4.5:1.</p>
+      </div>
+    </div>
+    <p class="more">…and 45 more: a missing image, unnamed controls, a request that left the world, an error in the console.</p>
+  </div>
+</div>
+<script>
+  if (new URLSearchParams(location.search).get("theme") === "dark") document.documentElement.classList.add("dark");
+</script>
+</body>
+</html>
