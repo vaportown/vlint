@@ -6,7 +6,10 @@
       "statement": "Cumulus 0.14 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits, requires current reviews, and checks pull requests for text that lost its last claim.",
       "sources": [
         {"path": ".github/workflows/ci.yml", "line": "pull_request:"},
-        {"path": ".github/workflows/ci.yml", "line": "fetch-depth: 2"},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "on:", "end": "push:"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "check:", "end": "fetch-depth: 2"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "run: cumulus check --require-reviews --summary", "end": "- name: Set up Node for the package checks"}},
+        {"path": ".github/workflows/ci.yml", "contains": "fetch-depth: 2\n      - name:"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus coverage --since \"$BASE\" --fail-on-loss"},
         {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b # v0.14.0", "end": "run: cumulus check --require-reviews --summary"}}
       ],

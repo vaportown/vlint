@@ -92,6 +92,41 @@
       "expect": [],
       "expectBroken": []
     },
+    "guide.coverage-base-only": {
+      "path": ".github/workflows/ci.yml",
+      "before": "fetch-depth: 2",
+      "after": "fetch-depth: 2\n          ref: ${{ github.event.pull_request.base.sha }}",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.coverage-step-override": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus check --require-reviews --summary",
+      "after": "run: cumulus check --require-reviews --summary\n        continue-on-error: true",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-job-override": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: Check\n",
+      "after": "name: Check\n    continue-on-error: true\n",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-filter": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:\n",
+      "after": "  pull_request:\n    paths: ['src/**']\n",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-branch-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "branches: [main]",
+      "after": "branches: [main, release]",
+      "expect": [],
+      "expectBroken": []
+    },
     "guide.minimum": {
       "kind": "document",
       "path": "AGENTS.md",

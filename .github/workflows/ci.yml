@@ -35,7 +35,8 @@ jobs:
         run: cumulus test
       - name: Review documentation against its sources
         run: cumulus check --require-reviews --summary
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up Node for the package checks
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           package-manager-cache: false

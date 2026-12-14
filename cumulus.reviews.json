@@ -2,8 +2,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.14.0 from action e8c89aa ran the guide and all three CI checks. Splitting the exit rules at README line 392 reported 34 words on line 394. The heading passed. A rename listed README.md with zero gaps. A missing revision exited 2 without a report. All 23 journey excerpts matched their lines. The image probe broke vlint.journeys and the expectation probe exited 1. Editing the trigger, checkout depth, base, command, or error handling reopened review.commands. The workflow title stayed quiet. Only the requested review changed in the proposed file.",
-    "fingerprint": "c59a626f22c92496ba16bcc43e2ecb3b9bbbbe00d59d0b8938676cabf15ff74c"
+    "evidence": "Cumulus 0.14.0 from action e8c89aa ran the guide and all three CI checks. Splitting the exit rules at README line 392 reported 34 words on line 394. The heading passed. A rename listed README.md with zero gaps. A missing revision exited 2 without a report. All 23 journey excerpts matched their lines. The image probe broke vlint.journeys and the expectation probe exited 1. Editing the trigger, checkout ref or depth, trigger filter, base, command, or error handling reopened review.commands. The setup label, push branch, and workflow title stayed quiet. Only the requested review changed in the proposed file.",
+    "fingerprint": "6a5608c4ed94943bf6f1135baa6d3daa2ec0dca382987ff18be110c8d9b6fbd5"
   },
   "vlint.async-study": {
     "assessment": "supported",
