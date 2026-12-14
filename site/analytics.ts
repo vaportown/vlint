@@ -32,7 +32,7 @@ if (location.origin === `https://${host}` && canonical?.startsWith(`https://${ho
         ...(referrer && referrer !== host ? { $referrer: arrival.referrer, $referring_domain: referrer } : {}),
         ...(channel === "paid" ? { utm_medium: "cpc" } : {}),
         channel,
-        site_id: "ra",
+        site_id: "vlint",
         consent_mode: "cookieless",
       },
     }),
