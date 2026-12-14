@@ -626,7 +626,8 @@
       "path": ".github/workflows/ci.yml",
       "before": "name: Set up Cumulus",
       "after": "name: Install Cumulus",
-      "expect": []
+      "expect": ["review.commands"],
+      "expectBroken": []
     },
     "install.citation": {
       "path": "CITATION.cff",
@@ -2432,6 +2433,167 @@
       "after": "a world that allows everything keeps the backstop on",
       "expect": ["vlint.redirects"],
       "expectBroken": ["vlint.redirects"]
+    },
+    "guide.action-disabled": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- name: Set up Cumulus\n",
+      "after": "- name: Set up Cumulus\n        if: false\n",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "world.configured-states": {
+      "path": "src/run.ts",
+      "before": "const states = [...project.states, ...(options.states ?? [])];",
+      "after": "const states = options.states ?? [];",
+      "expect": ["vlint.redirects", "vlint.upstreams"],
+      "expectBroken": ["vlint.redirects", "vlint.upstreams"]
+    },
+    "upstream.forward-url": {
+      "path": "src/run.ts",
+      "before": "...(options.url === undefined ? {} : { url: options.url }),",
+      "after": "",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.given": {
+      "path": "src/app.ts",
+      "before": "const given = options.url ?? (spec",
+      "after": "const given = (spec",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.app-url": {
+      "path": "src/app.ts",
+      "before": "\"url\" in spec ? spec.url : undefined",
+      "after": "\"url\" in spec ? undefined : undefined",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.workers": {
+      "path": "src/run.ts",
+      "before": "Array.from({ length: width },",
+      "after": "Array.from({ length: Math.max(width, 4) },",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.await": {
+      "path": "src/run.ts",
+      "before": "const observation = await look(jobs[index]!, lookOptions);",
+      "after": "const observation = look(jobs[index]!, lookOptions);",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.state-from-job": {
+      "path": "src/run.ts",
+      "before": "const state = prepare(job.state);",
+      "after": "const state = prepare(states[0]!);",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "redirect.reachable": {
+      "path": "src/run.ts",
+      "before": "reachable: hosts,",
+      "after": "reachable: [],",
+      "expect": ["vlint.redirects", "vlint.requests"],
+      "expectBroken": ["vlint.redirects", "vlint.requests"]
+    },
+    "redirect.load-message": {
+      "path": "src/observe.ts",
+      "before": "sent it outside its world",
+      "after": "kept it inside its world",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": []
+    },
+    "world.closing-control": {
+      "path": "src/run.ts",
+      "before": "Closing can come while",
+      "after": "A close can come while",
+      "expect": [],
+      "expectBroken": []
+    },
+    "requests.priority": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "the most specific reply wins",
+      "after": "the first reply wins",
+      "expect": ["vlint.requests"]
+    },
+    "requests.specific": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "The most literal matching rule wins.",
+      "after": "The first matching rule wins.",
+      "expect": ["vlint.requests"]
+    },
+    "world.instructions": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "An unmatched direct HTTP request",
+      "after": "An allowed direct HTTP request",
+      "expect": ["vlint.redirects", "vlint.requests"]
+    },
+    "redirect.blocked": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "counts it as blocked without an `outside` finding",
+      "after": "always raises an `outside` finding",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.guide": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "hosts allowed by another state",
+      "after": "only hosts in the same state",
+      "expect": ["vlint.redirects", "vlint.requests"]
+    },
+    "guide.required-input": {
+      "path": ".github/workflows/ci.yml",
+      "before": "CHECK: ${{ needs.check.result }}",
+      "after": "CHECK: success",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.required-result": {
+      "path": ".github/workflows/ci.yml",
+      "before": "[[ \"$result\" == success ]] || exit 1",
+      "after": "[[ \"$result\" == success ]] || exit 0",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.required-needs": {
+      "path": ".github/workflows/ci.yml",
+      "before": "needs: [check, browser]",
+      "after": "needs: [browser]",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "requests.weight": {
+      "path": "src/world.ts",
+      "before": "rule.weight > best.rule.weight",
+      "after": "rule.weight < best.rule.weight",
+      "expect": ["vlint.requests"],
+      "expectBroken": []
+    },
+    "requests.method": {
+      "path": "src/world.ts",
+      "before": "(method === null ? 0 : 1)",
+      "after": "(method === null ? 1 : 0)",
+      "expect": ["vlint.requests"],
+      "expectBroken": []
+    },
+    "requests.literal-test": {
+      "path": "test/unit.test.ts",
+      "before": "at(\"/api/items\"), origin), { json: \"items\" }",
+      "after": "at(\"/api/items\"), origin), { json: \"any\" }",
+      "expect": ["vlint.requests"],
+      "expectBroken": []
+    },
+    "redirect.quiet": {
+      "path": "src/observe.ts",
+      "before": "verdict === \"blocked\" && stopped",
+      "after": "verdict === \"blocked\" && !stopped",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": []
     }
   }
 }

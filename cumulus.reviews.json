@@ -2,8 +2,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.16.0 at 7ac3b29 ran the guide, both probes, and the proposed CI steps against 11893b7. The changed image broke vlint.journeys and exited 0. The expected text exited 1. All 24 journey excerpts matched their lines. A split paragraph and an excluded file each failed coverage. Added and removed terms in unmarked headings produced advisory results while the strict export stayed unchanged. An unknown base exited 2.",
-    "fingerprint": "bf236c71e68d50d057d907a093017554851bd514d3adad6883fb93edad09ef76"
+    "evidence": "Cumulus 0.16.0 at 7ac3b29 ran the guide, both probes, and the proposed CI steps against 11893b7. The changed image broke vlint.journeys and exited 0. The expected text exited 1. All 24 journey excerpts matched their lines. A split paragraph and an excluded file each failed coverage. Added and removed terms in unmarked headings produced advisory results while the strict export stayed unchanged. An unknown base exited 2. The Required script accepted one of 16 Check and Browser result pairs. Both jobs had to succeed.",
+    "fingerprint": "8282a669ce6b3efb4e08b168ae558aa6eb93171ea80354ed6c3ee0b3c8c9c9fd"
   },
   "vlint.async-study": {
     "assessment": "supported",
@@ -86,14 +86,14 @@
   "vlint.redirects": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 11893b7 the Chromium 158.0.8127.18 tests for detours, host reachability across states, and deployment advice passed. The report distinguishes a stopped redirect from a hop the browser allowed. The deployment case recommends blocking the first request or using a local app. With two states reachableHosts returned the allowed host for a restricted path and null for a wildcard, which drops the run’s browser restrictions.",
-    "fingerprint": "3db8549b48d2d75d71b635268b561f302387534faebfce3f2ef0f4fdb38dca8d"
+    "evidence": "At 11893b7 the Chromium 158.0.8127.18 tests for detours, host reachability across states, and deployment advice passed. The report distinguishes a stopped redirect from a hop the browser allowed. The deployment case recommends blocking the first request or using a local app. With two states reachableHosts returned the allowed host for a restricted path and null for a wildcard, which removes the browser’s host restriction. The detours test counted one blocked tracker and no outside finding for that hop.",
+    "fingerprint": "21a0105b25b509ba4cdf467b14af9ff6e9a4f3a7184d5a92f9471fdfc476ee73"
   },
   "vlint.requests": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 11893b7 judge chose a reply over a block for a local path and a block on that same path in a deployment. The app answered an unblocked path. An external block won over an allow, and a host without a rule returned unexpected. The browser fixture reported both unanswered requests as outside.",
-    "fingerprint": "b23358da3ca9d76d575b1c61a60f61461b899c216e446d1a93175f2b1994daf4"
+    "evidence": "At 11893b7 judge chose a reply over a block for a local path and a block on that same path in a deployment. The app answered an unblocked path. An external block won over an allow, and a host without a rule returned unexpected. The browser fixture reported both unanswered requests as outside. With /api/** and /api/item in either order, findReply selected the literal path. Adding GET /api/item gave that rule priority for GET.",
+    "fingerprint": "2766c270402dfa22c5a6e02e7cf3e6f3ceb25d05c7942c1dfb8e50d3d3bc28a8"
   },
   "vlint.scroll": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "vlint.upstreams": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 11893b7 a loopback server received the same stand-in URL in app.command and app.env. Requesting four jobs still gave one call per state with Apple, Pear, and HTTP 501 for a missing path. The last call produced one outside finding with the upstream, method, and path and check exited 1. Both --url and app.url used the running server’s original response, reported inactive stand-ins, and made zero calls to them.",
-    "fingerprint": "d6af3ef1dbc84c2d6e029701d7dbfc86e2da00239c168eba682516a51a8391b2"
+    "evidence": "At 11893b7 a loopback server received the same stand-in URL in app.command and app.env. Requesting four jobs gave one call per state with Apple, Pear, and HTTP 501 for a missing path. The last call produced one outside finding with the upstream, method, and path and check exited 1. Both --url and app.url used the running server’s original response, reported inactive stand-ins, and made zero calls to them. Verified the state list, URL forwarding, worker count, and awaited look in run.ts and the URL branch in app.ts.",
+    "fingerprint": "6a6e95ac1d033470d857981cc947d65ae313da6ef3ddfb120e847a1554dc5ac7"
   },
   "vlint.views": {
     "assessment": "supported",

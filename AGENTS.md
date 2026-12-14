@@ -78,7 +78,7 @@ From the repository root, `node src/cli.ts map` lists each goal, starting fixtur
 - **Quiet on correct pages.** Every finding kind has a planted case in a browser test, most of them in `test/fixtures/site/broken.html`. Every deliberate pattern that looks like a problem but is not one (ellipsis, line clamp, scroller, drawer, screen-reader text) sits in `tricky.html`, which must stay clean. A new check needs both, plus a browser test.
 - **Findings are sentences.** Each names the element and says by how much it is wrong. Write it for an agent that will act on it, and keep CSS jargon out unless it is the fix.
 - **One launch path.** Only `src/browser.ts` starts a browser. Its policy is covered by unit tests: the provisioned Chromium only, never an installed Chrome; one merged `--disable-features` that includes `PaintHolding` and `MacAppCodeSignClone`; `--mute-audio`; and a verified command line.
-- **The world stays closed.** A request that nothing in the world answers is stopped and reported, including against deployments. Do not add a way around this. The `leave`, `detours` and closed-world browser tests, and the trial in `vlint doctor`, prove it; a change that weakens one of them is a regression.
+- **The world stays closed.** An unmatched direct HTTP request to an outside host produces an `outside` finding, including against deployments. Redirects can reach hosts allowed by another state in the run. A stopped hop that matches `block` counts as blocked without an `outside` finding. Keep the `leave`, `detours`, and closed-world browser tests and the trial in `vlint doctor`.
 - **Public repository.** Docs and examples describe kinds of product in general terms. Do not name or describe private products that use vlint, or include their data.
 
 ## Site

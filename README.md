@@ -81,7 +81,7 @@ vlint renders your real web app in headless Chromium inside a closed network fix
 
 ### The world: the mocking half
 
-The world is everything outside your app, and you describe it in `vlint.config.ts`. For a direct HTTP request, vlint applies the first matching rule. On a deployment, vlint skips the reply step for the app’s own paths.
+The world is everything outside your app, and you describe it in `vlint.config.ts`. For a direct HTTP request, vlint checks these categories in order. If several replies match, the most specific reply wins. On a deployment, vlint skips the reply step for the app’s own paths.
 
 1. **A reply you wrote** (`replies`) answers in the server's place.
 2. **A host you block** (`block`), such as analytics, is dropped quietly.
@@ -426,7 +426,7 @@ With `command`, the app runs in its own process group under a small keeper proce
 
 For each direct HTTP request, vlint tries a reply, then a block, then the app itself, and finally an allow rule. Anything else is stopped and reported as an `outside` finding. A deployment skips the reply step for its own paths.
 
-The browser follows a redirect by itself, so routing sees only the first request. For a local app, put the reply on the address that redirects. A deployed app answers its own paths, so test the redirect with a local copy if you need to replace that response. vlint stops every hop that leaves the app and its allowed hosts, and reports it. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. vlint reports each such hop as having gone through, and says why.
+The browser follows a redirect by itself, so routing sees only the first request. For a local app, put the reply on the address that redirects. A deployed app answers its own paths, so test the redirect with a local copy if you need to replace that response. When the browser stops a redirect to a host outside the run’s allow list, a matching `block` rule counts it as blocked without an `outside` finding. An unexpected hop produces an `outside` finding. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. vlint reports each such hop as having gone through, and says why.
 
 **`states`** are named entries. Each is a path, or an object with these fields:
 

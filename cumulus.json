@@ -11,7 +11,9 @@
         {"path": ".github/workflows/ci.yml", "range": {"start": "run: cumulus check --require-reviews --summary", "end": "- name: Set up Node for the package checks"}},
         {"path": ".github/workflows/ci.yml", "contains": "fetch-depth: 2\n      - name:"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"},
-        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0", "end": "run: cumulus check --require-reviews --summary"}}
+        {"path": ".github/workflows/ci.yml", "range": {"start": "fetch-depth: 2", "end": "uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0", "end": "run: cumulus check --require-reviews --summary"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "required:", "end": "done"}}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
@@ -20,7 +22,7 @@
         {"path": "AGENTS.md", "quote": "CI runs `cumulus", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Add a Node version to an unmarked heading, then remove it. Check both candidate reports, the exit status, and an unrelated heading. Verify that an excluded document fails even when no words move. Try a missing base. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
+      "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Add a Node version to an unmarked heading, then remove it. Check both candidate reports, the exit status, and an unrelated heading. Verify that an excluded document fails even when no words move. Try a missing base. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control. Confirm that Required propagates a skipped or failed Check job."
     },
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference. The README and skill illustrate findings from the broken phone fixture.",
@@ -342,7 +344,7 @@
       "maxAgeDays": 180
     },
     "vlint.requests": {
-      "statement": "A routed HTTP request tries a reply, a block, the app, and an allow rule in order. A deployment skips replies for its own origin. An unmatched external request produces an outside finding.",
+      "statement": "A routed HTTP request tries a reply, a block, the app, and an allow rule in order. The most specific matching reply wins. A deployment skips replies for its own origin. An unmatched external request produces an outside finding.",
       "scope": "Direct HTTP requests. Redirect hops, WebSockets, and server upstreams follow separate paths.",
       "sources": [
         {"path": "src/world.ts", "range": {"start": "const LOOPBACK = new Set([\"127.0.0.1\", \"localhost\", \"[::1]\", \"0.0.0.0\"]);", "end": "function glob(pattern: string): RegExp {"}},
@@ -353,9 +355,11 @@
         {"path": "src/run.ts", "range": {"start": "return observe({", "end": "reachable: hosts,"}},
         {"path": "src/observe.ts", "range": {"start": "const live = options.live === true;", "end": "await closeWorld(context, { world: state.world, origin, live, calls, onReplyError: (message) => refused.push(message) });"}},
         {"path": "src/observe.ts", "range": {"start": "const strays = new Map<string, { key: string; fate: number; list: Call[] }>();", "end": "for (const { key, list } of [...strays.values()].sort((a, b) => a.fate - b.fate)) {"}},
-        {"path": "src/observe.ts", "range": {"start": "} else if (first.type === \"document\") {", "end": "options.accepted?.(applyAccepts(findings, state.accept));"}}
+        {"path": "src/observe.ts", "range": {"start": "} else if (first.type === \"document\") {", "end": "options.accepted?.(applyAccepts(findings, state.accept));"}},
+        {"path": "src/world.ts", "range": {"start": "function glob(pattern: string): RegExp {", "end": "return best?.reply;"}},
+        {"path": "test/unit.test.ts", "range": {"start": "test(\"keeps * within a path segment and lets ** cross them; the most literal rule wins\", () => {", "end": "assert.equal(findReply(replies, \"GET\", at(\"/apix\"), origin), undefined);"}}
       ],
-      "review": "Run the closed world tests in test/unit.test.ts. Compare judge on local and deployed app paths with overlapping rules. Check an external reply, a block plus allow, and an unmatched host. Trace closeWorld through the outside finding.",
+      "review": "Run the closed world tests in test/unit.test.ts. Compare judge on local and deployed app paths with overlapping rules. Check an external reply, a block plus allow, and an unmatched host. Trace closeWorld through the outside finding. Match a literal path and a wildcard in both orders. Check the weight assigned to a method.",
       "targets": [
         {"path": "README.md", "quote": "**A reply you wrote**"},
         {"path": "README.md", "quote": "For each direct HTTP request, vlint tries", "context": "line"},
@@ -364,7 +368,9 @@
         {"path": "docs/findings.md", "quote": "A request left the app and nothing"},
         {"path": "skills/vlint/SKILL.md", "quote": "For direct HTTP requests to the app", "context": "line"},
         {"path": "skills/vlint/SKILL.md", "quote": "Do not `allow` an API", "context": "line"},
-        {"path": "README.md", "quote": "For a direct HTTP request, vlint applies", "context": "line"}
+        {"path": "README.md", "quote": "For a direct HTTP request, vlint checks", "context": "line"},
+        {"path": "README.md", "quote": "matches within one path segment", "context": "line"},
+        {"path": "AGENTS.md", "quote": "**The world stays closed.**", "context": "line"}
       ],
       "terms": ["answers for itself", "an `outside` finding", "the app itself", "HTTP requests"],
       "maxAgeDays": 180
@@ -426,18 +432,21 @@
       "maxAgeDays": 180
     },
     "vlint.redirects": {
-      "statement": "A reply can replace the first request of a local redirect. The browser follows later hops itself. A deployment answers its own paths. A redirect can reach an allowed host outside the matching path or through another state’s host permission. The finding distinguishes a stopped hop from one that went through. A wildcard that allows every host removes the browser’s host restriction for the run.",
+      "statement": "A reply can replace the first request of a local redirect. The browser follows later hops itself. A deployment answers its own paths. A redirect can reach an allowed host outside the matching path or through another state’s host permission. The finding distinguishes a stopped hop from one that went through. A wildcard that allows every host removes the browser’s host restriction for the run. A stopped hop that matches a block counts as blocked without an outside finding.",
       "scope": "HTTP redirects from a page or one of its resources in a shared browser run.",
       "sources": [
         {"path": "src/world.ts", "range": {"start": "export function sameApp(url: URL, origin: string): boolean {", "end": "function glob(pattern: string): RegExp {"}},
         {"path": "src/world.ts", "range": {"start": "export function judge(world: World, origin: string, method: string, url: URL, options: JudgeOptions = {}): Verdict {", "end": "return \"unexpected\";"}},
         {"path": "src/world.ts", "range": {"start": "export function reachableHosts(worlds: readonly World[]): string[] | null {", "end": "export interface ClosedWorldTrial {"}},
+        {"path": "src/run.ts", "line": "const states = [...project.states, ...(options.states ?? [])];"},
+        {"path": "src/run.ts", "line": "reachable: hosts,"},
         {"path": "src/run.ts", "range": {"start": "const live = !LOOPBACK.has(new URL(origin).hostname);", "end": "args: hosts === null ? [] : closedWorldSwitches(origin, hosts),"}},
         {"path": "src/observe.ts", "range": {"start": "const live = options.live === true;", "end": "const replyable = (url: string): boolean => !(live && onApp(url));"}},
         {"path": "src/observe.ts", "range": {"start": "const hops = new Map<Request, Verdict>();", "end": "calls.push(stopped ? call : { ...call, reached: true });"}},
         {"path": "src/observe.ts", "range": {"start": "if (request.redirectedFrom() === null) return;", "end": "else if (verdict !== null && verdict !== \"app\") hops.set(request, verdict);"}},
         {"path": "src/observe.ts", "line": "if (settleHop(request, reason)) return;"},
         {"path": "src/observe.ts", "line": "settleHop(request, null);"},
+        {"path": "src/observe.ts", "range": {"start": "let last = document as Request | null;", "end": "add(\"load\", message);"}},
         {"path": "src/observe.ts", "range": {"start": "const strays = new Map<string, { key: string; fate: number; list: Call[] }>();", "end": "} else if (first.type === \"document\") {"}},
         {"path": "test/browser.test.ts", "range": {"start": "test(\"stops redirect hops that routing never sees, blocks them quietly, and says when a reply could not answer one\", () => {", "end": "assert.equal(detours.requests.blocked, 1, \"the hop to the blocked tracker\");"}},
         {"path": "test/browser.test.ts", "line": "assert.deepEqual(kinds(found, \"slip\", \"desktop\"), [\"outside\"]);"},
@@ -453,7 +462,9 @@
         {"path": "README.md", "quote": "The [browser](#the-browser) also restricts hosts", "context": "line"},
         {"path": "README.md", "quote": "The page did not load, because a redirect from", "context": "line"},
         {"path": "docs/findings.md", "quote": "Give the reply to the address that redirects.", "context": "line"},
-        {"path": "README.md", "quote": "When one browser serves several worlds", "context": "line"}
+        {"path": "README.md", "quote": "When one browser serves several worlds", "context": "line"},
+        {"path": "AGENTS.md", "quote": "**The world stays closed.**", "context": "line"},
+        {"path": "docs/findings.md", "quote": "When a redirect of the page failed", "context": "line"}
       ],
       "terms": ["redirect by itself", "redirect hops", "address that redirects", "redirect from /leave", "redirect was stopped"],
       "maxAgeDays": 180
@@ -465,12 +476,13 @@
         {"path": "src/cli.ts", "range": {"start": "const url = extra.url ?? flags.url;", "end": "...(url === undefined ? {} : { url }),"}},
         {"path": "src/config.ts", "range": {"start": "const upstreams: Record<string, Replies> = {};", "end": "upstreams[name] = { ...upstreams[name], ...replies };"}},
         {"path": "src/world.ts", "range": {"start": "export async function startUpstreams(names: readonly string[]): Promise<Upstreams> {", "end": "return taken;"}},
-        {"path": "src/run.ts", "range": {"start": "const names = [...new Set(states.flatMap((state) => Object.keys(state.world.upstreams)))];", "end": "const external = options.url !== undefined || (project.app !== undefined && \"url\" in project.app);"}},
-        {"path": "src/run.ts", "range": {"start": "if (names.length > 0 && external) {", "end": "...(upstreams === undefined ? {} : { upstreams: upstreams.urls }),"}},
+        {"path": "src/run.ts", "range": {"start": "const states = [...project.states, ...(options.states ?? [])];", "end": "const external = options.url !== undefined || (project.app !== undefined && \"url\" in project.app);"}},
+        {"path": "src/run.ts", "range": {"start": "if (names.length > 0 && external) {", "end": "...(options.url === undefined ? {} : { url: options.url }),"}},
+        {"path": "src/app.ts", "range": {"start": "export async function startApp(spec: AppSpec | undefined, options: StartOptions): Promise<RunningApp> {", "end": "return { origin, owned: false, stop: async () => undefined };"}},
         {"path": "src/app.ts", "range": {"start": "const fill = (text: string) =>", "end": "const command = fill(spec.command);"}},
-        {"path": "src/run.ts", "range": {"start": "upstreams?.use(state.world);", "end": "upstreams?.drain();"}},
+        {"path": "src/run.ts", "range": {"start": "const state = prepare(job.state);", "end": "upstreams?.drain();"}},
         {"path": "src/run.ts", "line": "...(upstreams === undefined ? {} : { upstreamCalls: () => upstreams!.drain() }),"},
-        {"path": "src/run.ts", "line": "const width = upstreams === undefined ? Math.max(1, Math.min(asked ?? 4, jobs.length)) : 1;"},
+        {"path": "src/run.ts", "range": {"start": "const width = upstreams === undefined ? Math.max(1, Math.min(asked ?? 4, jobs.length)) : 1;", "end": "return results;"}},
         {"path": "src/observe.ts", "range": {"start": "calls.push(...(options.upstreamCalls?.() ?? []));", "end": "} else if (first.via !== undefined) {"}},
         {"path": "test/unit.test.ts", "range": {"start": "test(\"a stand-in answers with text or bytes, and says when a reply gives no answer\", async () => {", "end": "assert.deepEqual(upstreams.drain().map((call) => call.outcome), [\"replied\", \"replied\", \"unexpected\"]);"}}
       ],
