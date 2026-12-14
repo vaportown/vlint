@@ -3,9 +3,9 @@
   "documents": ["README.md", "AGENTS.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "review.commands": {
-      "statement": "Cumulus 0.7 supports the guide's commands to find passages, inspect vlint.journeys, test edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
+      "statement": "Cumulus 0.11 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
       "sources": [
-        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@1326825dd00e09e6eb2b6c919ac9a562b6ace20b # v0.7.1", "end": "run: cumulus check --require-reviews --summary"}}
+        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@4892c11f949795c309e0a183dca5e97fe36f8241 # v0.11.0", "end": "run: cumulus check --require-reviews --summary"}}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
@@ -14,7 +14,7 @@
         {"path": "AGENTS.md", "quote": "CI runs `cumulus", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Run the guide commands and both CI checks with the minimum and pinned releases. Compare the vlint.journeys chunks with their file ranges. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
+      "review": "Run the guide commands and both CI checks with the minimum and pinned releases. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
     },
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",
@@ -103,7 +103,7 @@
       "maxAgeDays": 180
     },
     "vlint.journeys": {
-      "statement": "Map validates source paths and summarizes journeys without loading the app or starting a replay. Walk groups runs by command and directory, then checks the declared images.",
+      "statement": "Map validates source paths and summarizes journeys without loading the app or starting a replay. Walk groups runs by command and directory, then checks the declared images. The guide replay captures 01-agent-guide.png before 02-recipe.png.",
       "sources": [
         {"path": "src/cli.ts", "line": "allowPositionals: true,"},
         {"path": "src/cli.ts", "range": {"start": "all: { type: \"boolean\" },", "end": "summary: { type: \"boolean\" },"}},
@@ -119,11 +119,11 @@
         {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/run"},
         {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/cwd"},
         {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/sources"},
-        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/steps"},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/find-the-journey-recipe/steps", "each": "/image", "equals": ["01-agent-guide.png", "02-recipe.png"]},
         {"path": "site/vlint.config.ts", "range": {"start": "\"find-the-journey-recipe\": {", "end": "if (process.env.VLINT_WALK_DIR) await page.screenshot({ path: `${process.env.VLINT_WALK_DIR}/02-recipe.png` });"}},
         {"path": "test/journeys.test.ts"}
       ],
-      "review": "Run node --test test/journeys.test.ts. Check the literal recipe with map only. Verify shared replays and missing images with the test fixtures. Compare node src/cli.ts map --summary --json with the README walkthrough.",
+      "review": "Run node --test test/journeys.test.ts. Check the literal recipe with map only. Verify shared replays and missing images with the test fixtures. Compare node src/cli.ts map --summary --json with the README walkthrough. Match the images in vlint.journeys.json to the screenshot calls in site/vlint.config.ts in order.",
       "targets": [
         {"path": "docs/recipes.md", "quote": "\"reschedule-meeting\": {"},
         {"path": "docs/recipes.md", "quote": "Replace `run`"},

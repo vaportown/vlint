@@ -1,9 +1,9 @@
 {
   "review.commands": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Cumulus 0.7.0 and the CI pin at 1af8485 (0.7.1) accepted the guide commands. All 23 vlint.journeys chunks matched their file ranges. The record command wrote only the proposed review.commands change to a separate map and preserved the input. Changing a flag, the minimum version, or the redirect reopened only review.commands. The fixture edit left reviews current.",
-    "fingerprint": "b0dcf9f4d4d7e26606f206ab4ddf5d40bef8face7b565d97f213858ab99f50eb"
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.11.0 installed by action 4892c11 accepted the guide commands. All 23 vlint.journeys passages and seven review.commands passages matched their file ranges. The image probe reported broken vlint.journeys and exited 0. The expect probe exited 1. Neither edited the map. Changing the version, command flags, or redirect reopened only review.commands. The fixture edit stayed quiet. Recording to a separate file changed only review.commands and preserved the input.",
+    "fingerprint": "9575ba24be099e4aa0020d69c841e30b65ab4fb442f263b8b279c109b37d344d"
   },
   "vlint.async-study": {
     "assessment": "supported",
@@ -61,9 +61,9 @@
   },
   "vlint.journeys": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At 6cf33bc, node --test test/journeys.test.ts passed five cases. Map read moved.png and restored.png without running the recipe. Separate fixtures verified shared replays, nonzero exits, and missing or empty images. node src/cli.ts map --summary --json listed one site command and two steps with distinct images. Their names match the screenshot calls in site/vlint.config.ts.",
-    "fingerprint": "dc6bc4974f98a1afc489ff5ddcba3f15646077b5931fffe0a5641a28f4b4fc54"
+    "date": "2026-12-14",
+    "evidence": "At 0fa0f4f with test/journeys.test.ts blob 4686672, node --test test/journeys.test.ts passed six tests. Map read the recipe without running it and validated the guide's actions and results. Fixtures covered shared runs, nonzero exits, and missing or empty images. node src/cli.ts map --summary --json reported one site command, three sources, and two image steps. The map listed 01-agent-guide.png and 02-recipe.png in the order of the screenshot calls in site/vlint.config.ts. Cumulus 0.11 rejected changed, missing, reordered, and extra image names and ignored edits to action and expect.",
+    "fingerprint": "7a6e37b944537f3acf58d1eda63992d1321ef01e83b7422b92970cc3017bb353"
   },
   "vlint.legacy": {
     "assessment": "supported",
