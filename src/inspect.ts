@@ -501,9 +501,10 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
   };
 
   if (options.scroll && limit() > 0) {
-    // Both passes go 40 screens down at most.
+    // The top of the page counts as the first position in the control check.
+    const maxPositions = 80;
     const half = Math.max(100, Math.floor(vh / 2));
-    const reach = 79 * half;
+    const reach = (maxPositions - 1) * half;
     // First pass: bring everything into view once so lazy content starts loading. One frame at each place
     // is enough: each scroll happens inside an animation frame, so that frame lays the page out there and
     // tells its observers, which is what lazy images and an IntersectionObserver wait for.
@@ -532,7 +533,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
       if (at > 40) testStickyGap();
       if (at >= end || top >= reach) break;
     }
-    if (at < end) notes.push(`The page is ${px(scroller.scrollHeight)} tall; vlint scrolled through its first 40 screens, so no control below them was tested for being covered.`);
+    if (at < end) notes.push(`The page is ${px(scroller.scrollHeight)} tall. vlint tested for covered controls at ${maxPositions} scroll positions. That pass stopped before the bottom.`);
     scrollTo(0);
     await frame();
     await frame();

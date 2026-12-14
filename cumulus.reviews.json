@@ -37,15 +37,15 @@
   },
   "vlint.findings": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared src/observe.ts (blob 5cfed36) and test/browser.test.ts (blob e1ac341) with the reference. The README parity test matched 27 finding kinds across 26 headings. In Chromium 158.0.8127.18 with Playwright 1.65.0, the broken phone fixture produced 52 findings. All seven illustrated examples matched, including 84 pixels cut off the subscription button, the covered payment button, and 1.9:1 grey text.",
-    "fingerprint": "905a16fc007647b4c7e267d9d6e70ec2b5c339c1bd578831cb8da67afc88fcda"
+    "date": "2026-12-14",
+    "evidence": "In the 0.9.4 candidate, the README list matched every finding kind in docs/findings.md. All 50 browser tests passed. The packed vlint look broken --at phone found 52 findings on Chromium 158.0.8127.18 with Playwright 1.65.0. All seven pictured examples matched, including the 84px clip, covered payment button, and 1.9:1 contrast. The skill excerpts matched the printed report in order after normalizing elapsed time.",
+    "fingerprint": "e50cad78e33f5367b1c37b80b20f3e33442a8bd5d8b736d67bebeda4c2b61cf0"
   },
   "vlint.grouping": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.9.3 report tests passed for ten, eleven, and twelve texts, separate colours, accepted findings, and view sets. I replayed the twelve-row fixture from Chromium 158.0.8127.18 through the packed reporter. The text named ten rows and counted two more. The check failed on all twelve JSON findings. Only the findings link changed in the skill.",
-    "fingerprint": "019a60928b71dbb3c09b5ffa4ce37daf98c18dd3d8a2db33deb5f51cecac15a0"
+    "date": "2026-12-14",
+    "evidence": "The 0.9.4 report tests covered ten, eleven, and twelve texts, separate colours, accepted findings, and view sets. On Chromium 158.0.8127.18, the packaged ra command printed ten matching texts and counted two more. The vlint JSON report contained all twelve. The browser test also counted all twelve in the failed check.",
+    "fingerprint": "72242565be7f51db35df61c629c4af19bdd169a8bc60ad6f66efdc246bbba1f3"
   },
   "vlint.image": {
     "assessment": "supported",
@@ -55,9 +55,9 @@
   },
   "vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "I packed the 0.9.3 candidate twice with npm pack --offline --ignore-scripts and compared all 39 files with an offline install. Both CLI names reported 0.9.3 with and without the optional Playwright peer. The README commands, citation, and copied skill link match 0.9.3. The manifest requires Node 22.18 or later. loadPlaywright resolves the project peer, and CI covers 1.58.2, 1.62.1, and 1.65.0.",
-    "fingerprint": "b582724789c305c48e1da7da9ff5ffd5022ee42fb6492ff3da359768bf7368c0"
+    "date": "2026-12-14",
+    "evidence": "Two local npm pack --offline --ignore-scripts runs for the 0.9.4 candidate produced SHA-256 5899a7e4038b3bd7fde9879395f34478937eb6f9ce4a82e57635a1174296f1b6. All 39 files matched the offline installation, including the CLI, README, and skill. With and without the optional peer, vlint and ra reported 0.9.4 and replayed both map names. The README commands, citation, and skill link match package.json. The manifest requires Node 22.18 or later and declares playwright-core 1.58 or later as an optional peer. CI covers 1.58.2, 1.62.1, and 1.65.0. The digest identifies the local candidate.",
+    "fingerprint": "0f7f286b5271235ba4b3aac8d390d48f2a2c6b6d49b98ec782451347e3086d1f"
   },
   "vlint.journeys": {
     "assessment": "supported",
@@ -88,6 +88,12 @@
     "date": "2026-12-13",
     "evidence": "Nine simulated HTTP routes through closeWorld agreed at 6cf33bc and in the packed 0.9.1 candidate. Local replies took priority over blocks. Deployment requests to the app skipped replies and honored blocks. An unmatched host aborted as unexpected, which observe reports as outside. The packed skill describes the app exception.",
     "fingerprint": "8303af7750f16a4717ccbf951fd878849b4f1c0b53b2dc31eead6d130217ab6c"
+  },
+  "vlint.scroll": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Both browser regressions failed on 0.9.3 and passed on the 0.9.4 candidate. Chromium 158.0.8127.18 with Playwright 1.65.0 found both covered controls on a 9,720px page at a height of 240px. At 9,721px, it found only the first control and warned about 80 positions. The packed inspector matched the original scan across 14 fixtures. Seven report cases covered passing and failing states, repeated notes, and the browser line after the summary.",
+    "fingerprint": "07db75d8f35a3f18c8551ef239b99af6ece55d0877973772da270d53d1d5319d"
   },
   "vlint.views": {
     "assessment": "supported",

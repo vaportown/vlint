@@ -21,7 +21,7 @@ Read the full guides, findings reference, and agent docs at **[vapor.town/vlint]
 Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
 
 ```sh
-npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz playwright-core
+npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core
 npx playwright-core install chromium
 npx vlint look http://127.0.0.1:3000/ --at phone
 ```
@@ -102,7 +102,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 | Reading | How vlint takes it | What it finds |
 | --- | --- | --- |
 | Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `band-alignment`, `floating-footer`, `detached-heading`, `small-target`, `image`, `blank` |
-| What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as vlint scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
+| What is on top | vlint checks what covers the centre of a control and what shows above a sticky bar. It tests up to 80 scroll positions, starting at the top. In built-in views, half-screen steps cover about 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
 | Roles, names, and the document | The outline summarizes roles and names from Playwright's accessibility snapshot. vlint also checks the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
 | The console and the network | Console errors, failed requests, and requests that stay open for the full `settle` interval (5 seconds by default). | `console`, `request`, `outside`, `load`, `busy` |
@@ -259,7 +259,7 @@ pictures: .vlint/look/home.desktop.png (first screen), .vlint/look/home.desktop.
 vlint needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
 
 ```sh
-bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz playwright-core
+bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core
 bunx --no-install playwright-core install chromium
 ```
 
@@ -513,7 +513,7 @@ vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser te
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.9.3 vaportown-vlint-0.9.3.tgz -R vaportown/vlint
+gh release verify-asset v0.9.4 vaportown-vlint-0.9.4.tgz -R vaportown/vlint
 ```
 
 <!-- watch[vlint.findings] -->
