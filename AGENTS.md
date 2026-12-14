@@ -22,7 +22,7 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to trace changes to the README, guides, and skill.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.11 or later to trace changes to the README, guides, and skill.
 
 <!-- watch[review.commands] -->
 ```sh
@@ -36,6 +36,16 @@ cumulus chunks vlint.journeys --jsonl
 2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Use `"kind":"document"` to change a qualifier beside a quote. Test the source separately when a file serves both roles, as `docs/findings.md` does. Use `expectBroken` to distinguish a failed requirement from a changed value. Run `cumulus test --json` and compare the exact IDs.
 3. Verify each changed or overdue claim. For the recipe, run `node --test test/journeys.test.ts`. It reads the example as data and runs `map` in a temporary directory. Never execute a replay command copied from documentation. For browser observations, use the pinned browser and record its version.
 4. Run `cumulus record ID supported --evidence "Revision, command, and observed result" > review.next.json` with your findings. Inspect the diff before replacing `cumulus.reviews.json`. Redirecting over the input erases it.
+
+<!-- watch[review.commands] -->
+Try two edits without changing the file. The guide requires both image names in order. The first probe renames an image, reports `broken  vlint.journeys`, and exits 0. Rewording the expected result leaves the review alone, so the second exits 1.
+
+<!-- watch[review.commands] -->
+```sh
+step=/journeys/find-the-journey-recipe/steps/1
+cumulus probe vlint.journeys.json --pointer "$step/image" --value '"02-recipe.webp"'
+cumulus probe vlint.journeys.json --pointer "$step/expect" --value '"The recipe opens at its heading."'
+```
 
 CI runs `cumulus test` and `cumulus check --require-reviews --summary`. A selector test measures which reviews reopen. The review records explain what you verified.
 

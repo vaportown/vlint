@@ -8,8 +8,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { readJourneys } from "../src/journeys.ts";
 
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+
+test("every step in the guide journey has an action and an observable result", () => {
+  const { map } = readJourneys(fileURLToPath(new URL("../", import.meta.url)));
+  const guide = map.journeys["find-the-journey-recipe"];
+  assert.ok(guide);
+  for (const step of guide.steps) {
+    assert.ok(step.action.trim());
+    assert.ok(step.expect.trim());
+  }
+});
 
 test("the journey recipe maps its example and names only declared journeys", (t) => {
   const recipe = readFileSync(new URL("../docs/recipes.md", import.meta.url), "utf8")

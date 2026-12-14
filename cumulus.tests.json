@@ -4,8 +4,36 @@
     "guide.minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.7 or later",
-      "after": "0.6 or later",
+      "before": "0.11 or later",
+      "after": "0.10 or later",
+      "expect": ["review.commands"]
+    },
+    "guide.probe-step": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "step=/journeys/find-the-journey-recipe/steps/1",
+      "after": "step=/journeys/find-the-journey-recipe/steps/2",
+      "expect": ["review.commands"]
+    },
+    "guide.probe-image": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--pointer \"$step/image\"",
+      "after": "--pointer \"$step/action\"",
+      "expect": ["review.commands"]
+    },
+    "guide.probe-expect": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--pointer \"$step/expect\"",
+      "after": "--pointer \"$step/image\"",
+      "expect": ["review.commands"]
+    },
+    "guide.probe-result": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "the second exits 1",
+      "after": "the second exits 0",
       "expect": ["review.commands"]
     },
     "guide.inline-test": {
@@ -366,9 +394,71 @@
     },
     "replay.checkpoint": {
       "path": "vlint.journeys.json",
-      "before": "02-recipe.png",
-      "after": "02-recipe.webp",
-      "expect": ["vlint.journeys"]
+      "pointer": "/journeys/find-the-journey-recipe/steps/1/image",
+      "value": "02-recipe.webp",
+      "expect": ["vlint.journeys"],
+      "expectBroken": ["vlint.journeys"]
+    },
+    "replay.first-checkpoint": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps/0/image",
+      "value": "01-guide.png",
+      "expect": ["vlint.journeys"],
+      "expectBroken": ["vlint.journeys"]
+    },
+    "replay.missing-image": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps/1",
+      "value": {"action": "Follow the recipe link.", "expect": "The recipe opens at its heading."},
+      "expect": ["vlint.journeys"],
+      "expectBroken": ["vlint.journeys"]
+    },
+    "replay.reordered-images": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps",
+      "value": [
+        {"action": "Open the guide.", "expect": "The guide shows the recipe link.", "image": "02-recipe.png"},
+        {"action": "Follow the link.", "expect": "The recipe opens.", "image": "01-agent-guide.png"}
+      ],
+      "expect": ["vlint.journeys"],
+      "expectBroken": ["vlint.journeys"]
+    },
+    "replay.extra-image": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps",
+      "value": [
+        {"action": "Open the guide.", "expect": "The guide shows the recipe link.", "image": "01-agent-guide.png"},
+        {"action": "Follow the link.", "expect": "The recipe opens.", "image": "02-recipe.png"},
+        {"action": "Go back.", "expect": "The guide opens.", "image": "03-return.png"}
+      ],
+      "expect": ["vlint.journeys"],
+      "expectBroken": ["vlint.journeys"]
+    },
+    "replay.expect": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps/1/expect",
+      "value": "The recipe opens at its heading.",
+      "expect": []
+    },
+    "replay.action": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/steps/0/action",
+      "value": "Open the guide.",
+      "expect": []
+    },
+    "replay.command": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/run/4",
+      "value": "phone",
+      "expect": ["vlint.journeys"],
+      "expectBroken": []
+    },
+    "replay.sources": {
+      "path": "vlint.journeys.json",
+      "pointer": "/journeys/find-the-journey-recipe/sources",
+      "value": ["README.md", "docs/recipes.md"],
+      "expect": ["vlint.journeys"],
+      "expectBroken": []
     },
     "replay.empty": {
       "path": "src/journeys.ts",
@@ -378,9 +468,10 @@
     },
     "replay.example": {
       "path": "vlint.journeys.json",
-      "before": "\"cwd\": \"site\"",
-      "after": "\"cwd\": \".\"",
-      "expect": ["vlint.journeys"]
+      "pointer": "/journeys/find-the-journey-recipe/cwd",
+      "value": ".",
+      "expect": ["vlint.journeys"],
+      "expectBroken": []
     },
     "replay.group": {
       "path": "src/journeys.ts",
@@ -414,8 +505,8 @@
     },
     "replay.title": {
       "path": "vlint.journeys.json",
-      "before": "Find how to give an agent a user journey",
-      "after": "Give an agent a user journey",
+      "pointer": "/journeys/find-the-journey-recipe/title",
+      "value": "Give an agent a user journey",
       "expect": []
     },
     "replay.views": {
