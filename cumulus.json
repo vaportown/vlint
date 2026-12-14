@@ -3,15 +3,15 @@
   "documents": ["README.md", "AGENTS.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "review.commands": {
-      "statement": "Cumulus 0.14 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits, requires current reviews, and checks pull requests for text that lost its last claim.",
+      "statement": "Cumulus 0.16 supports the guide’s commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI requires current reviews. Pull requests fail on lost coverage or an excluded document. Candidates for unmarked edits are advisory.",
       "sources": [
         {"path": ".github/workflows/ci.yml", "line": "pull_request:"},
         {"path": ".github/workflows/ci.yml", "range": {"start": "on:", "end": "push:"}},
         {"path": ".github/workflows/ci.yml", "range": {"start": "check:", "end": "fetch-depth: 2"}},
         {"path": ".github/workflows/ci.yml", "range": {"start": "run: cumulus check --require-reviews --summary", "end": "- name: Set up Node for the package checks"}},
         {"path": ".github/workflows/ci.yml", "contains": "fetch-depth: 2\n      - name:"},
-        {"path": ".github/workflows/ci.yml", "line": "run: cumulus coverage --since \"$BASE\" --fail-on-loss"},
-        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b # v0.14.0", "end": "run: cumulus check --require-reviews --summary"}}
+        {"path": ".github/workflows/ci.yml", "line": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0", "end": "run: cumulus check --require-reviews --summary"}}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
@@ -20,7 +20,7 @@
         {"path": "AGENTS.md", "quote": "CI runs `cumulus", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Check that a heading change passes and a missing base fails. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
+      "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Add a Node version to an unmarked heading, then remove it. Check both candidate reports, the exit status, and an unrelated heading. Verify that an excluded document fails even when no words move. Try a missing base. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
     },
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference. The README and skill illustrate findings from the broken phone fixture.",
@@ -41,7 +41,8 @@
         {"path": "skills/vlint/SKILL.md", "quote": "at button.button.cut"},
         {"path": "skills/vlint/SKILL.md", "quote": "heading \"Everything here is wrong\""},
         {"path": "skills/vlint/SKILL.md", "quote": "header.top"},
-        {"path": "skills/vlint/SKILL.md", "quote": "pictures: .vlint/look/broken.phone.png"}
+        {"path": "skills/vlint/SKILL.md", "quote": "pictures: .vlint/look/broken.phone.png"},
+        {"path": "AGENTS.md", "quote": "**Quiet on correct pages.**", "context": "line"}
       ],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
     },
@@ -145,7 +146,8 @@
         {"path": "README.md", "quote": "Upload `.vlint/walks/`"},
         {"path": "README.md", "quote": "`vlint walk` runs your project’s UI tests"},
         {"path": "README.md", "quote": "node src/cli.ts map find-the-journey-recipe"},
-        {"path": "README.md", "quote": "This repository has a journey that opens"}
+        {"path": "README.md", "quote": "This repository has a journey that opens"},
+        {"path": "AGENTS.md", "quote": "From the repository root,", "context": "line"}
       ],
       "mentions": ["vlint map --summary", "vlint walk reschedule-meeting", "VLINT_WALK_DIR", "vlint walk --all --json", "replay.log", "sharedImages", "Inspect the map first", "Run `vlint walk` only"],
       "terms": ["vlint.journeys.json", "vlint walk", "vlint map"]
@@ -215,12 +217,13 @@
         {"path": "README.md", "quote": "By default, vlint saves the first screen", "context": "line"},
         {"path": "README.md", "quote": "Prints findings and paths to saved pictures.", "context": "line"},
         {"path": "README.md", "quote": "Pictures and contrast cover", "context": "line"},
-        {"path": "README.md", "quote": "the `.full.png` capture", "context": "line"}
+        {"path": "README.md", "quote": "the `.full.png` capture", "context": "line"},
+        {"path": "README.md", "quote": "pictures: .vlint/look/home.desktop.png", "context": "line"}
       ],
       "terms": ["whole page", "12,000"]
     },
     "vlint.install": {
-      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks. The README’s first look takes a local web address and the phone view without a config file.",
+      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks. The README’s first look takes a local web address and the phone view without a config file. The CLI refuses to run under Bun.",
       "scope": "Package contents, runtime requirements, and the first browser check. The released skill can differ from this checkout.",
       "sources": [
         {"path": "package.json", "pointer": "/name", "equals": "@vaportown/vlint"},
@@ -237,9 +240,10 @@
         {"path": "src/cli.ts", "range": {"start": "function target(project: Project, given: string): { state: State; url?: string } {", "end": "if (given.startsWith(\"/\")) return { state: adHoc(slug(given.split(/[?#]/u)[0]!), given) };"}},
         {"path": ".github/workflows/release.yml", "line": "tarball=\"vaportown-vlint-${GITHUB_REF_NAME#v}.tgz\""},
         {"path": ".github/workflows/ci.yml", "range": {"start": "matrix:", "end": "- { os: macos-latest, playwright: \"1.65.0\" }"}},
-        {"path": "src/config.ts", "line": "if (found === null) return readConfig({ states: {} }, resolve(from));"}
+        {"path": "src/config.ts", "line": "if (found === null) return readConfig({ states: {} }, resolve(from));"},
+        {"path": "src/cli.ts", "range": {"start": "if (process.versions.bun !== undefined) {", "end": "process.exit(2);"}}
       ],
-      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions. Run the first look on a temporary loopback page without a config file. Check the phone dimensions, findings, and saved pictures. Add a blank line before the look command and another after the sentence about config. Confirm that changing the view or requiring a config file reopens this review.",
+      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions. Run the first look on a temporary loopback page without a config file. Check the phone dimensions, findings, and saved pictures. Add a blank line before the look command and another after the sentence about config. Confirm that changing the view or requiring a config file reopens this review. Compare Node and Bun on src/cli.ts --version, including the exit code. Distinguish a new package candidate from the downloaded release.",
       "targets": [
         {"path": "README.md", "quote": "You’ll need Node"},
         {"path": "README.md", "quote": "npm install -D https://"},
@@ -255,7 +259,10 @@
         {"path": "README.md", "quote": "vlint runs on macOS and Linux with playwright-core"},
         {"path": "skills/vlint/SKILL.md", "quote": "When `vlint doctor` says the browser is missing"},
         {"path": "README.md", "quote": "playwright-core install --with-deps chromium"},
-        {"path": "README.md", "quote": "That first look", "context": "line"}
+        {"path": "README.md", "quote": "That first look", "context": "line"},
+        {"path": "AGENTS.md", "quote": "runs vlint, because it strips", "context": "line"},
+        {"path": "README.md", "quote": "[The skill](skills/vlint/SKILL.md)", "context": "line"},
+        {"path": "AGENTS.md", "quote": "The canonical documentation site lives", "context": "line"}
       ],
       "terms": ["Node 22.18", "playwright-core install", "skills/vlint/SKILL.md", "vaportown-vlint-"],
       "maxAgeDays": 180
@@ -351,18 +358,19 @@
       "review": "Run the closed world tests in test/unit.test.ts. Compare judge on local and deployed app paths with overlapping rules. Check an external reply, a block plus allow, and an unmatched host. Trace closeWorld through the outside finding.",
       "targets": [
         {"path": "README.md", "quote": "**A reply you wrote**"},
-        {"path": "README.md", "quote": "vlint decides what happens to each request"},
+        {"path": "README.md", "quote": "For each direct HTTP request, vlint tries", "context": "line"},
         {"path": "README.md", "quote": "Against a deployment, the deployment answers"},
         {"path": "docs/recipes.md", "quote": "The deployment answers for itself"},
         {"path": "docs/findings.md", "quote": "A request left the app and nothing"},
         {"path": "skills/vlint/SKILL.md", "quote": "For direct HTTP requests to the app", "context": "line"},
-        {"path": "skills/vlint/SKILL.md", "quote": "Do not `allow` an API", "context": "line"}
+        {"path": "skills/vlint/SKILL.md", "quote": "Do not `allow` an API", "context": "line"},
+        {"path": "README.md", "quote": "For a direct HTTP request, vlint applies", "context": "line"}
       ],
       "terms": ["answers for itself", "an `outside` finding", "the app itself", "HTTP requests"],
       "maxAgeDays": 180
     },
     "vlint.browser": {
-      "statement": "vlint looks for Playwright in the project first, then beside the CLI. It checks the Chromium path and launch switches, rejects installed Google Chrome, and reports the running browser in look and check.",
+      "statement": "vlint looks for Playwright in the project first, then beside the CLI. It checks the Chromium path and launch switches, rejects installed Google Chrome, and reports the running browser in look and check. The doctor command tests the browser with an empty allow list.",
       "sources": [
         {"path": "src/browser.ts", "range": {"start": "export const REQUIRED_DISABLED_FEATURES: readonly string[] = [\"PaintHolding\", \"MacAppCodeSignClone\"];", "end": "const REVISION = /[/\\\\]((?:chromium|chromium_headless_shell|chrome-headless-shell)-\\d+)[/\\\\]/u;"}},
         {"path": "src/browser.ts", "range": {"start": "function findCore(base: string): string | null {", "end": "return { chromium, version, root: dirname(manifest) };"}},
@@ -373,9 +381,11 @@
         {"path": "src/run.ts", "range": {"start": "owned = await openBrowser({", "end": "from: project.root,"}},
         {"path": "src/report.ts", "range": {"start": "export function receiptLine(receipt: BrowserReceipt): string {", "end": "return `browser: Chromium ${receipt.version}, playwright-core ${receipt.playwright}, ${receipt.executable.replace(homedir(), \"~\")}`;"}},
         {"path": "src/cli.ts", "line": "print(receiptLine(session.receipt));"},
-        {"path": "src/report.ts", "line": "out.push(receiptLine(options.receipt));"}
+        {"path": "src/report.ts", "line": "out.push(receiptLine(options.receipt));"},
+        {"path": "src/world.ts", "range": {"start": "export async function closedWorldTrial(): Promise<ClosedWorldTrial> {", "end": "return problems;"}},
+        {"path": "src/cli.ts", "range": {"start": "const trial = await closedWorldTrial();", "end": "if (!closedWorld) throw new Error(`The closed world did not hold in this browser: ${leaks.join(\"; \")}.`);"}}
       ],
-      "review": "Run the browser launch policy tests in test/unit.test.ts. Verify project Playwright selection in a disposable package install. Trace the executable, switches, and reported version from openBrowser to both text reports. Use the pinned browser suite for live launch changes.",
+      "review": "Run the browser launch policy tests in test/unit.test.ts. Verify project Playwright selection in a disposable package install. Trace the executable, switches, and reported version from openBrowser to both text reports. Use the pinned browser suite for live launch changes. Run doctor and verify that its loopback app answers and the other destinations stay blocked.",
       "targets": [
         {"path": "skills/vlint/SKILL.md", "quote": "Run vlint through the project's package runner"},
         {"path": "README.md", "quote": "vlint looks for Playwright in your project"},
@@ -383,7 +393,10 @@
         {"path": "README.md", "quote": "a single `--disable-features` switch"},
         {"path": "README.md", "quote": "After launch, vlint reads"},
         {"path": "README.md", "quote": "**Browser selection.**", "context": "line"},
-        {"path": "README.md", "quote": "reports the browser it used"}
+        {"path": "README.md", "quote": "reports the browser it used"},
+        {"path": "AGENTS.md", "quote": "**One launch path.**", "context": "line"},
+        {"path": "README.md", "quote": "The [browser](#the-browser) also restricts hosts", "context": "line"},
+        {"path": "README.md", "quote": "`vlint doctor` starts Chromium and tests", "context": "line"}
       ],
       "terms": ["its own browser", "installed Google Chrome", "launch flags", "executable path", "installed Chrome", "browser version"],
       "maxAgeDays": 180
@@ -410,6 +423,70 @@
         {"path": "README.md", "quote": "Use the outline to find controls"}
       ],
       "terms": ["accessibility snapshot", "screen reader", "getByRole(role", "--full"],
+      "maxAgeDays": 180
+    },
+    "vlint.redirects": {
+      "statement": "A reply can replace the first request of a local redirect. The browser follows later hops itself. A deployment answers its own paths. A redirect can reach an allowed host outside the matching path or through another state’s host permission. The finding distinguishes a stopped hop from one that went through. A wildcard that allows every host removes the browser’s host restriction for the run.",
+      "scope": "HTTP redirects from a page or one of its resources in a shared browser run.",
+      "sources": [
+        {"path": "src/world.ts", "range": {"start": "export function sameApp(url: URL, origin: string): boolean {", "end": "function glob(pattern: string): RegExp {"}},
+        {"path": "src/world.ts", "range": {"start": "export function judge(world: World, origin: string, method: string, url: URL, options: JudgeOptions = {}): Verdict {", "end": "return \"unexpected\";"}},
+        {"path": "src/world.ts", "range": {"start": "export function reachableHosts(worlds: readonly World[]): string[] | null {", "end": "export interface ClosedWorldTrial {"}},
+        {"path": "src/run.ts", "range": {"start": "const live = !LOOPBACK.has(new URL(origin).hostname);", "end": "args: hosts === null ? [] : closedWorldSwitches(origin, hosts),"}},
+        {"path": "src/observe.ts", "range": {"start": "const live = options.live === true;", "end": "const replyable = (url: string): boolean => !(live && onApp(url));"}},
+        {"path": "src/observe.ts", "range": {"start": "const hops = new Map<Request, Verdict>();", "end": "calls.push(stopped ? call : { ...call, reached: true });"}},
+        {"path": "src/observe.ts", "range": {"start": "if (request.redirectedFrom() === null) return;", "end": "else if (verdict !== null && verdict !== \"app\") hops.set(request, verdict);"}},
+        {"path": "src/observe.ts", "line": "if (settleHop(request, reason)) return;"},
+        {"path": "src/observe.ts", "line": "settleHop(request, null);"},
+        {"path": "src/observe.ts", "range": {"start": "const strays = new Map<string, { key: string; fate: number; list: Call[] }>();", "end": "} else if (first.type === \"document\") {"}},
+        {"path": "test/browser.test.ts", "range": {"start": "test(\"stops redirect hops that routing never sees, blocks them quietly, and says when a reply could not answer one\", () => {", "end": "assert.equal(detours.requests.blocked, 1, \"the hop to the blocked tracker\");"}},
+        {"path": "test/browser.test.ts", "line": "assert.deepEqual(kinds(found, \"slip\", \"desktop\"), [\"outside\"]);"},
+        {"path": "test/browser.test.ts", "line": "\"GET https://cdn.example.test/widget.js has a reply, but the page reached it through a redirect from /widget.js, which the browser follows by itself, so the request failed. No reply stands in for /widget.js on a deployment, so block /widget.js, or look at the app on this machine, where /widget.js can have the reply.\","},
+        {"path": "test/unit.test.ts", "line": "assert.equal(reachableHosts([{ allow: [\"*\"] }]), null, \"a world that allows everything turns the backstop off\");"}
+      ],
+      "review": "Run the browser tests for detours, the closed world, and a deployment. Inspect the messages for a reply on a later hop, a stopped hop, and a host reachable in another state. Check the local and deployed advice separately. Check reachableHosts and openSession for a wildcard shared by two states.",
+      "targets": [
+        {"path": "README.md", "quote": "The browser follows a redirect by itself", "context": "line"},
+        {"path": "README.md", "quote": "A redirect from /leave tried", "context": "line"},
+        {"path": "docs/findings.md", "quote": "For a redirect, the message", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "The browser follows redirects itself.", "context": "line"},
+        {"path": "README.md", "quote": "The [browser](#the-browser) also restricts hosts", "context": "line"},
+        {"path": "README.md", "quote": "The page did not load, because a redirect from", "context": "line"},
+        {"path": "docs/findings.md", "quote": "Give the reply to the address that redirects.", "context": "line"},
+        {"path": "README.md", "quote": "When one browser serves several worlds", "context": "line"}
+      ],
+      "terms": ["redirect by itself", "redirect hops", "address that redirects", "redirect from /leave", "redirect was stopped"],
+      "maxAgeDays": 180
+    },
+    "vlint.upstreams": {
+      "statement": "When vlint launches an app command, it supplies local upstream addresses. It runs looks one at a time with state-specific replies. A request reaching a stand-in without a matching reply receives HTTP 501 and produces an outside finding. With a supplied app URL, vlint skips the stand-ins and reports that choice.",
+      "scope": "Server requests sent to a configured stand-in. Other server traffic is outside the fixture.",
+      "sources": [
+        {"path": "src/cli.ts", "range": {"start": "const url = extra.url ?? flags.url;", "end": "...(url === undefined ? {} : { url }),"}},
+        {"path": "src/config.ts", "range": {"start": "const upstreams: Record<string, Replies> = {};", "end": "upstreams[name] = { ...upstreams[name], ...replies };"}},
+        {"path": "src/world.ts", "range": {"start": "export async function startUpstreams(names: readonly string[]): Promise<Upstreams> {", "end": "return taken;"}},
+        {"path": "src/run.ts", "range": {"start": "const names = [...new Set(states.flatMap((state) => Object.keys(state.world.upstreams)))];", "end": "const external = options.url !== undefined || (project.app !== undefined && \"url\" in project.app);"}},
+        {"path": "src/run.ts", "range": {"start": "if (names.length > 0 && external) {", "end": "...(upstreams === undefined ? {} : { upstreams: upstreams.urls }),"}},
+        {"path": "src/app.ts", "range": {"start": "const fill = (text: string) =>", "end": "const command = fill(spec.command);"}},
+        {"path": "src/run.ts", "range": {"start": "upstreams?.use(state.world);", "end": "upstreams?.drain();"}},
+        {"path": "src/run.ts", "line": "...(upstreams === undefined ? {} : { upstreamCalls: () => upstreams!.drain() }),"},
+        {"path": "src/run.ts", "line": "const width = upstreams === undefined ? Math.max(1, Math.min(asked ?? 4, jobs.length)) : 1;"},
+        {"path": "src/observe.ts", "range": {"start": "calls.push(...(options.upstreamCalls?.() ?? []));", "end": "} else if (first.via !== undefined) {"}},
+        {"path": "test/unit.test.ts", "range": {"start": "test(\"a stand-in answers with text or bytes, and says when a reply gives no answer\", async () => {", "end": "assert.deepEqual(upstreams.drain().map((call) => call.outcome), [\"replied\", \"replied\", \"unexpected\"]);"}}
+      ],
+      "review": "Try the recipe with a loopback app and two states. Check which address reaches the app, the two replies, and a missing reply. Compare that result with a separately started server passed by URL. Inspect the note, request counts, and findings.",
+      "targets": [
+        {"path": "README.md", "quote": "each name gets a loopback address", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "When vlint starts the app, each stand-in", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "Point the app at the stand-in", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "CONTENT_API_URL:", "context": "line"},
+        {"path": "docs/recipes.md", "quote": "\"front-empty\":", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "For calls made by the server", "context": "line"},
+        {"path": "docs/findings.md", "quote": "If the app’s server called a stand-in", "context": "line"},
+        {"path": "README.md", "quote": "When vlint launches your server", "context": "line"},
+        {"path": "AGENTS.md", "quote": "the trial `vlint doctor` runs", "context": "line"}
+      ],
+      "terms": ["upstream.NAME", "upstream.content", "stand-in without", "upstream stand-ins"],
       "maxAgeDays": 180
     }
   }

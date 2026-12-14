@@ -188,7 +188,9 @@ export default defineConfig({
 });
 ```
 
-Each stand-in is a loopback server whose replies change with the state being looked at. Because of that, looks run one at a time when upstreams are in use. A call the server makes that no reply covers becomes an `outside` finding, so you see every service the page touches.
+When vlint starts the app, each stand-in gets a loopback address. Looks run one at a time so the stand-in can switch replies with each state. A call to a stand-in without a matching reply gets HTTP 501 and an `outside` finding.
+
+Point the app at the stand-in using `app.env` or `app.command`. With `--url` or `app.url`, vlint reports that the stand-ins are inactive. The running server keeps its own service addresses.
 
 If the app reads its service addresses from constants rather than from the environment, make them configurable. That is the one change vlint may ask of an app, and it is usually a single line.
 

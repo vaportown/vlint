@@ -81,9 +81,9 @@ Prefer a named state in `vlint.config.ts`, so the next look is one command:
 
 - Name states after visual risks: typical, empty, overflowing, failed. Do not name one for every route.
 - For direct HTTP requests to the app, vlint checks replies and then blocks before asking the app. On a deployment, vlint skips replies for the app. For other hosts, choose a reply, `block`, or `allow`. An `outside` finding names the unexpected host.
-- A reply cannot answer where a redirect leads, because the browser follows redirects without asking. When an `outside` finding says a redirect was stopped, give the address that redirected a reply.
+- The browser follows redirects itself. For a local app, put the reply on the address that redirects. For a redirect from a deployed app, block the first request or use a local copy to try a reply.
 - An error status that the world is told to give is the state itself. vlint reports how the page handles it, not the error.
-- For calls made by the app's server, use `upstreams` and pass `{upstream.NAME}` to the app in `app.env`.
+- For calls made by the server vlint starts, use `upstreams` and pass `{upstream.NAME}` to the app in `app.env`. With `--url` or `app.url`, the server keeps its own service addresses.
 - `storage`, `cookies` and `clock` set up the rest. `steps(page)` clicks through to a state after the page loads.
 - `javascript: false` looks at the page with its scripts off, as a reader without JavaScript or a crawler sees it. Every check still runs. It is still a read-only page load, so a run against a deployment may use it without `live`. `see` cannot match text inside `<noscript>`; check that text in `expect` with a CSS locator.
 - A look never hangs the run. Steps, an `expect` or vlint's own checks that take longer than the project's `timeout` (30 seconds by default) end the look with a `steps`, `expect` or `busy` finding, and the next look runs. A state's steps are timed as a whole, so a long flow may need a larger `timeout`; vlint's waits for the page to settle and for its images come on top of it.

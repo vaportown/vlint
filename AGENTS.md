@@ -22,19 +22,19 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.14 or later to trace changes to the README, guides, and skill.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.16 or later to trace changes to the README, guides, and skill.
 
 <!-- watch[review.commands] -->
 ```sh
 cumulus affected --since origin/main --selectors
-cumulus coverage --since origin/main --fail-on-loss
+cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 cumulus candidates --uncovered
 cumulus explain vlint.journeys
 cumulus chunks vlint.journeys --jsonl
 ```
 
 <!-- watch[review.commands] -->
-After moving a paragraph, compare it with the pull request base. Replace `origin/main` with the base commit if they differ. The coverage command exits 1 when surviving words lose their last claim. Read both locations before moving a marker. Check repeated text against the diff. Inspect `unregistered` even on success. A deleted or renamed path can appear there without a gap. For a rewrite, compare the meaning with the source.
+After moving a paragraph, compare it with the pull request base. Replace `origin/main` with the base commit if they differ. The coverage command exits 1 when surviving words lose their last claim or a tracked document leaves the registry at the same path or in an exact, unambiguous move. Stage new paths first. Read both locations before moving a marker. Check repeated text against the diff. Inspect `unregistered` even on success. A deleted or renamed path can appear there without a gap. A candidate points to a term that an unmarked edit added or removed. Check both revisions. A candidate alone leaves the exit code at 0.
 
 1. Substitute each affected ID in the last two commands. Compare the passages with the named sources. Each `sources[N]` identifies an entry in that claim's `sources` array, counting from zero. Distinguish the skill in this checkout from the copy in a published tarball.
 2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Use `"kind":"document"` to change a qualifier beside a quote. Test the source separately when a file serves both roles, as `docs/findings.md` does. Use `expectBroken` to distinguish a failed requirement from a changed value. Run `cumulus test --json` and compare the exact IDs.
@@ -51,7 +51,7 @@ cumulus probe vlint.journeys.json --pointer "$step/image" --value '"02-recipe.we
 cumulus probe vlint.journeys.json --pointer "$step/expect" --value '"The recipe opens at its heading."'
 ```
 
-CI runs `cumulus test` and `cumulus check --require-reviews --summary`. On pull requests it also compares coverage with the base commit. A selector test measures which reviews reopen. The review records explain what you verified.
+CI runs `cumulus test` and `cumulus check --require-reviews --summary`. On pull requests it also checks for lost coverage and excluded documents against the base commit. A selector test measures which reviews reopen. The review records explain what you verified.
 
 <!-- watch[vlint.legacy] -->
 Test a migration from `ra` in two steps. After you rename the config, `snap` writes to `.vlint/base/`. With only `ra.journeys.json`, replays write to `.ra/walks/`. Add the new map beside it and look for `walk.json` under `.vlint/walks/`. Run `node --test --test-name-pattern 'legacy projects' test/journeys.test.ts` to try both steps.

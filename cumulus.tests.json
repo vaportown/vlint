@@ -4,7 +4,7 @@
     "guide.coverage-command": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "cumulus coverage --since origin/main --fail-on-loss",
+      "before": "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates",
       "after": "cumulus coverage --since HEAD",
       "expect": ["review.commands"]
     },
@@ -25,7 +25,7 @@
     "guide.coverage-reason": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "On pull requests it also compares coverage",
+      "before": "On pull requests it also checks for lost coverage",
       "after": "On every commit it compares coverage",
       "expect": ["review.commands"]
     },
@@ -59,29 +59,29 @@
     },
     "guide.coverage-exit": {
       "path": ".github/workflows/ci.yml",
-      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
-      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss || true",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates || true",
       "expect": ["review.commands"],
       "expectBroken": ["review.commands"]
     },
     "guide.coverage-flag": {
       "path": ".github/workflows/ci.yml",
-      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
       "after": "run: cumulus coverage --since \"$BASE\"",
       "expect": ["review.commands"],
       "expectBroken": ["review.commands"]
     },
     "guide.coverage-after": {
       "path": ".github/workflows/ci.yml",
-      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
-      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss\n        continue-on-error: true",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates\n        continue-on-error: true",
       "expect": ["review.commands"],
       "expectBroken": []
     },
     "guide.coverage-before": {
       "path": ".github/workflows/ci.yml",
-      "before": "- name: Find passages that lost their last claim",
-      "after": "- name: Find passages that lost their last claim\n        continue-on-error: true",
+      "before": "- name: Check coverage and find unmarked changes",
+      "after": "- name: Check coverage and find unmarked changes\n        continue-on-error: true",
       "expect": ["review.commands"],
       "expectBroken": []
     },
@@ -130,7 +130,7 @@
     "guide.minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.14 or later",
+      "before": "0.16 or later",
       "after": "0.13 or later",
       "expect": ["review.commands"]
     },
@@ -1026,13 +1026,13 @@
       "path": "src/world.ts",
       "before": "if (options.live === true && sameApp(url, origin))",
       "after": "if (options.live === false && sameApp(url, origin))",
-      "expect": ["vlint.requests"]
+      "expect": ["vlint.redirects", "vlint.requests"]
     },
     "requests.order": {
       "path": "src/world.ts",
       "before": "if (matchesAny(world.block ?? [], method, url, origin)) return \"blocked\";\n  if (sameApp(url, origin)) return \"app\";",
       "after": "if (sameApp(url, origin)) return \"app\";\n  if (matchesAny(world.block ?? [], method, url, origin)) return \"blocked\";",
-      "expect": ["vlint.requests"]
+      "expect": ["vlint.redirects", "vlint.requests"]
     },
     "requests.route": {
       "path": "src/world.ts",
@@ -2012,6 +2012,426 @@
       "before": "verify the page size",
       "after": "verify the font size",
       "expect": ["vlint.busy", "vlint.findings"]
+    },
+    "guide.advisory": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "A candidate alone leaves the exit code at 0.",
+      "after": "A candidate alone fails the check.",
+      "expect": ["review.commands"]
+    },
+    "guide.exclusion": {
+      "path": ".github/workflows/ci.yml",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --candidates",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.discovery": {
+      "path": ".github/workflows/ci.yml",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.action-version": {
+      "path": ".github/workflows/ci.yml",
+      "before": "7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0",
+      "after": "e8c89aa43fce460f4b4edba1c39fe33a9004172b # v0.14.0",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "setup.agent-node": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Node 22.18 or later runs vlint",
+      "after": "Node 20 or later runs vlint",
+      "expect": ["vlint.install"]
+    },
+    "setup.agent-bun": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "but never runs vlint itself",
+      "after": "and runs vlint itself",
+      "expect": ["vlint.install"]
+    },
+    "setup.site-skill": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "and `skills/vlint/SKILL.md`",
+      "after": "and `skills/other/SKILL.md`",
+      "expect": ["vlint.install"]
+    },
+    "setup.readme-skill": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "reads findings and replays a user journey",
+      "after": "reads findings but cannot replay a user journey",
+      "expect": ["vlint.install"]
+    },
+    "setup.bun-guard": {
+      "path": "src/cli.ts",
+      "before": "if (process.versions.bun !== undefined) {",
+      "after": "if (process.versions.bun === undefined) {",
+      "expect": ["vlint.exits", "vlint.install"],
+      "expectBroken": ["vlint.install"]
+    },
+    "setup.bun-exit": {
+      "path": "src/cli.ts",
+      "before": "process.exit(2);",
+      "after": "process.exit(0);",
+      "expect": ["vlint.exits", "vlint.install"],
+      "expectBroken": ["vlint.install"]
+    },
+    "setup.nearby": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "after any change to `src/`",
+      "after": "after an edit to `src/`",
+      "expect": []
+    },
+    "guide.map": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "lists each goal, starting fixture",
+      "after": "executes each goal, starting fixture",
+      "expect": ["vlint.journeys"]
+    },
+    "guide.chrome": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "never an installed Chrome",
+      "after": "including an installed Chrome",
+      "expect": ["vlint.browser"]
+    },
+    "guide.planted": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Every finding kind has a planted case",
+      "after": "Only clipping has a planted case",
+      "expect": ["vlint.findings"]
+    },
+    "capture.report": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "home.desktop.full.png (whole page)",
+      "after": "home.desktop.png (whole page)",
+      "expect": ["vlint.captures"]
+    },
+    "guide.walk": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "node src/cli.ts walk find-the-journey-recipe",
+      "after": "node src/cli.ts run find-the-journey-recipe",
+      "expect": ["vlint.journeys"]
+    },
+    "guide.policy-control": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Findings are sentences.",
+      "after": "Write findings as sentences.",
+      "expect": []
+    },
+    "redirect.skill": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "block the first request or use a local copy",
+      "after": "give the deployed app a reply",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.origin": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "put the reply on the address that redirects",
+      "after": "put the reply on the final address",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.host": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "a host that one state allows is open",
+      "after": "a host that one state allows is closed",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.example": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "a reply for example.com cannot answer it",
+      "after": "a reply for example.com can answer it",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.reference": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "A local app can use a reply there.",
+      "after": "A local app cannot use a reply there.",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.neighbor": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "An error status that the world is told to give",
+      "after": "An error status that the world should give",
+      "expect": []
+    },
+    "redirect.events": {
+      "path": "src/observe.ts",
+      "before": "if (request.redirectedFrom() === null) return;",
+      "after": "if (request.redirectedFrom() !== null) return;",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": ["vlint.redirects"]
+    },
+    "redirect.spelling": {
+      "path": "src/observe.ts",
+      "before": "const fix = replyable(via)",
+      "after": "const fix = true",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": []
+    },
+    "redirect.stopped": {
+      "path": "src/observe.ts",
+      "before": "if (first.reached !== true) {",
+      "after": "if (first.reached === true) {",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": []
+    },
+    "redirect.path": {
+      "path": "src/world.ts",
+      "before": "return !isOwnAddress(url, origin) && !hostsInclude(reachable, url);",
+      "after": "return true;",
+      "expect": ["vlint.redirects"],
+      "expectBroken": []
+    },
+    "redirect.states": {
+      "path": "src/run.ts",
+      "before": "...states.map((state) => state.world), { allow: extra }",
+      "after": "states[0]!.world, { allow: extra }",
+      "expect": ["vlint.redirects"],
+      "expectBroken": []
+    },
+    "redirect.fixture": {
+      "path": "test/browser.test.ts",
+      "before": "assert.deepEqual(kinds(found, \"slip\", \"desktop\"), [\"outside\"]);",
+      "after": "assert.deepEqual(kinds(found, \"slip\", \"desktop\"), []);",
+      "expect": ["vlint.findings", "vlint.redirects"],
+      "expectBroken": ["vlint.redirects"]
+    },
+    "upstream.address": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "When vlint runs `app.command`, each name",
+      "after": "When you pass `--url`, each name",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.state": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "Looks run one at a time",
+      "after": "Looks run concurrently",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.missing": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "gets HTTP 501",
+      "after": "gets HTTP 200",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.url": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "vlint reports that the stand-ins are inactive",
+      "after": "vlint activates the stand-ins",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.example": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "{upstream.content}",
+      "after": "{upstream.payments}",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.skill": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "the server keeps its own service addresses",
+      "after": "the server switches to the stand-ins",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.control": {
+      "kind": "document",
+      "path": "docs/recipes.md",
+      "before": "make them configurable",
+      "after": "make those settings configurable",
+      "expect": []
+    },
+    "upstream.finding": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "look for the upstream name, method, and path",
+      "after": "look only for the server name",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.merge": {
+      "path": "src/config.ts",
+      "before": "upstreams[name] = { ...upstreams[name], ...replies };",
+      "after": "upstreams[name] = replies;",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.url-flag": {
+      "path": "src/cli.ts",
+      "before": "const url = extra.url ?? flags.url;",
+      "after": "const url = extra.url;",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.port": {
+      "path": "src/world.ts",
+      "before": "server.listen(0, \"127.0.0.1\", done);",
+      "after": "server.listen(0, \"127.0.0.2\", done);",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.miss": {
+      "path": "src/world.ts",
+      "before": "response.writeHead(501,",
+      "after": "response.writeHead(200,",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.select": {
+      "path": "src/world.ts",
+      "before": "current = world.upstreams ?? {};",
+      "after": "current = {};",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.substitution": {
+      "path": "src/app.ts",
+      "before": "env[key] = fill(value);",
+      "after": "env[key] = value;",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.disabled": {
+      "path": "src/run.ts",
+      "before": "if (names.length > 0 && external) {",
+      "after": "if (names.length === 0 && external) {",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.concurrency": {
+      "path": "src/run.ts",
+      "before": "Math.min(asked ?? 4, jobs.length)) : 1;",
+      "after": "Math.min(asked ?? 4, jobs.length)) : 4;",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.observe": {
+      "path": "src/observe.ts",
+      "before": "calls.push(...(options.upstreamCalls?.() ?? []));",
+      "after": "",
+      "expect": ["vlint.findings", "vlint.upstreams"],
+      "expectBroken": ["vlint.upstreams"]
+    },
+    "upstream.fixture": {
+      "path": "test/unit.test.ts",
+      "before": "assert.equal(none.status, 501);",
+      "after": "assert.equal(none.status, 404);",
+      "expect": ["vlint.upstreams"],
+      "expectBroken": []
+    },
+    "upstream.control-case": {
+      "path": "src/world.ts",
+      "before": "server.closeAllConnections();\n            }),",
+      "after": "server.closeAllConnections();\n              return;\n            }),",
+      "expect": [],
+      "expectBroken": []
+    },
+    "requests.deployed-intro": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "skips the reply step for the app’s own paths",
+      "after": "runs the reply step on the app’s own paths",
+      "expect": ["vlint.requests"]
+    },
+    "redirect.wildcard": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "removes the browser’s host restriction",
+      "after": "retains the browser’s host restriction",
+      "expect": ["vlint.browser", "vlint.redirects"]
+    },
+    "redirect.load": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "sent it outside its world",
+      "after": "kept it in its world",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.reply-failure": {
+      "kind": "document",
+      "path": "docs/findings.md",
+      "before": "Against a deployment no reply stands in",
+      "after": "Against a deployment a reply stands in",
+      "expect": ["vlint.redirects"]
+    },
+    "redirect.shared": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "pass `observe` the same hosts",
+      "after": "pass `observe` no hosts",
+      "expect": ["vlint.redirects"]
+    },
+    "upstream.intro": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "you can direct its calls to stand-ins",
+      "after": "all calls go to stand-ins",
+      "expect": ["vlint.upstreams"]
+    },
+    "upstream.module": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "runs, upstream stand-ins",
+      "after": "runs, no upstream stand-ins",
+      "expect": ["vlint.upstreams"]
+    },
+    "browser.doctor": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "The browser must block another local port",
+      "after": "The browser must allow another local port",
+      "expect": ["vlint.browser"]
+    },
+    "browser.doctor-list": {
+      "path": "src/cli.ts",
+      "before": "closedWorldSwitches(trial.origin, [])",
+      "after": "closedWorldSwitches(trial.origin, [\"*\"])",
+      "expect": ["vlint.browser"],
+      "expectBroken": []
+    },
+    "browser.doctor-trial": {
+      "path": "src/world.ts",
+      "before": "if (datagrams > 0) problems.push",
+      "after": "if (datagrams > 3) problems.push",
+      "expect": ["vlint.browser"],
+      "expectBroken": []
+    },
+    "redirect.allow-all": {
+      "path": "src/world.ts",
+      "before": "if (host === \"*\") return null;",
+      "after": "if (host === \"*\") return [];",
+      "expect": ["vlint.redirects"],
+      "expectBroken": []
+    },
+    "redirect.host-fixture": {
+      "path": "test/unit.test.ts",
+      "before": "a world that allows everything turns the backstop off",
+      "after": "a world that allows everything keeps the backstop on",
+      "expect": ["vlint.redirects"],
+      "expectBroken": ["vlint.redirects"]
     }
   }
 }
