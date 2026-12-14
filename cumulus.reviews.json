@@ -25,9 +25,9 @@
   },
   "vlint.captures": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In src/observe.ts, TALLEST is 12,000. The clip caps the page height at that value for both captures passed to findLowContrast. Taller pages receive a note with the limit.",
-    "fingerprint": "03238e1aa33d52e38e415188b716c4a14793392a066a4255a27a4b72b90172d6"
+    "date": "2026-12-14",
+    "evidence": "The README command ran vlint 0.9.4 against a loopback page with Playwright 1.65.0 and Chromium 158.0.8127.18. Its two paths pointed to separate 390×844 PNGs. At 925e7da, observe.ts takes the first screen and clips the page at 12,000 pixels for the saved image and contrast checks. The release and source reports printed only the available paths for both, either, or neither picture.",
+    "fingerprint": "e9906fe75919b9f617106724d7eefd08294c424a277485fd227a88b7e1e2649e"
   },
   "vlint.exits": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "vlint.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "GitHub verified the immutable 0.9.4 release at fe7540e and its tarball, SHA-256 b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b. All 39 files and modes matched the candidate tested before release. The two tarballs have different digests. An offline installation matched every file. With and without the optional peer, vlint and ra reported 0.9.4 and replayed both map names. The README commands, citation, and skill link match the manifest. It requires Node 22.18 or later. CI covers Playwright 1.58.2, 1.62.1, and 1.65.0.",
-    "fingerprint": "0f7f286b5271235ba4b3aac8d390d48f2a2c6b6d49b98ec782451347e3086d1f"
+    "evidence": "GitHub verified the immutable 0.9.4 release and asset, SHA-256 b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b. At 925e7da, bun run build and npm pack --ignore-scripts reproduced the contents and modes of all 39 files, including the CLI and skill. The tarball digests differ. The citation, install commands, and skill link name 0.9.4. The package requires Node 22.18 or later and declares playwright-core 1.58 or later as an optional peer. CI covers 1.58.2, 1.62.1, and 1.65.0. On a loopback page without a config, the README command ran the release with Playwright 1.65.0 and Chromium 158.0.8127.18. It reported the phone view, a 1.9:1 contrast finding, and two 390×844 PNGs. At 11a119f, loadProject accepted an empty project. Requiring a config broke that test. With blank lines before the command and after the config sentence, editing either the view flag or the promise reopened this review. The heading and explicit path error stayed quiet.",
+    "fingerprint": "bf58e9d1c659793d2d25de8d11cf7c0df43f03091b72d2e2b2092aaa379a42c7"
   },
   "vlint.journeys": {
     "assessment": "supported",
@@ -73,9 +73,9 @@
   },
   "vlint.outline": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At 6c184ff with patch abfda6bb, both outline tests passed. The 60-line CLI limit folded 78 of 90 list items into a 15-line outline. Infinity gave 92 lines. A 140-character button label became 89 characters plus an ellipsis. The scoped browser test found the newly mounted price in the outline and replaced the missing-selector diagnostic.",
-    "fingerprint": "16a8feb44ba97bccb2318deae66c443decf376d6c79db0d9ca9a7a6cd3b9d253"
+    "date": "2026-12-14",
+    "evidence": "Both outline tests passed at 925e7da. With 90 items and a 140-character button label, the 60-line limit gave 15 lines and --full gave 92. Both shortened the name to 89 characters and an ellipsis. In vlint 0.9.4 and the source report, all 16 combinations of entries, regions, and two picture paths showed each section only when populated. The loopback example printed an outline and no layout. At 11a119f, skipping the first region or dropping the output line removed the only row, main 390×360 at 0,0. Both edits reopened this review. Renaming the layout heading stayed quiet.",
+    "fingerprint": "aa1f8e6a3cdb2c82692ac5f126e1e9fb63e97ea5a9a805a3f028b7f3922b1596"
   },
   "vlint.overlay": {
     "assessment": "supported",
@@ -97,8 +97,8 @@
   },
   "vlint.views": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In the packed 0.9.1 candidate resolveView returned 1440×900, 820×1180, 390×844, and 320×640. Only desktop omitted touch. readConfig defaulted to desktop and phone. The receipt example listed narrow and phone for both states in states --json. The CLI selects the first view for look and expands --at all to every configured view.",
-    "fingerprint": "1a1548453bd615b8a0957c01ec9c7d35edb58ea27839c33f7c271a45d71ee075"
+    "date": "2026-12-14",
+    "evidence": "In vlint 0.9.4 and at 925e7da, resolveView returned 1440×900, 820×1180, 390×844, and 320×640. Only desktop lacked touch. readConfig chose desktop and phone by default and accepted narrow and phone. The seven view and config tests passed. The CLI takes the first view, all configured views for --at all, or the named views in order. The loopback command selected phone at 390×844.",
+    "fingerprint": "919065653d23dff93f32c4dece430c04e0c1eb877e60d9fc9f739f9b781bfc2e"
   }
 }
