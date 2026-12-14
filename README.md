@@ -28,7 +28,7 @@ npx vlint look http://127.0.0.1:3000/ --at phone
 
 If your project already has `playwright` or `@playwright/test`, leave `playwright-core` out and install the browser with `npx playwright install chromium`.
 
-That first look needs no config. It prints the findings, an outline of the page, a sketch of its layout, and where it saved two pictures. [Name your app’s states](#setting-up) to check them together with `vlint check`, or [map a user journey](#replay-web-and-native-user-journeys) to review a task from start to finish. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
+That first look needs no config. By default, vlint saves the first screen and up to 12,000 pixels of the page as separate PNGs. The report lists findings and paths to the saved pictures. It includes an accessibility outline when there are entries and a layout sketch when vlint detects page regions. [Name your app’s states](#setting-up) to check them together with `vlint check`, or [map a user journey](#replay-web-and-native-user-journeys) to review a task from start to finish. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
 
 ## What it finds
 
@@ -377,7 +377,7 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 
 | Command | What it does |
 | --- | --- |
-| `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns. `@file.js` reads that code from a file. `--full` removes the outline's line limit. Long names can appear abbreviated in either mode. |
+| `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints findings and paths to saved pictures. Shows the outline when it has entries and the layout when vlint detects page regions. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns. `@file.js` reads that code from a file. `--full` removes the outline's line limit. Long names can appear abbreviated in either mode. |
 | `vlint check [state…]` | Checks the named states through their configured views. Omit the names to select all states. Review any skipped states in the report. |
 | `vlint snap [state…]` | Saves a snapshot of the named states before an edit. |
 | `vlint diff [state…]` | Compares the named states with their snapshots after the edit. Reports views that lack a snapshot. |

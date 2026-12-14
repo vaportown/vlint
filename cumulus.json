@@ -201,21 +201,27 @@
       "maxAgeDays": 180
     },
     "vlint.captures": {
-      "statement": "The page capture and contrast checks cover at most the first 12,000 pixels of a tall page.",
+      "statement": "The page capture and contrast checks cover at most the first 12,000 pixels of a tall page. By default, look saves the first screen and the page as separate PNGs. The report lists the paths it saved.",
       "sources": [
+        {"path": "src/cli.ts", "line": "directory: workDirectory(project, \"look\"),"},
+        {"path": "src/observe.ts", "range": {"start": "const picture = options.directory === undefined ? null : join(options.directory, `${state.name}.${view.name}.png`);", "end": "? pictured(page.screenshot({ path: picture, scale: \"css\", animations: \"disabled\", caret: \"hide\" }), actionWait(project.timeout))"}},
+        {"path": "src/observe.ts", "line": "observation.picture = picture;"},
+        {"path": "src/report.ts", "range": {"start": "const pictures: string[] = [];", "end": "if (pictures.length > 0) out.push(\"\", `pictures: ${pictures.join(\", \")}`);"}},
         {"path": "src/observe.ts", "line": "const TALLEST = 12_000;"},
         {"path": "src/observe.ts", "range": {"start": "const height = Math.min(inspection.page.height, TALLEST);", "end": "for (const problem of findLowContrast(inspection.texts, decodePng(painted), decodePng(bare))) {"}}
       ],
-      "review": "Trace the screenshot clip height in src/observe.ts through both pictures used for contrast. Compare the limit and the note for tall pages with the README.",
+      "review": "Trace the screenshot clip height in src/observe.ts through both pictures used for contrast. Compare the limit and the note for tall pages with the README. Run the README command against a loopback page. Compare the printed paths with both files. Try lookText with either path missing and with neither path.",
       "targets": [
+        {"path": "README.md", "quote": "By default, vlint saves the first screen", "context": "line"},
+        {"path": "README.md", "quote": "Prints findings and paths to saved pictures.", "context": "line"},
         {"path": "README.md", "quote": "Pictures and contrast cover", "context": "line"},
         {"path": "README.md", "quote": "the `.full.png` capture", "context": "line"}
       ],
       "terms": ["whole page", "12,000"]
     },
     "vlint.install": {
-      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks.",
-      "scope": "Package contents and runtime requirements. The released skill can differ from this checkout.",
+      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks. The README’s first look takes a local web address and the phone view without a config file.",
+      "scope": "Package contents, runtime requirements, and the first browser check. The released skill can differ from this checkout.",
       "sources": [
         {"path": "package.json", "pointer": "/name", "equals": "@vaportown/vlint"},
         {"path": "package.json", "pointer": "/version"},
@@ -228,13 +234,15 @@
         {"path": "skills/vlint/SKILL.md", "line": "name: vlint"},
         {"path": "src/browser.ts", "range": {"start": "function findCore(base: string): string | null {", "end": "return { chromium, version, root: dirname(manifest) };"}},
         {"path": "src/browser.ts", "range": {"start": "if (process.platform === \"win32\") throw new BrowserPolicyError(\"vlint starts browsers on macOS and Linux only.\");", "end": "const executable = resolveExecutable(playwright.chromium.executablePath(), playwright.version);"}},
+        {"path": "src/cli.ts", "range": {"start": "function target(project: Project, given: string): { state: State; url?: string } {", "end": "if (given.startsWith(\"/\")) return { state: adHoc(slug(given.split(/[?#]/u)[0]!), given) };"}},
         {"path": ".github/workflows/release.yml", "line": "tarball=\"vaportown-vlint-${GITHUB_REF_NAME#v}.tgz\""},
         {"path": ".github/workflows/ci.yml", "range": {"start": "matrix:", "end": "- { os: macos-latest, playwright: \"1.65.0\" }"}}
       ],
-      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions.",
+      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions. Run the first look on a temporary loopback page without a config file. Check the phone dimensions, findings, and saved pictures. Split the example before the look command and confirm that editing its view still reopens this review.",
       "targets": [
         {"path": "README.md", "quote": "You’ll need Node"},
         {"path": "README.md", "quote": "npm install -D https://"},
+        {"path": "README.md", "quote": "npx vlint look http://127.0.0.1:", "context": "line"},
         {"path": "README.md", "quote": "If your project already has `playwright`"},
         {"path": "README.md", "quote": "vlint needs Node"},
         {"path": "README.md", "quote": "bun add -d https://"},
@@ -379,16 +387,19 @@
       "maxAgeDays": 180
     },
     "vlint.outline": {
-      "statement": "The outline summarizes Playwright’s accessibility snapshot. It can group repeated items and shorten names. The --full flag removes the line limit while preserving name abbreviations.",
+      "statement": "The outline summarizes Playwright’s accessibility snapshot. It can group repeated items and shorten names. The --full flag removes the line limit while preserving name abbreviations. A single look prints an outline when it has entries and a layout sketch when the page has detected regions.",
       "sources": [
+        {"path": "src/observe.ts", "line": "observation.regions = inspection.regions;"},
+        {"path": "src/report.ts", "line": "if (observation.regions.length > 0) {"},
         {"path": "src/observe.ts", "range": {"start": "const target = options.scope === undefined ? page.locator(\"body\") : page.locator(options.scope).first();", "end": "observation.outlineFull = outline.full;"}},
         {"path": "src/outline.ts", "range": {"start": "const PROSE = new Set([", "end": "return compactOutline(parseOutline(snapshot), options);"}},
         {"path": "src/cli.ts", "line": "full: { type: \"boolean\" },"},
         {"path": "src/cli.ts", "line": "lines: flags.full === true ? Infinity : 60,"},
         {"path": "src/report.ts", "range": {"start": "if (options.sameOutlineAs !== undefined) {", "end": "for (const line of observation.outline) out.push(`  ${line}`);"}}
       ],
-      "review": "Trace ariaSnapshot through outlineOf. Run the outline tests in test/unit.test.ts. Compare 90 list items and a 140-character control name at 60 lines and Infinity. Check whether grouping and abbreviations survive each mode.",
+      "review": "Trace ariaSnapshot through outlineOf. Run the outline tests in test/unit.test.ts. Compare 90 list items and a 140-character control name at 60 lines and Infinity. Check whether grouping and abbreviations survive each mode. Run lookText with and without outline entries and layout regions. Check that each section appears independently.",
       "targets": [
+        {"path": "README.md", "quote": "It includes an accessibility outline", "context": "line"},
         {"path": "skills/vlint/SKILL.md", "quote": "**The outline**", "context": "line"},
         {"path": "skills/vlint/SKILL.md", "quote": "`--full` removes the outline"},
         {"path": "README.md", "quote": "The outline summarizes roles and names", "context": "line"},

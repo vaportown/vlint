@@ -309,6 +309,55 @@
       "after": "inspection.page.height",
       "expect": ["vlint.captures", "vlint.findings"]
     },
+    "capture.look-directory": {
+      "path": "src/cli.ts",
+      "before": "directory: workDirectory(project, \"look\"),",
+      "after": "directory: undefined,",
+      "expect": ["vlint.captures", "vlint.exits"],
+      "expectBroken": ["vlint.captures", "vlint.exits"]
+    },
+    "capture.first-screen": {
+      "path": "src/observe.ts",
+      "before": "page.screenshot({ path: picture, scale: \"css\"",
+      "after": "page.screenshot({ path: undefined, scale: \"css\"",
+      "expect": ["vlint.busy", "vlint.captures", "vlint.findings"],
+      "expectBroken": ["vlint.captures"]
+    },
+    "capture.save-screen-path": {
+      "path": "src/observe.ts",
+      "before": "observation.picture = picture;",
+      "after": "observation.picture = null;",
+      "expect": ["vlint.busy", "vlint.captures", "vlint.findings"],
+      "expectBroken": ["vlint.captures"]
+    },
+    "capture.print-screen": {
+      "path": "src/report.ts",
+      "before": "observation.picture !== null",
+      "after": "observation.picture === null",
+      "expect": ["vlint.captures"],
+      "expectBroken": []
+    },
+    "capture.print-page": {
+      "path": "src/report.ts",
+      "before": "observation.fullPicture !== null",
+      "after": "observation.fullPicture === null",
+      "expect": ["vlint.captures"],
+      "expectBroken": []
+    },
+    "capture.print-none": {
+      "path": "src/report.ts",
+      "before": "if (pictures.length > 0)",
+      "after": "if (pictures.length > 1)",
+      "expect": ["vlint.captures"],
+      "expectBroken": ["vlint.captures"]
+    },
+    "capture.returned-label": {
+      "path": "src/report.ts",
+      "before": "out.push(\"\", \"returned\");",
+      "after": "out.push(\"\", \"return value\");",
+      "expect": [],
+      "expectBroken": []
+    },
     "capture.height": {
       "path": "src/observe.ts",
       "before": "const TALLEST = 12_000;",
@@ -592,6 +641,20 @@
       "expect": ["vlint.install", "vlint.legacy"],
       "expectBroken": ["vlint.install", "vlint.legacy"]
     },
+    "install.look-origin": {
+      "path": "src/cli.ts",
+      "before": "url: address.origin",
+      "after": "url: address.pathname",
+      "expect": ["vlint.install"],
+      "expectBroken": []
+    },
+    "install.named-state": {
+      "path": "src/cli.ts",
+      "before": "return { state: findState(project, given) };",
+      "after": "return { state: findState(project, given.trim()) };",
+      "expect": [],
+      "expectBroken": []
+    },
     "install.keywords": {
       "path": "CITATION.cff",
       "before": "- visual-linting",
@@ -774,6 +837,27 @@
       "before": "await target.ariaSnapshot({ timeout: 10_000 })",
       "after": "await target.innerText()",
       "expect": ["vlint.findings", "vlint.outline"]
+    },
+    "outline.has-lines": {
+      "path": "src/report.ts",
+      "before": "observation.outline.length > 0",
+      "after": "observation.outline.length >= 0",
+      "expect": ["vlint.outline"],
+      "expectBroken": []
+    },
+    "outline.has-regions": {
+      "path": "src/report.ts",
+      "before": "observation.regions.length > 0",
+      "after": "observation.regions.length >= 0",
+      "expect": ["vlint.outline"],
+      "expectBroken": ["vlint.outline"]
+    },
+    "outline.regions-input": {
+      "path": "src/observe.ts",
+      "before": "observation.regions = inspection.regions;",
+      "after": "observation.regions = [];",
+      "expect": ["vlint.busy", "vlint.findings", "vlint.outline"],
+      "expectBroken": ["vlint.outline"]
     },
     "outline.layout": {
       "path": "src/report.ts",
@@ -1160,6 +1244,41 @@
       "after": "npx playwright-core install firefox",
       "expect": ["vlint.install"]
     },
+    "readme.install-look": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "http://127.0.0.1:3000/ --at",
+      "after": "http://127.0.0.1:3000/ --viewport",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-heading": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "## Start",
+      "after": "## Try vlint",
+      "expect": []
+    },
+    "readme.start-picture": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "up to 12,000 pixels of the page as separate PNGs",
+      "after": "the entire page as a single PNG",
+      "expect": ["vlint.captures", "vlint.outline"]
+    },
+    "readme.start-layout": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "a layout sketch when vlint detects page regions",
+      "after": "a layout sketch for every page",
+      "expect": ["vlint.captures", "vlint.outline"]
+    },
+    "readme.command-outline": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Shows the outline when it has entries",
+      "after": "Always shows the outline",
+      "expect": ["vlint.captures", "vlint.outline", "vlint.views"]
+    },
     "readme.install-bun": {
       "kind": "document",
       "path": "README.md",
@@ -1234,7 +1353,7 @@
       "path": "README.md",
       "before": "or the views given with `--at`",
       "after": "ignoring `--at`",
-      "expect": ["vlint.outline", "vlint.views"]
+      "expect": ["vlint.captures", "vlint.outline", "vlint.views"]
     },
     "readme.custom-view": {
       "kind": "document",
