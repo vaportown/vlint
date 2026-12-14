@@ -1,11 +1,102 @@
 {
   "version": 1,
   "cases": {
+    "guide.coverage-command": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus coverage --since origin/main --fail-on-loss",
+      "after": "cumulus coverage --since HEAD",
+      "expect": ["review.commands"]
+    },
+    "guide.coverage-status": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "exits 1 when surviving words",
+      "after": "exits 0 when surviving words",
+      "expect": ["review.commands"]
+    },
+    "guide.coverage-paths": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Inspect `unregistered` even on success.",
+      "after": "Ignore `unregistered` on success.",
+      "expect": ["review.commands"]
+    },
+    "guide.coverage-reason": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "On pull requests it also compares coverage",
+      "after": "On every commit it compares coverage",
+      "expect": ["review.commands"]
+    },
+    "guide.coverage-depth": {
+      "path": ".github/workflows/ci.yml",
+      "before": "fetch-depth: 2",
+      "after": "fetch-depth: 1",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.coverage-trigger": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:\n",
+      "after": "  workflow_dispatch:\n",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.coverage-event": {
+      "path": ".github/workflows/ci.yml",
+      "before": "if: github.event_name == 'pull_request'",
+      "after": "if: github.event_name == 'push'",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-base": {
+      "path": ".github/workflows/ci.yml",
+      "before": "github.event.pull_request.base.sha",
+      "after": "github.event.pull_request.head.sha",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-exit": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss || true",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.coverage-flag": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "after": "run: cumulus coverage --since \"$BASE\"",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "guide.coverage-after": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "after": "run: cumulus coverage --since \"$BASE\" --fail-on-loss\n        continue-on-error: true",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-before": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- name: Find passages that lost their last claim",
+      "after": "- name: Find passages that lost their last claim\n        continue-on-error: true",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "guide.coverage-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: CI\n",
+      "after": "name: CI checks\n",
+      "expect": [],
+      "expectBroken": []
+    },
     "guide.minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.13 or later",
-      "after": "0.12 or later",
+      "before": "0.14 or later",
+      "after": "0.13 or later",
       "expect": ["review.commands"]
     },
     "guide.probe-step": {

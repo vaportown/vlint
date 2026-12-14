@@ -3,9 +3,12 @@
   "documents": ["README.md", "AGENTS.md", "docs/findings.md", "docs/recipes.md", "skills/vlint/SKILL.md"],
   "claims": {
     "review.commands": {
-      "statement": "Cumulus 0.13 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits and requires current reviews.",
+      "statement": "Cumulus 0.14 supports the guide's commands to find passages, inspect vlint.journeys, probe JSON fields, test saved edits, and write proposed reviews to a separate file. CI tests the saved edits, requires current reviews, and checks pull requests for text that lost its last claim.",
       "sources": [
-        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b # v0.13.0", "end": "run: cumulus check --require-reviews --summary"}}
+        {"path": ".github/workflows/ci.yml", "line": "pull_request:"},
+        {"path": ".github/workflows/ci.yml", "line": "fetch-depth: 2"},
+        {"path": ".github/workflows/ci.yml", "line": "run: cumulus coverage --since \"$BASE\" --fail-on-loss"},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "uses: vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b # v0.14.0", "end": "run: cumulus check --require-reviews --summary"}}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
@@ -14,7 +17,7 @@
         {"path": "AGENTS.md", "quote": "CI runs `cumulus", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Run the guide commands and both CI checks with the minimum and pinned releases. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
+      "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Check that a heading change passes and a missing base fails. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
     },
     "vlint.findings": {
       "statement": "The README lists each finding kind in the reference. The README and skill illustrate findings from the broken phone fixture.",
