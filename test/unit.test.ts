@@ -831,6 +831,10 @@ describe("findings", () => {
     assert.match(failing.text, /1 finding in 1 of 2 states, with 1 note\. Look closer/u);
     const passing = checkText(states, [look("home", "desktop", [accepted]), long], options);
     assert.match(passing.text, /✓ home {2}\(1 accepted\)\n✓ long\n {2}note: The page is very long\.\n\nAll 2 states look right, with 1 note\.\n/u);
+    const home = { ...look("home", "phone", [finding("console", "An error")]), notes: long.notes };
+    const mixed = checkText(states, [home, long, { ...long, view: "phone" }], options);
+    assert.match(mixed.text, /✗ home .+\n.+\n {2}note: The page is very long\.\n\n✓ long\n {2}note: The page is very long\.\n\n/u);
+    assert.match(mixed.text, /1 finding in 1 of 2 states, with 2 notes\./u);
   });
 });
 

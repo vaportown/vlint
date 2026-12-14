@@ -189,6 +189,216 @@
       "after": "const TALLEST = 8_000;",
       "expect": ["vlint.captures", "vlint.findings"]
     },
+    "scroll.bottom": {
+      "path": "src/inspect.ts",
+      "before": "scroller.scrollHeight - (inner ? inner.clientHeight : vh)",
+      "after": "scroller.scrollHeight - vh * 2",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.positions": {
+      "path": "src/inspect.ts",
+      "before": "const maxPositions = 80;",
+      "after": "const maxPositions = 40;",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.step": {
+      "path": "src/inspect.ts",
+      "before": "Math.max(100, Math.floor(vh / 2))",
+      "after": "Math.max(100, Math.floor(vh / 3))",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.top": {
+      "path": "src/inspect.ts",
+      "before": "(maxPositions - 1) * half",
+      "after": "maxPositions * half",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.last-band": {
+      "path": "src/inspect.ts",
+      "before": "at >= end ? vh : vh * 0.75",
+      "after": "vh * 0.75",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.stop": {
+      "path": "src/inspect.ts",
+      "before": "top >= reach) break;",
+      "after": "top > reach) break;",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.end-note": {
+      "path": "src/inspect.ts",
+      "before": "if (at < end) notes.push",
+      "after": "if (at <= end) notes.push",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.lazy-wait": {
+      "path": "src/inspect.ts",
+      "before": "const deadline = performance.now() + 3000;",
+      "after": "const deadline = performance.now() + 2000;",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "scroll.enabled": {
+      "path": "src/observe.ts",
+      "before": "scroll: state.scroll ??",
+      "after": "scroll: false &&",
+      "expect": ["vlint.findings", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.propagation": {
+      "path": "src/observe.ts",
+      "before": "notes.push(...inspection.notes);",
+      "after": "notes.push();",
+      "expect": ["vlint.busy", "vlint.findings", "vlint.scroll"],
+      "expectBroken": ["vlint.busy", "vlint.scroll"]
+    },
+    "scroll.distinct": {
+      "path": "src/report.ts",
+      "before": "[...new Set(looks.flatMap((look) => look.notes))]",
+      "after": "looks.flatMap((look) => look.notes)",
+      "expect": ["vlint.exits", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.count": {
+      "path": "src/report.ts",
+      "before": "noted += notes.length;",
+      "after": "noted += 1;",
+      "expect": ["vlint.exits", "vlint.scroll"],
+      "expectBroken": []
+    },
+    "scroll.passing": {
+      "path": "src/report.ts",
+      "before": "accepted)`}`, ...notes);",
+      "after": "accepted)`}`);",
+      "expect": ["vlint.exits", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.failing": {
+      "path": "src/report.ts",
+      "before": "failing.push(...notes);",
+      "after": "failing.push();",
+      "expect": ["vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.total": {
+      "path": "src/report.ts",
+      "before": "plural(noted, \"note\")",
+      "after": "plural(findings, \"note\")",
+      "expect": ["vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.passed-total": {
+      "path": "src/report.ts",
+      "before": "look right${counted}.",
+      "after": "look right.",
+      "expect": ["vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.failed-total": {
+      "path": "src/report.ts",
+      "before": "${plural(byState.size, \"state\")}${counted}.",
+      "after": "${plural(byState.size, \"state\")}.",
+      "expect": ["vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "scroll.print": {
+      "path": "src/cli.ts",
+      "before": "print(summary.text);",
+      "after": "print(\"\");",
+      "expect": ["vlint.exits", "vlint.scroll"],
+      "expectBroken": ["vlint.scroll"]
+    },
+    "readme.scroll-limit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "80 scroll positions, starting at the top",
+      "after": "40 scroll positions, starting at the top",
+      "expect": ["vlint.scroll"]
+    },
+    "readme.scroll-step": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "half-screen steps cover about 40 screens",
+      "after": "half-screen steps cover about 10 screens",
+      "expect": ["vlint.scroll"]
+    },
+    "readme.scroll-neighbor": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "every glyph made transparent",
+      "after": "every glyph hidden",
+      "expect": []
+    },
+    "skill.scroll-limit": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "about 40 screens in a built-in view",
+      "after": "about 10 screens in a built-in view",
+      "expect": ["vlint.scroll"]
+    },
+    "skill.scroll-count": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "each distinct note once per state",
+      "after": "every note across all states",
+      "expect": ["vlint.scroll"]
+    },
+    "skill.scroll-summary": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "Its summary counts",
+      "after": "Its last line counts",
+      "expect": ["vlint.scroll"]
+    },
+    "skill.sample-command": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "vlint look broken --at phone` run",
+      "after": "vlint look broken --at desktop` run",
+      "expect": ["vlint.findings"]
+    },
+    "skill.sample-size": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "page 921×3766",
+      "after": "page 921×1991",
+      "expect": ["vlint.findings"]
+    },
+    "skill.sample-total": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "52 findings",
+      "after": "16 findings",
+      "expect": ["vlint.findings"]
+    },
+    "skill.sample-outline": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "[level=1]",
+      "after": "[level=3]",
+      "expect": ["vlint.findings"]
+    },
+    "skill.sample-layout": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "30 items stacked",
+      "after": "10 items stacked",
+      "expect": ["vlint.findings"]
+    },
+    "skill.sample-picture": {
+      "kind": "document",
+      "path": "skills/vlint/SKILL.md",
+      "before": "broken.phone.full.png",
+      "after": "broken.full.png",
+      "expect": ["vlint.findings"]
+    },
     "check.findings": {
       "path": "src/cli.ts",
       "before": "return summary.ok ? 0 : 1;",

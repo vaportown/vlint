@@ -17,7 +17,7 @@
       "review": "Run the guide commands and both CI checks with the minimum and pinned releases. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control."
     },
     "vlint.findings": {
-      "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",
+      "statement": "The README lists each finding kind in the reference. The README and skill illustrate findings from the broken phone fixture.",
       "sources": [
         {"path": "src/inspect.ts"},
         {"path": "src/observe.ts"},
@@ -26,10 +26,16 @@
         {"path": "test/fixtures/site/broken.html"},
         {"path": "test/browser.test.ts"}
       ],
-      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare the pictured examples. Totals can vary with Chromium and the platform.",
+      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and inspect the pictured examples. Compare the text report with the excerpts in the skill using the named browser version. Totals can vary with Chromium and the platform.",
       "targets": [
         {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"},
-        {"path": "README.md", "quote": "**Layout:**"}
+        {"path": "README.md", "quote": "**Layout:**"},
+        {"path": "skills/vlint/SKILL.md", "quote": "These lines come from one"},
+        {"path": "skills/vlint/SKILL.md", "quote": "broken at phone ("},
+        {"path": "skills/vlint/SKILL.md", "quote": "at button.button.cut"},
+        {"path": "skills/vlint/SKILL.md", "quote": "heading \"Everything here is wrong\""},
+        {"path": "skills/vlint/SKILL.md", "quote": "header.top"},
+        {"path": "skills/vlint/SKILL.md", "quote": "pictures: .vlint/look/broken.phone.png"}
       ],
       "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
     },
@@ -163,6 +169,30 @@
       ],
       "mentions": ["exits 1 for unaccepted findings", "exit with `1` for unaccepted findings"],
       "terms": ["exit 0", "exit 1", "exits with", "unaccepted findings"]
+    },
+    "vlint.scroll": {
+      "statement": "The scroll pass tests for covered controls at up to 80 positions, starting at the top. It advances by half the view height rounded down, at least 100 pixels, or stops at the bottom. If the pass ends early, it adds a note. The text report prints notes under passing and failing states and counts each distinct note once per state.",
+      "scope": "The pass for covered controls and sticky bars. Picture height and contrast have a separate limit.",
+      "sources": [
+        {"path": "src/inspect.ts", "range": {"start": "const limit = () => Math.max(0, scroller.scrollHeight - (inner ? inner.clientHeight : vh));", "end": "const scrollTo = (top: number) => scroller.scrollTo({ top, left: 0, behavior: \"instant\" as ScrollBehavior });"}},
+        {"path": "src/inspect.ts", "range": {"start": "if (options.scroll && limit() > 0) {", "end": "const reach = (maxPositions - 1) * half;"}},
+        {"path": "src/inspect.ts", "range": {"start": "const end = limit();", "end": "testControls(0, vh, true);"}},
+        {"path": "src/observe.ts", "line": "scroll: state.scroll ?? (state.steps === undefined && options.then === undefined),"},
+        {"path": "src/observe.ts", "line": "notes.push(...inspection.notes);"},
+        {"path": "src/report.ts", "range": {"start": "const notes = [...new Set(looks.flatMap((look) => look.notes))].map((note) => `  note: ${note}`);", "end": "passing.push(`✓ ${state.name}${accepted.length === 0 ? \"\" : `  (${accepted.length} accepted)`}`, ...notes);"}},
+        {"path": "src/report.ts", "range": {"start": "failing.push(...notes);", "end": "out.push(...passing);"}},
+        {"path": "src/report.ts", "line": "const counted = noted === 0 ? \"\" : `, with ${plural(noted, \"note\")}`;"},
+        {"path": "src/report.ts", "contains": "look right${counted}."},
+        {"path": "src/report.ts", "contains": "${plural(byState.size, \"state\")}${counted}."},
+        {"path": "src/cli.ts", "line": "print(summary.text);"}
+      ],
+      "review": "Run the browser test for the 80th control check. With a 240px view, compare 9,720px and 9,721px pages. Check the last hit and the note. Compare the report for two views of one state and for a second state with the same note. Include both outcomes.",
+      "targets": [
+        {"path": "README.md", "quote": "| What is on top |", "context": "line"},
+        {"path": "skills/vlint/SKILL.md", "quote": "- **Notes**", "context": "line"}
+      ],
+      "terms": ["scroll positions", "40 screens", "distinct note"],
+      "maxAgeDays": 180
     },
     "vlint.captures": {
       "statement": "The page capture and contrast checks cover at most the first 12,000 pixels of a tall page.",

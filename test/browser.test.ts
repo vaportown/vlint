@@ -631,9 +631,43 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
     );
     const ran = await vlint(["check"], project, 120_000);
     assert.equal(ran.status, 0, ran.err);
-    assert.match(ran.out, /✓ long\n(?: {2}note: .+\n)* {2}note: The page is \d+px tall; vlint scrolled through its first 40 screens, so no control below them was tested for being covered\.\n/u);
-    assert.match(ran.out, /All 1 state look right, with 2 notes\./u);
+    assert.match(ran.out, /✓ long\n(?: {2}note: .+\n)* {2}note: The page is \d+px tall\..+80 scroll positions\./u);
+    assert.match(ran.out, /All 1 state look right, with 2 notes\.\nbrowser: Chromium /u);
   });
+});
+
+test("the 80th control check covers the bottom only if the scroll pass reaches it", async () => {
+  const project = mkdtempSync(join(scratch, "scroll-"));
+  // At 240px, 79 half-screen steps move the view to 9,480px. The last check reaches
+  // 9,660px in the usual middle band or 9,720px when the whole bottom is visible.
+  for (const height of [9720, 9721]) {
+    writeFileSync(join(project, `${height}.html`), html("Edge", `
+      <style>
+        body, h1 { margin: 0 }
+        main { height: ${height}px }
+        button, span { position: absolute; width: 100px; height: 24px }
+        span { background: black }
+      </style>
+      <button style="top:9647px; left:0">Before</button><span style="top:9647px; left:0"></span>
+      <button style="top:9649px; left:120px">After</button><span style="top:9649px; left:120px"></span>
+    `));
+  }
+  writeFileSync(join(project, "vlint.config.ts"), `
+export default {
+  app: { static: "." },
+  views: [{ name: "short", width: 360, height: 240 }],
+  states: { exact: { url: "/9720.html", javascript: false }, beyond: { url: "/9721.html", javascript: false } },
+};
+`);
+  const ran = await vlint(["check", "--json"], project, 120_000);
+  assert.equal(ran.status, 1, ran.err);
+  const { looks } = JSON.parse(ran.out) as { looks: Observation[] };
+  const covered = (state: string) => messages(looks, state, "short").filter((line) => line.startsWith("covered:"));
+  assert.equal(covered("exact").length, 2);
+  assert.equal(covered("beyond").length, 1);
+  assert.match(covered("beyond")[0]!, /"Before"/u);
+  assert.deepEqual(looks.find((look) => look.state === "exact")!.notes, []);
+  assert.match(looks.find((look) => look.state === "beyond")!.notes.join("\n"), /80 scroll positions/u);
 });
 
 describe("vlint look", () => {

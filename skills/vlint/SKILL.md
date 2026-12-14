@@ -30,34 +30,36 @@ Run vlint through the project's package runner (`bunx --no-install vlint` or `np
 
 ## Reading a look
 
-```
-broken at phone (390×844)
-http://127.0.0.1:64156/broken — 200 — "Fixture — Broken on purpose"
-page 921×1991, 7 requests, 2 stopped, 2.0s
+These lines come from one `vlint look broken --at phone` run on vlint’s test page in Chromium 158.0.8127.18. Counts and dimensions can vary across browsers and platforms.
 
-16 findings
-  cut-off       "Subscribe to updates" is cut off on the right by its own box (84px hidden).
-                at button.button.cut "Subscribe to updates"
-  covered       button "Pay now" is covered by span.veil; a click or tap on it would land on that instead.
-                at button.button "Pay now"
-  outside       The page asked api.example.com for data (GET https://api.example.com/v1/me); nothing in its world answers. …
+```text
+broken at phone (390×844)
+page 921×3766, 7 requests, 2 stopped, 1.2s
+
+52 findings
+  cut-off           "Subscribe to updates" is cut off on the right by its own box (84px hidden).
+                    at button.button.cut "Subscribe to updates"
+  covered           button "Pay now" is covered by span.veil; a click or tap on it would land on that instead.
+                    at button.button "Pay now"
+  outside           The page asked api.example.com for data (GET https://api.example.com/v1/me); nothing in its world answers. Give api.example.com a reply, or list it under allow or block.
 
 outline
-  main: …
+  main: Pale words inside a frame White words under a pale veil White words under an oklch veil White words under a m…
     heading "Everything here is wrong" [level=1]
+    heading "Pale words under a drawing" [level=2]
     button "Subscribe to updates"
+    button "Pay now"
 
 layout
-  main "Everything here is wrong"  390×857 at 0,65  10 items stacked
-    section#cut                    350×48 at 20,220
+  header.top                       390×65 at 0,0  sticky
+  main "Everything here is wrong"  390×3701 at 0,65  30 items stacked
 
 pictures: .vlint/look/broken.phone.png (first screen), .vlint/look/broken.phone.full.png (whole page)
-browser: Chromium 158.0.8127.18, playwright-core 1.65.0, …
 ```
 
 - **The header** gives the address, status, title and page size. A page wider than the view means it scrolls sideways.
-- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.9.3/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
-- **Notes** say what a look had to leave out, such as the part of a very long page below its first 40 screens. `vlint check` prints them under their state, passing or not, and counts them in its last line.
+- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.9.4/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
+- **Notes** tell you when the check for covered controls stops before the bottom of a page. It tests up to 80 scroll positions (about 40 screens in a built-in view). `vlint check` prints notes under passing and failing states. Its summary counts each distinct note once per state.
 - **The outline** summarizes Playwright's accessibility snapshot. Use roles and names to find controls and review heading order. vlint can shorten names and group repeated items. To check what a screen reader announces, test with that screen reader.
 - **The layout** lists boxes with their sizes and positions in CSS pixels, with how the children of each are arranged. Check alignment, wrapping and stacking here.
 - **The pictures** are for what words cannot carry, such as a gradient, an illustration or whether something looks right at all.
