@@ -2,8 +2,8 @@
   "review.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.14.0 from action e8c89aa ran the guide and all three CI checks. Splitting the exit rules at README line 392 reported 34 words on line 394. The heading passed. A rename listed README.md with zero gaps. A missing revision exited 2 without a report. All 23 journey excerpts matched their lines. The image probe broke vlint.journeys and the expectation probe exited 1. Editing the trigger, checkout ref or depth, trigger filter, base, command, or error handling reopened review.commands. The setup label, push branch, and workflow title stayed quiet. Only the requested review changed in the proposed file.",
-    "fingerprint": "6a5608c4ed94943bf6f1135baa6d3daa2ec0dca382987ff18be110c8d9b6fbd5"
+    "evidence": "Cumulus 0.16.0 at 7ac3b29 ran the guide, both probes, and the proposed CI steps against 11893b7. The changed image broke vlint.journeys and exited 0. The expected text exited 1. All 24 journey excerpts matched their lines. A split paragraph and an excluded file each failed coverage. Added and removed terms in unmarked headings produced advisory results while the strict export stayed unchanged. An unknown base exited 2. The Required script accepted one of 16 Check and Browser result pairs. Both jobs had to succeed.",
+    "fingerprint": "8282a669ce6b3efb4e08b168ae558aa6eb93171ea80354ed6c3ee0b3c8c9c9fd"
   },
   "vlint.async-study": {
     "assessment": "supported",
@@ -13,9 +13,9 @@
   },
   "vlint.browser": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The six browser launch policy tests passed on the 0.9.1 candidate. A local project fixture took precedence in loadPlaywright. The packed policy accepted the planned flags and rejected the installed Chrome path. Source inspection traced openBrowser through receiptLine in look and check. No browser launch was needed for these tests.",
-    "fingerprint": "b0002a9f429524c508205dc8028355592d142a233f6eadffffdde6651ba4afd5"
+    "date": "2026-12-14",
+    "evidence": "At 11893b7 the launch policy tests passed. An isolated project found its own playwright-core 1.65.0 after a successful fallback to the CLI copy. The walk and look reported Chromium 158.0.8127.18. The doctor command called closedWorldSwitches with an empty list. Its control page answered and its checks on another port, an outside host, an IP address, and WebRTC passed.",
+    "fingerprint": "efd90e5d31ed08164d801e803c366e3b2ee29ba397f0b74b67f7cf9e1ccb755b"
   },
   "vlint.busy": {
     "assessment": "supported",
@@ -26,8 +26,8 @@
   "vlint.captures": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The README command ran vlint 0.9.4 against a loopback page with Playwright 1.65.0 and Chromium 158.0.8127.18. Its two paths pointed to separate 390×844 PNGs. At 925e7da, observe.ts takes the first screen and clips the page at 12,000 pixels for the saved image and contrast checks. The release and source reports printed only the available paths for both, either, or neither picture.",
-    "fingerprint": "e9906fe75919b9f617106724d7eefd08294c424a277485fd227a88b7e1e2649e"
+    "evidence": "At 11893b7 observe.ts clips the saved page and contrast inputs at 12,000 pixels. The built CLI on a loopback page without a config saved two separate 390×844 PNGs. With a captured observation, lookText printed only the available paths in all four combinations.",
+    "fingerprint": "dfa743553091bf3e2fc0b8a6dac708ddaec775cdfd3e796a400ac84ede032d95"
   },
   "vlint.exits": {
     "assessment": "supported",
@@ -38,8 +38,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The verified 0.9.4 release has the same 39 files as the candidate that passed 50 browser tests. Its README covers each finding kind in the reference. On Chromium 158.0.8127.18 with Playwright 1.65.0 the candidate ran vlint look broken --at phone and found 52 findings. The seven pictured examples included the 84px clip, covered payment button, and 1.9:1 contrast. The skill excerpts matched the text report in order after normalizing time.",
-    "fingerprint": "e50cad78e33f5367b1c37b80b20f3e33442a8bd5d8b736d67bebeda4c2b61cf0"
+    "evidence": "On the 11893b7 runtime, Chromium 158.0.8127.18 with playwright-core 1.65.0 reported 52 findings for broken at phone. The skill sample matched apart from the elapsed time. The README examples include 84 pixels of clipping, a 119 pixel spill, and 531 pixels of sideways scrolling. Its list matched all 27 kinds in the reference. All 50 browser tests passed.",
+    "fingerprint": "842216a012215137f61007fa4f9a5565b0f45ebf7376bc2a9bcff8953bfa95a7"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -56,14 +56,14 @@
   "vlint.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "GitHub verified the immutable 0.9.4 release and asset, SHA-256 b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b. At 925e7da, bun run build and npm pack --ignore-scripts reproduced the contents and modes of all 39 files, including the CLI and skill. The tarball digests differ. The citation, install commands, and skill link name 0.9.4. The package requires Node 22.18 or later and declares playwright-core 1.58 or later as an optional peer. CI covers 1.58.2, 1.62.1, and 1.65.0. On a loopback page without a config, the README command ran the release with Playwright 1.65.0 and Chromium 158.0.8127.18. It reported the phone view, a 1.9:1 contrast finding, and two 390×844 PNGs. At 11a119f, loadProject accepted an empty project. Requiring a config broke that test. With blank lines before the command and after the config sentence, editing either the view flag or the promise reopened this review. The heading and explicit path error stayed quiet.",
-    "fingerprint": "bf58e9d1c659793d2d25de8d11cf7c0df43f03091b72d2e2b2092aaa379a42c7"
+    "evidence": "Verified the v0.9.4 asset with gh release verify-asset, SHA-256 b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b. The local npm pack candidate based on 11893b7 matches all runtime files and includes revised guides and skill. The manifest requires Node >=22.18 and lists playwright-core >=1.58 as an optional peer. Node 24.22.3 printed 0.9.4. Bun 1.3.14 exited 2. The first look on a fresh loopback page saved two 390×844 PNGs with no findings.",
+    "fingerprint": "41079355b38e5884c0359f76162030d668251d5111592139b4bace101e6d3296"
   },
   "vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 89654a0 with test/journeys.test.ts blob 16faa3f, node --test test/journeys.test.ts passed six tests. Map read the recipe without running it. Fixtures covered shared commands, nonzero exits, missing or empty images, and replay receipts. node src/cli.ts map --summary --json reported one site command, three sources, and two image steps. The map listed 01-agent-guide.png and 02-recipe.png in the order of the screenshot calls in site/vlint.config.ts. Cumulus 0.13 rejected changed, missing, reordered, and extra image names and ignored edits to action and expect.",
-    "fingerprint": "b7b8e900c75d5c6dc0040d444abc7effeb9e887b2d3cb6ff3ef19c885d357810"
+    "evidence": "At 11893b7 the six journey tests passed, including a shared command, failure isolation, missing images, and the recipe parsed by map. The summary had one journey, two steps, two pictures, and three source files. The local guide replay under Chromium 158.0.8127.18 saved 01-agent-guide.png and 02-recipe.png in order. Both showed the mapped instructions.",
+    "fingerprint": "c8a29ffe87d60eec8c5814f0ed13e974e0b37313cbdb588ec9f0345ff7929417"
   },
   "vlint.legacy": {
     "assessment": "supported",
@@ -83,17 +83,29 @@
     "evidence": "At 11c5e03, inspectPage passed ten synthetic DOM cases. Hidden Vite, Next.js, and webpack elements produced findings with or without text. A missing overlay and looks scoped to a matching body stayed quiet. CI job 151079283308 passed the Vite message fixture.",
     "fingerprint": "8c0c99d272f3f020b488fa0f03a8db7a65e0bbca22a076ac0284ac1f0f94eb1d"
   },
+  "vlint.redirects": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "At 11893b7 the Chromium 158.0.8127.18 tests for detours, host reachability across states, and deployment advice passed. The report distinguishes a stopped redirect from a hop the browser allowed. The deployment case recommends blocking the first request or using a local app. With two states reachableHosts returned the allowed host for a restricted path and null for a wildcard, which removes the browser’s host restriction. The detours test counted one blocked tracker and no outside finding for that hop.",
+    "fingerprint": "21a0105b25b509ba4cdf467b14af9ff6e9a4f3a7184d5a92f9471fdfc476ee73"
+  },
   "vlint.requests": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Nine simulated HTTP routes through closeWorld agreed at 6cf33bc and in the packed 0.9.1 candidate. Local replies took priority over blocks. Deployment requests to the app skipped replies and honored blocks. An unmatched host aborted as unexpected, which observe reports as outside. The packed skill describes the app exception.",
-    "fingerprint": "8303af7750f16a4717ccbf951fd878849b4f1c0b53b2dc31eead6d130217ab6c"
+    "date": "2026-12-14",
+    "evidence": "At 11893b7 judge chose a reply over a block for a local path and a block on that same path in a deployment. The app answered an unblocked path. An external block won over an allow, and a host without a rule returned unexpected. The browser fixture reported both unanswered requests as outside. With /api/** and /api/item in either order, findReply selected the literal path. Adding GET /api/item gave that rule priority for GET.",
+    "fingerprint": "2766c270402dfa22c5a6e02e7cf3e6f3ceb25d05c7942c1dfb8e50d3d3bc28a8"
   },
   "vlint.scroll": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The verified 0.9.4 package matched the candidate across 14 fixtures and seven report cases. On Chromium 158.0.8127.18 and Playwright 1.65.0 a 240px view found both controls on a 9,720px page. Adding one pixel left the lower control outside the pass and printed the warning about 80 positions. The tests cover passing and failing states, repeated notes, and the browser line after the summary. The two browser regressions failed against 0.9.3.",
     "fingerprint": "07db75d8f35a3f18c8551ef239b99af6ece55d0877973772da270d53d1d5319d"
+  },
+  "vlint.upstreams": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "At 11893b7 a loopback server received the same stand-in URL in app.command and app.env. Requesting four jobs gave one call per state with Apple, Pear, and HTTP 501 for a missing path. The last call produced one outside finding with the upstream, method, and path and check exited 1. Both --url and app.url used the running server’s original response, reported inactive stand-ins, and made zero calls to them. Verified the state list, URL forwarding, worker count, and awaited look in run.ts and the URL branch in app.ts.",
+    "fingerprint": "6a6e95ac1d033470d857981cc947d65ae313da6ef3ddfb120e847a1554dc5ac7"
   },
   "vlint.views": {
     "assessment": "supported",

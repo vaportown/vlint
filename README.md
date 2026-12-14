@@ -81,7 +81,7 @@ vlint renders your real web app in headless Chromium inside a closed network fix
 
 ### The world: the mocking half
 
-The world is everything outside your app, and you describe it in `vlint.config.ts`. It decides what each request gets, in this order:
+The world is everything outside your app, and you describe it in `vlint.config.ts`. For a direct HTTP request, vlint checks these categories in order. If several replies match, the most specific reply wins. On a deployment, vlint skips the reply step for the app’s own paths.
 
 1. **A reply you wrote** (`replies`) answers in the server's place.
 2. **A host you block** (`block`), such as analytics, is dropped quietly.
@@ -91,9 +91,9 @@ The world is everything outside your app, and you describe it in `vlint.config.t
 
 The broken fixture page makes seven requests. The app answers five, and the two to `api.example.com` and `analytics.example.com`, which nothing in its world answers, are stopped and reported.
 
-Beneath those rules the browser itself is closed, so what routing never sees, such as a redirect hop, an IP address, or a WebRTC connection, is stopped too ([the browser](#the-browser) says how). `vlint doctor` tries four ways out, and each must be stopped. The world stays closed when vlint looks at a deployment, too.
+The [browser](#the-browser) also restricts hosts for requests that routing misses. A redirect can reach a host allowed by any state in the run, even on a different path. An `allow` rule of `*` removes the browser’s host restriction for the whole run. Use `vlint doctor` to test the browser with an empty allow list.
 
-A **state** is a URL into a world: a path, plus the replies, storage, cookies, and clock that go with it, and optional steps. You name each state once, such as an empty inbox, a failed payment, or a name 80 characters long, and vlint looks at it through every **view** you list, such as desktop, a phone, and dark mode. Stand-in servers (`upstreams`) answer what your app's *server* calls.
+A **state** is a URL into a world: a path, plus the replies, storage, cookies, and clock that go with it, and optional steps. You name each state once, such as an empty inbox, a failed payment, or a name 80 characters long, and vlint looks at it through every **view** you list, such as desktop, a phone, and dark mode. When vlint launches your server, you can direct its calls to stand-ins (`upstreams`).
 
 ### The look: the visual linter
 
@@ -422,11 +422,11 @@ With `command`, the app runs in its own process group under a small keeper proce
   `*` matches within one path segment and `**` matches across segments. The most literal matching rule wins. An answer is `{ status?, json?, body?, type?, headers? }`, where `body` is text or bytes, or a function of the request that returns one. vlint checks every rule and every fixed answer when it reads the config, and says how to write one it cannot use. An answer that a function returns is checked when it is returned.
 - **`block`**: hosts or addresses to drop quietly, such as analytics.
 - **`allow`**: outside hosts the page may really reach, such as a font CDN.
-- **`upstreams`**: stand-in servers for what the app's *server* calls. Each name gets a loopback address, passed to `app.command` and `app.env` as `{upstream.NAME}`. Point your server's API base URL at it.
+- **`upstreams`**: stand-in servers for what the app's *server* calls. When vlint runs `app.command`, each name gets a loopback address. Set the server’s API base URL to `{upstream.NAME}` in `app.command` or `app.env`. With `--url` or `app.url`, the running server keeps its own service addresses.
 
-vlint decides what happens to each request in this order: a reply, then a block, then the app itself, then an allow. Anything else is stopped and reported as an `outside` finding.
+For each direct HTTP request, vlint tries a reply, then a block, then the app itself, and finally an allow rule. Anything else is stopped and reported as an `outside` finding. A deployment skips the reply step for its own paths.
 
-The browser follows a redirect by itself, so routing sees only the first request. A reply cannot answer where a redirect leads: give the reply to the address that redirects. vlint stops every hop that leaves the app and its allowed hosts, and reports it. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. vlint reports each such hop as having gone through, and says why.
+The browser follows a redirect by itself, so routing sees only the first request. For a local app, put the reply on the address that redirects. A deployed app answers its own paths, so test the redirect with a local copy if you need to replace that response. When the browser stops a redirect to a host outside the run’s allow list, a matching `block` rule counts it as blocked without an `outside` finding. An unexpected hop produces an `outside` finding. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. vlint reports each such hop as having gone through, and says why.
 
 **`states`** are named entries. Each is a path, or an object with these fields:
 

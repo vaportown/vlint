@@ -22,19 +22,19 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 
 ## Review documentation with Cumulus
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.14 or later to trace changes to the README, guides, and skill.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.16 or later to trace changes to the README, guides, and skill.
 
 <!-- watch[review.commands] -->
 ```sh
 cumulus affected --since origin/main --selectors
-cumulus coverage --since origin/main --fail-on-loss
+cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 cumulus candidates --uncovered
 cumulus explain vlint.journeys
 cumulus chunks vlint.journeys --jsonl
 ```
 
 <!-- watch[review.commands] -->
-After moving a paragraph, compare it with the pull request base. Replace `origin/main` with the base commit if they differ. The coverage command exits 1 when surviving words lose their last claim. Read both locations before moving a marker. Check repeated text against the diff. Inspect `unregistered` even on success. A deleted or renamed path can appear there without a gap. For a rewrite, compare the meaning with the source.
+After moving a paragraph, compare it with the pull request base. Replace `origin/main` with the base commit if they differ. The coverage command exits 1 when surviving words lose their last claim or a tracked document leaves the registry at the same path or in an exact, unambiguous move. Stage new paths first. Read both locations before moving a marker. Check repeated text against the diff. Inspect `unregistered` even on success. A deleted or renamed path can appear there without a gap. A candidate points to a term that an unmarked edit added or removed. Check both revisions. A candidate alone leaves the exit code at 0.
 
 1. Substitute each affected ID in the last two commands. Compare the passages with the named sources. Each `sources[N]` identifies an entry in that claim's `sources` array, counting from zero. Distinguish the skill in this checkout from the copy in a published tarball.
 2. Test each selector in [cumulus.tests.json](cumulus.tests.json). Pair a change that should reopen a review with a nearby edit that should leave it alone. Use `"kind":"document"` to change a qualifier beside a quote. Test the source separately when a file serves both roles, as `docs/findings.md` does. Use `expectBroken` to distinguish a failed requirement from a changed value. Run `cumulus test --json` and compare the exact IDs.
@@ -51,7 +51,7 @@ cumulus probe vlint.journeys.json --pointer "$step/image" --value '"02-recipe.we
 cumulus probe vlint.journeys.json --pointer "$step/expect" --value '"The recipe opens at its heading."'
 ```
 
-CI runs `cumulus test` and `cumulus check --require-reviews --summary`. On pull requests it also compares coverage with the base commit. A selector test measures which reviews reopen. The review records explain what you verified.
+CI runs `cumulus test` and `cumulus check --require-reviews --summary`. On pull requests it also checks for lost coverage and excluded documents against the base commit. A selector test measures which reviews reopen. The review records explain what you verified.
 
 <!-- watch[vlint.legacy] -->
 Test a migration from `ra` in two steps. After you rename the config, `snap` writes to `.vlint/base/`. With only `ra.journeys.json`, replays write to `.ra/walks/`. Add the new map beside it and look for `walk.json` under `.vlint/walks/`. Run `node --test --test-name-pattern 'legacy projects' test/journeys.test.ts` to try both steps.
@@ -78,7 +78,7 @@ From the repository root, `node src/cli.ts map` lists each goal, starting fixtur
 - **Quiet on correct pages.** Every finding kind has a planted case in a browser test, most of them in `test/fixtures/site/broken.html`. Every deliberate pattern that looks like a problem but is not one (ellipsis, line clamp, scroller, drawer, screen-reader text) sits in `tricky.html`, which must stay clean. A new check needs both, plus a browser test.
 - **Findings are sentences.** Each names the element and says by how much it is wrong. Write it for an agent that will act on it, and keep CSS jargon out unless it is the fix.
 - **One launch path.** Only `src/browser.ts` starts a browser. Its policy is covered by unit tests: the provisioned Chromium only, never an installed Chrome; one merged `--disable-features` that includes `PaintHolding` and `MacAppCodeSignClone`; `--mute-audio`; and a verified command line.
-- **The world stays closed.** A request that nothing in the world answers is stopped and reported, including against deployments. Do not add a way around this. The `leave`, `detours` and closed-world browser tests, and the trial in `vlint doctor`, prove it; a change that weakens one of them is a regression.
+- **The world stays closed.** An unmatched direct HTTP request to an outside host produces an `outside` finding, including against deployments. Redirects can reach hosts allowed by another state in the run. A stopped hop that matches `block` counts as blocked without an `outside` finding. Keep the `leave`, `detours`, and closed-world browser tests and the trial in `vlint doctor`.
 - **Public repository.** Docs and examples describe kinds of product in general terms. Do not name or describe private products that use vlint, or include their data.
 
 ## Site

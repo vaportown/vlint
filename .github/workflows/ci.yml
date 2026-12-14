@@ -25,12 +25,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - name: Set up Cumulus
-        uses: vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b # v0.14.0
-      - name: Find passages that lost their last claim
+        uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0
+      - name: Check coverage and find unmarked changes
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: cumulus coverage --since "$BASE" --fail-on-loss
+        run: cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion --candidates
       - name: Test which source changes reopen reviews
         run: cumulus test
       - name: Review documentation against its sources
