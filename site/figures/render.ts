@@ -39,10 +39,12 @@ const server = createServer((req, res) => {
 });
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 const { port } = server.address() as AddressInfo;
+const fixtureOrigin = `http://127.0.0.1:${port}`;
 
-const owned = await openBrowser({ from: repo, handleSignals: true });
-console.log(`browser: Chromium ${owned.receipt.version}, playwright-core ${owned.receipt.playwright}, ${owned.receipt.executable}`);
+let owned: Awaited<ReturnType<typeof openBrowser>> | undefined;
 try {
+  owned = await openBrowser({ from: repo, handleSignals: true });
+  console.log(`browser: Chromium ${owned.receipt.version}, playwright-core ${owned.receipt.playwright}, ${owned.receipt.executable}`);
   for (const [theme, file] of [
     ["light", "vlint-flow.png"],
     ["dark", "vlint-flow-dark.png"],
@@ -63,9 +65,9 @@ try {
   const fixturePage = await fixtureContext.newPage();
   await fixturePage.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    return url.hostname === "127.0.0.1" ? route.continue() : route.abort("blockedbyclient");
+    return url.origin === fixtureOrigin ? route.continue() : route.abort("blockedbyclient");
   });
-  await fixturePage.goto(`http://127.0.0.1:${port}/broken`);
+  await fixturePage.goto(`${fixtureOrigin}/broken`);
   await fixturePage.waitForLoadState("load");
   await fixturePage.evaluate(() => document.fonts.ready);
   const phoneShot = `data:image/png;base64,${(await fixturePage.screenshot()).toString("base64")}`;
@@ -116,6 +118,7 @@ try {
   console.log(`${join(out, "social-preview.png")}: ${Math.round((cardBox?.width ?? 0) * 2)}×${Math.round((cardBox?.height ?? 0) * 2)}`);
   await socialContext.close();
 } finally {
-  await owned.close();
+  await owned?.close();
+  server.closeAllConnections?.();
   server.close();
 }
