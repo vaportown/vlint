@@ -9,7 +9,7 @@
 
 A receipt fits one phone and scrolls sideways on another. vlint is a visual linter that measures layout and contrast in Chromium and names the elements involved. You can start without a reference screenshot.
 
-[Try it](#start) · [Ask your agent](#ask-your-agent) · [Compare approaches](#how-it-compares) · [Check your app](#setting-up) · [Replay a journey](#replay-web-and-native-user-journeys) · [Browse the docs](https://vapor.town/vlint/)
+[Try it](#start) · [Ask your agent](#ask-your-agent) · [Compare approaches](#how-it-compares) · [Check your app](#check-a-page-in-your-app) · [Replay a journey](#replay-web-and-native-user-journeys) · [Browse the docs](https://vapor.town/vlint/)
 
 ## Start
 
@@ -168,7 +168,7 @@ Pick a check based on what could go wrong with the receipt.
 | Can I read the receipt on my phone? | Resize the browser | Look at the right edge and scroll sideways. Try a longer product name. |
 | Where does the layout overflow? | vlint | Measure both widths on the first run. Use the named element and the screenshot to locate the problem. |
 | At which widths does it break? | [renderlint](https://github.com/ngocanhnckh/renderlint) | Sweep widths or stress the layout with longer text when two examples leave gaps. |
-| Did the receipt change since approval? | [Playwright screenshots](https://playwright.dev/docs/test-snapshots) or [Chromatic](https://www.chromatic.com/docs/visual/) | Compare with an approved image to spot a changed typeface or a missing logo. |
+| Did the receipt change since approval? | [Playwright screenshots](https://playwright.dev/docs/test-snapshots) or [Chromatic](https://www.chromatic.com/docs/visual/) | Compare with an approved image to spot a changed typeface or a missing shipping line. |
 | Can a screen reader identify the controls? | [axe-core](https://github.com/dequelabs/axe-core) and a manual check | Check accessible names and roles. Try navigating the page with a screen reader. |
 | Is the total correct? | A test assertion | Check that $18 plus $4 reads $22. A wrong total can fit perfectly. |
 
@@ -182,7 +182,7 @@ No. `vlint check` tests the current render. To compare two versions, use `vlint 
 
 ### How does vlint fit with Playwright, axe-core and renderlint?
 
-Use [Playwright CLI](https://github.com/microsoft/playwright-cli) or [Playwright MCP](https://github.com/microsoft/playwright-mcp) to find a path through your app. Choose the checks above for each step. To reproduce the receipt with an empty order or a shipping error, give each state its own network replies in vlint. A [journey](#replay-web-and-native-user-journeys) can run your assertions and keep the screenshots.
+Use [Playwright CLI](https://github.com/microsoft/playwright-cli) or [Playwright MCP](https://github.com/microsoft/playwright-mcp) to find a path through your app. Choose the checks above for each step. If your app fetches orders, give each state a different API reply to try an empty order or a shipping error. A [journey](#replay-web-and-native-user-journeys) can run your assertions and keep the screenshots.
 
 ## Replay web and native user journeys
 
@@ -546,7 +546,7 @@ vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser te
 
 ## Design decisions
 
-[How it compares](#how-it-compares) argues the three largest choices: measure instead of asking a model, close the world, and put measured findings beside the outline. These are the others, each with the standard, study, or fixture it rests on.
+[How it compares](#how-it-compares) covers when to measure a page and when to compare screenshots. The decisions below explain which findings vlint reports and how you can reproduce them.
 
 - **Contrast comes from painted pixels, not from CSS.** WCAG asks for 4.5:1, or 3:1 for large text ([SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Text often sits on something CSS names no single colour for, such as a gradient, a photo, a blur, or a shadow. [`tricky.html`](test/fixtures/site/tricky.html) has white text on a dark gradient, which reads well, and vlint must stay quiet about it. vlint reads the background across each whole line, reports the line only when three quarters of that background falls short, and prints the median ratio.
 - **Small tap targets are reported only when crowded.** WCAG's minimum is 24 by 24 CSS pixels, and its exceptions include a target with enough room around it and a link in a sentence ([SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). vlint leaves the same two alone, and `tricky.html` holds both. `broken.html` has two 18 by 18 buttons side by side, and vlint reports them.
@@ -576,7 +576,7 @@ To report a false alarm or a problem vlint missed, [open an issue](https://githu
 
 ### How does vlint differ from screenshot-based visual regression testing?
 
-A screenshot comparison can catch a missing logo on the fitted receipt. vlint can find sideways scrolling the first time you open it. [Choose a check for each question](#how-it-compares).
+A screenshot comparison can catch a missing shipping line on the fitted receipt. vlint can find sideways scrolling the first time you open it. [Choose a check for each question](#how-it-compares).
 
 ### Can I use vlint as an automated WCAG contrast checker in CI?
 
