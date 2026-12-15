@@ -38,8 +38,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 3619d12. Chromium 158.0.8127.18 and playwright-core 1.65.0. Matched all 27 README kinds to the reference. All seven illustrated findings appeared in the phone report. The skill excerpts matched apart from elapsed time. Rendered both themes at 1,660 by 1,134. Each matched its README image within one channel level. The browser suite passed 50 tests.",
-    "fingerprint": "fe0257fb173adee0e6559f189374d96a5413c0867c4266a4e536c637b9e38eaf"
+    "evidence": "vlint 3619d12. Chromium 158.0.8127.18 and playwright-core 1.65.0. Matched all 27 README kinds to the reference. Matched all seven pins in order to the captions and the phone report. The renderer and the broken state used the same HTML, stylesheet, and 390 by 844 viewport. The skill excerpts matched apart from elapsed time. Rendered both themes at 1,660 by 1,134. Each matched its README image within one channel level. The browser suite passed 50 tests.",
+    "fingerprint": "83c4d0797e676ecb44968667ec812ea041a5f5ac529f9359731f818275ab0a6f"
   },
   "vlint.grouping": {
     "assessment": "supported",

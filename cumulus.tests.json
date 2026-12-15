@@ -2650,6 +2650,97 @@
       "value": "6.1.0",
       "expect": [],
       "expectBroken": []
+    },
+    "figure.label": {
+      "path": "site/figures/look.html",
+      "before": "83.2%\">5</span>",
+      "after": "83.2%\">7</span>",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.theme": {
+      "path": "site/figures/look.html",
+      "before": "get(\"theme\") === \"dark\"",
+      "after": "get(\"theme\") === \"light\"",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.template": {
+      "path": "site/figures/render.ts",
+      "before": "join(import.meta.dirname, \"look.html\")",
+      "after": "join(import.meta.dirname, \"flow.html\")",
+      "expect": ["vlint.findings"],
+      "expectBroken": ["vlint.findings"]
+    },
+    "figure.file": {
+      "path": "site/figures/render.ts",
+      "before": "join(fixtureDir, \"broken.html\")",
+      "after": "join(fixtureDir, \"tricky.html\")",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.theme-file": {
+      "path": "site/figures/render.ts",
+      "before": "[\"dark\", \"vlint-look-dark.png\"]",
+      "after": "[\"dark\", \"vlint-look.png\"]",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.write": {
+      "path": "site/figures/render.ts",
+      "before": "const figure = page.locator(\".look\");\n    await figure.screenshot({ path: join(out, file) });",
+      "after": "const figure = page.locator(\".look\");\n    await figure.screenshot({ path: join(out, \"stale-\" + file) });",
+      "expect": ["vlint.findings"],
+      "expectBroken": ["vlint.findings"]
+    },
+    "figure.layout": {
+      "path": "test/fixtures/site/site.css",
+      "before": "padding: 32px 20px 64px;",
+      "after": "padding: 32px 40px 64px;",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.responsive": {
+      "path": "test/fixtures/site/site.css",
+      "before": "h1 { font-size: 30px; }",
+      "after": "h1 { font-size: 22px; }",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.route": {
+      "path": "test/fixtures/site/vlint.config.ts",
+      "before": "broken: { url: \"/broken\"",
+      "after": "broken: { url: \"/tricky\"",
+      "expect": ["vlint.findings"],
+      "expectBroken": ["vlint.findings"]
+    },
+    "figure.phone": {
+      "path": "src/config.ts",
+      "before": "phone: { width: 390,",
+      "after": "phone: { width: 375,",
+      "expect": ["vlint.findings", "vlint.views"],
+      "expectBroken": ["vlint.findings"]
+    },
+    "figure.card-control": {
+      "path": "test/fixtures/site/site.css",
+      "before": "grid-template-columns: repeat(3, 1fr)",
+      "after": "grid-template-columns: repeat(2, 1fr)",
+      "expect": [],
+      "expectBroken": []
+    },
+    "figure.state-control": {
+      "path": "test/fixtures/site/vlint.config.ts",
+      "before": "sliver: { url: \"/sliver\"",
+      "after": "sliver: { url: \"/other\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "figure.social-control": {
+      "path": "site/figures/render.ts",
+      "before": "join(import.meta.dirname, \"social.html\")",
+      "after": "join(import.meta.dirname, \"banner.html\")",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

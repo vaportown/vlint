@@ -35,12 +35,18 @@
         {"path": "test/fixtures/site/broken.html"},
         {"path": "test/browser.test.ts"},
         {"path": "package.json", "pointer": "/devDependencies/playwright-core"},
-        {"path": "site/figures/look.html", "range": {"start": "<div class=\"report\">", "end": "<script>"}},
+        {"path": "test/fixtures/site/site.css", "range": {"start": "* { box-sizing: border-box; }", "end": "cursor: pointer;"}},
+        {"path": "test/fixtures/site/site.css", "range": {"start": "@media (max-width: 640px) {", "end": ".top nav a { padding: 8px 6px; }"}},
+        {"path": "test/fixtures/site/vlint.config.ts", "line": "broken: { url: \"/broken\", note: \"One of every problem.\" },"},
+        {"path": "src/config.ts", "line": "phone: { width: 390, height: 844, touch: true, scale: 2 },"},
+        {"path": "site/figures/look.html", "range": {"start": "<div class=\"look\">", "end": "</script>"}},
         {"path": "site/figures/render.ts", "line": "const lookSource = pathToFileURL(join(import.meta.dirname, \"look.html\"));"},
+        {"path": "site/figures/render.ts", "range": {"start": "const fixtureDir = join(repo, \"test\", \"fixtures\", \"site\");", "end": "\"/ok.png\": { path: join(fixtureDir, \"ok.png\"), type: \"image/png\" },"}},
         {"path": "site/figures/render.ts", "range": {"start": "const fixtureContext = await owned.browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });", "end": "await fixtureContext.close();"}},
-        {"path": "site/figures/render.ts", "range": {"start": "[\"light\", \"vlint-look.png\"],", "end": "const figure = page.locator(\".look\");"}}
+        {"path": "site/figures/render.ts", "range": {"start": "[\"light\", \"vlint-look.png\"],", "end": "const figure = page.locator(\".look\");"}},
+        {"path": "site/figures/render.ts", "contains": "const figure = page.locator(\".look\");\n    await figure.screenshot({ path: join(out, file) });"}
       ],
-      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare all seven findings with site/figures/look.html. Render both themes into a temporary directory and compare them with the README images. Compare the text report with the excerpts in the skill using the named browser version. Totals can vary with Chromium and the platform.",
+      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare all seven findings with site/figures/look.html. Match the numbered pins to the captions. Check the phone dimensions and fixture path. Render both themes into a temporary directory and compare them with the README images. Compare the text report with the excerpts in the skill using the named browser version. Totals can vary with Chromium and the platform.",
       "targets": [
         {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"},
         {"path": "README.md", "quote": "**Layout:**"},
