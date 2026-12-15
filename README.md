@@ -1,34 +1,77 @@
 # vlint
 
-**Visual linter for coding agents**
+**Catch layout bugs on the first render**
 
 [![Docs](https://img.shields.io/badge/docs-vapor.town%2Fvlint-111827)](https://vapor.town/vlint/)
 [![Release](https://img.shields.io/github/v/release/vaportown/vlint?label=release)](https://github.com/vaportown/vlint/releases/latest)
 [![CI](https://github.com/vaportown/vlint/actions/workflows/ci.yml/badge.svg)](https://github.com/vaportown/vlint/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-vlint is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, `vlint walk` runs your project’s UI tests and keeps their screenshots and logs.
+A receipt fits one phone and scrolls sideways on another. vlint is a visual linter that measures layout and contrast in Chromium and names the elements involved. You can start without a reference screenshot.
 
-Read the full guides, findings reference, and agent docs at **[vapor.town/vlint](https://vapor.town/vlint/)**.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/media/vlint-flow-dark.png">
-  <img src=".github/media/vlint-flow.png" width="830" alt="How vlint lints a web page. Your web app runs in Chromium at each screen size you list. Its requests go to the world, the mocking half, where the replies you write answer and anything else is stopped. What the app drew goes to the look, the visual linter, which measures layout and contrast with no AI model. Your agent reads one sentence per problem, such as: “Subscribe to updates” is cut off on the right by its own box (84px hidden).">
-</picture>
+[Try it](#start) · [Ask your agent](#ask-your-agent) · [Compare approaches](#how-it-compares) · [Check your app](#setting-up) · [Replay a journey](#replay-web-and-native-user-journeys) · [Browse the docs](https://vapor.town/vlint/)
 
 ## Start
 
-Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
+You’ll need Node 22.18 or later on macOS or Linux. Start in an empty directory. This installs two local dev dependencies, downloads Chromium, and opens a sample receipt on vapor.town.
 
 ```sh
-npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core
-npx playwright-core install chromium
-npx vlint look http://127.0.0.1:3000/ --at phone
+npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&
+  npx playwright-core install chromium &&
+  npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone
 ```
+
+Look for this line in the report for the narrower screen.
+
+<!-- watch[vlint.install] -->
+```text
+page-scroll  The page scrolls sideways by 36px. Sticking out: h1 "Order receipt" inside main#fit.receipt (306px wide, ends 19px past the edge).
+```
+
+<!-- watch[vlint.install,vlint.views] -->
+At 320px, the receipt extends 36px past the screen. Its heading sticks out by 19px. At 390px, both fit. Save a copy of the narrow screenshot before trying the fitted receipt. Both runs use the same file names.
+
+<!-- watch[vlint.install] -->
+```sh
+npx vlint look 'https://vapor.town/examples/receipt/#fit' --at narrow,phone
+```
+
+<!-- watch[vlint.install] -->
+Expect `no findings` at both widths. Open the screenshots listed in the report and compare the right edge. Use [Bun](#setting-up) if that’s your package manager.
+
+### Ask your agent
+
+Paste this into a coding agent in your project.
+
+<!-- watch[vlint.install] -->
+```text
+Set up vlint (https://github.com/vaportown/vlint) in this repo.
+Read the README and the project’s run instructions. Check Node,
+the lockfile, and any installed Playwright and vlint versions.
+Reuse compatible tools. Install missing project dependencies
+with this repo’s package manager and use the matching Chromium.
+Run the sample receipt and its #fit version at narrow and phone.
+Save the first screenshots separately before the paths are reused.
+Expect 36px of overflow only on the narrow, unfitted receipt.
+Then run vlint look on a local page with sample data at both sizes.
+If that needs a login or private data, stop at the sample.
+Show the findings, screenshot paths, diff, and rerun command.
+Leave the UI and CI alone. Do not commit or publish.
+```
+
+### Check a page in your app
 
 If your project already has `playwright` or `@playwright/test`, leave `playwright-core` out and install the browser with `npx playwright install chromium`.
 
-That first look needs no config. By default, vlint saves the first screen and up to 12,000 pixels of the page as separate PNGs. The report lists findings and paths to the saved pictures. It includes an accessibility outline when there are entries and a layout sketch when vlint detects page regions. [Name your app’s states](#setting-up) to check them together with `vlint check`, or [map a user journey](#replay-web-and-native-user-journeys) to review a task from start to finish. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
+Start your app in a second terminal. Replace the example address with its local URL.
+
+```sh
+npx vlint look http://127.0.0.1:3000/ --at narrow,phone
+```
+
+That first look needs no config. By default, vlint saves the first screen and up to 12,000 pixels of the page as separate PNGs. The report lists findings and paths to the saved pictures. It includes an accessibility outline when there are entries and a layout sketch when vlint detects page regions. [Name your app’s states](#setting-up) to check them together with `vlint check`, or [map a user journey](#replay-web-and-native-user-journeys) to verify a sequence of actions. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
+
+For native apps, `vlint walk` runs your project’s UI tests and keeps their screenshots and logs.
 
 ## What it finds
 
@@ -79,6 +122,11 @@ A false alarm sends an agent to change a page that was right, so vlint counts on
 
 vlint renders your real web app in headless Chromium inside a closed network fixture and measures DOM geometry, hit targets and painted pixels directly. You can give each test state its own fixtures for network replies, server upstreams, storage, cookies and time, and the browser reports requests that the fixture rules leave unanswered.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/media/vlint-flow-dark.png">
+  <img src=".github/media/vlint-flow.png" width="830" alt="How vlint lints a web page. Your web app runs in Chromium at each screen size you list. Its requests go to the world, the mocking half, where the replies you write answer and anything else is stopped. What the app drew goes to the look, the visual linter, which measures layout and contrast with no AI model. Your agent reads one sentence per problem, such as: “Subscribe to updates” is cut off on the right by its own box (84px hidden).">
+</picture>
+
 ### The world: the mocking half
 
 The world is everything outside your app, and you describe it in `vlint.config.ts`. For a direct HTTP request, vlint checks these categories in order. If several replies match, the most specific reply wins. On a deployment, vlint skips the reply step for the app’s own paths.
@@ -113,28 +161,28 @@ Read the findings first and open the pictures when you need to see the result. U
 
 ## How it compares
 
-Unlike screenshot diff tools or vision models, vlint is a deterministic visual linter that checks rendered layout geometry and painted contrast on the first run. Each browser state can also define its own network replies, server upstreams, storage, cookies and clock, so a coding agent can open empty, error or overflow states on demand and replay full user journeys.
+Pick a check based on what could go wrong with the receipt.
 
-| Tool | What it checks |
-| --- | --- |
-| **vlint** | Lints rendered overflow, clipping, vertical alignment, covered controls and painted WCAG contrast with no baselines. Reproduces named states in a closed network fixture and replays web or native journeys. |
-| **Vision LLMs on screenshots** | Judge visual hierarchy, aesthetics and copy tone, while missing exact contrast ratios, subtle alignment drift and off-screen collisions. |
-| [Playwright CLI](https://github.com/microsoft/playwright-cli) and [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Drive the browser interactively, inspect accessibility trees and capture screenshots. |
-| [Playwright screenshot comparisons](https://playwright.dev/docs/test-snapshots) and [Chromatic](https://www.chromatic.com/docs/visual-tests/) | Flag pixel changes between a new screenshot and an approved baseline image. |
-| [axe-core](https://github.com/dequelabs/axe-core) | Audit ARIA roles, form semantics and CSS-calculable accessibility rules. |
-| [renderlint](https://github.com/ngocanhnckh/renderlint) | Lint rendered layout and contrast on live pages, sweep viewport widths, and stress layouts with longer copy. |
+| Question | Start with | What to look for |
+| --- | --- | --- |
+| Can I read the receipt on my phone? | Resize the browser | Look at the right edge and scroll sideways. Try a longer product name. |
+| Where does the layout overflow? | vlint | Measure both widths on the first run. Use the named element and the screenshot to locate the problem. |
+| At which widths does it break? | [renderlint](https://github.com/ngocanhnckh/renderlint) | Sweep widths or stress the layout with longer text when two examples leave gaps. |
+| Did the receipt change since approval? | [Playwright screenshots](https://playwright.dev/docs/test-snapshots) or [Chromatic](https://www.chromatic.com/docs/visual/) | Compare with an approved image to spot a changed typeface or a missing logo. |
+| Can a screen reader identify the controls? | [axe-core](https://github.com/dequelabs/axe-core) and a manual check | Check accessible names and roles. Try navigating the page with a screen reader. |
+| Is the total correct? | A test assertion | Check that $18 plus $4 reads $22. A wrong total can fit perfectly. |
 
 ### Why not send screenshots to a vision model?
 
-Vision models are good at layout feel and weak at fine-grained pixel geometry. In [UI-Lens](https://openaccess.thecvf.com/content/CVPR2026/papers/Xiang_UI-Lens_Assessing_General_MLLMs_Potential_to_Automate_UI_Display_Quality_CVPR_2026_paper.pdf) (CVPR 2026), nine multimodal models evaluated on commercial app screens averaged 50.04% accuracy on text overflow (where a coin flip scores 50%) and 54.14% on container overlap. Screenshots also crop sideways overflow, downscale tall pages before vision tokenization, cannot tell whether a sticky bar covers a button mid-scroll, and vary across runs. vlint measures layout boxes and painted pixels directly in Chromium, and saves screenshots for the design calls that need an eye.
+A screenshot helps a reviewer judge whether the total stands out. The image may end at the edge of the screen. vlint measures the page in Chromium and reports how far the receipt extends past that edge.
 
 ### Does vlint need baseline screenshots?
 
-No. Visual regression tools (`toHaveScreenshot`, Percy, Chromatic) diff new pixels against an approved baseline: they break across macOS and Linux font rasterization and cannot tell whether a brand-new screen is broken on its first run. `vlint check` lints the current render against layout and WCAG rules with zero baselines to store or approve. During a local CSS or design-token refactor, `vlint snap` and `vlint diff` report in words which elements moved, resized, appeared or vanished, and journey walks save checkpoint screenshots for review.
+No. `vlint check` tests the current render. To compare two versions, use `vlint snap` and `vlint diff` for a list of elements that moved, changed size, appeared, or disappeared.
 
 ### How does vlint fit with Playwright, axe-core and renderlint?
 
-Run them together where each is strongest. Use Playwright CLI or Playwright MCP to explore a new path interactively, `axe-core` for broad ARIA and semantic accessibility rules (where CSS contrast checks skip gradients and background photos that vlint measures from painted pixels), and vlint for deterministic visual linting, closed-world state fixtures and user journey replays. [renderlint](https://github.com/ngocanhnckh/renderlint) shares vlint's rendered-DOM premise and adds width sweeps and copy-length stress passes; vlint pairs rendered linting with per-state network and SSR upstream mocks, a fail-closed network sandbox (`outside`), structural `snap` and `diff`, and web or native `vlint walk` replays.
+Use [Playwright CLI](https://github.com/microsoft/playwright-cli) or [Playwright MCP](https://github.com/microsoft/playwright-mcp) to find a path through your app. Choose the checks above for each step. To reproduce the receipt with an empty order or a shipping error, give each state its own network replies in vlint. A [journey](#replay-web-and-native-user-journeys) can run your assertions and keep the screenshots.
 
 ## Replay web and native user journeys
 
@@ -256,11 +304,12 @@ pictures: .vlint/look/home.desktop.png (first screen), .vlint/look/home.desktop.
 
 ## Setting up
 
-vlint needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
+vlint needs Node 22.18 or later and one of `playwright-core`, `playwright`, or `@playwright/test` in the project. To run the same receipt with Bun as the package manager, start in an empty directory. Bun installs the packages, and Node runs vlint.
 
 ```sh
-bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core
-bunx --no-install playwright-core install chromium
+bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&
+  bunx --no-install playwright-core install chromium &&
+  bunx --no-install vlint look https://vapor.town/examples/receipt/ --at narrow,phone
 ```
 
 ### Migrate from ra
@@ -527,11 +576,11 @@ To report a false alarm or a problem vlint missed, [open an issue](https://githu
 
 ### How does vlint differ from screenshot-based visual regression testing?
 
-Traditional visual regression testing tools compare a new screenshot pixel-by-pixel against an approved baseline image. Those baselines flake across macOS and Linux font rendering and cannot tell whether a brand-new screen is broken on its first render. vlint checks the rendered DOM geometry, hit targets, and painted pixels in Chromium against deterministic layout and accessibility rules, so `vlint check` catches clipping, overflow, overlap, covered controls, and sideways scrolling in CI with zero baseline images to maintain. For local refactors, `vlint snap` and `vlint diff` report structural movement and size changes in plain text.
+A screenshot comparison can catch a missing logo on the fitted receipt. vlint can find sideways scrolling the first time you open it. [Choose a check for each question](#how-it-compares).
 
 ### Can I use vlint as an automated WCAG contrast checker in CI?
 
-Yes. Unlike CSS-only contrast tools that skip gradients, background photos, overlays, and blend modes, vlint works as a painted-pixel WCAG contrast checker. It captures the rendered page and a second pass with transparent glyphs to measure the actual painted background behind every line of text against WCAG 2.2 SC 1.4.3 thresholds (4.5:1 for normal text and 3:1 for large text). Running `vlint check` in CI fails the build when painted contrast drops below threshold, alongside WCAG reflow checks at 320px (`narrow`) and crowded tap-target checks (`small-target`).
+Yes. vlint captures the rendered page, then makes a second pass with transparent glyphs to sample the painted background. It compares the contrast with WCAG 2.2 SC 1.4.3 thresholds (4.5:1 for normal text and 3:1 for large text). Run `vlint check` to fail on contrast findings. Include the `narrow` view for WCAG reflow checks at 320px. [Review the limits](#limits) and test accessibility by hand too.
 
 ### How do I install vlint as a Claude Code skill?
 

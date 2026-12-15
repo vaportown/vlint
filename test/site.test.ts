@@ -115,6 +115,24 @@ describe("site", () => {
     assert.equal(pkg.description, definition);
   });
 
+  test("setup appears before the diagram and separates the commands, output, and agent prompt", () => {
+    const readme = read(join(repo, "README.md"));
+    const prompt = /### Ask your agent\n[\s\S]*?```text\n([\s\S]*?)\n```/.exec(readme)?.[1];
+    assert.ok(prompt);
+    const home = pages.get(join(out, "index.html"))!;
+    const command = home.indexOf('class="well terminal"');
+    assert.ok(command > 0 && command < home.indexOf('class="diagram"'));
+    for (const page of [home, pages.get(join(out, "docs", "index.html"))!]) {
+      const wells = [...page.matchAll(/<div class="well(?: terminal| text)?">([\s\S]*?)<\/pre><\/div>/g)].map((match) => match[1]!);
+      assert.match(wells[0]!, /Copy the commands/);
+      assert.doesNotMatch(wells[1]!, /data-copy/);
+      assert.match(wells[2]!, /Copy the commands/);
+      assert.match(wells[3]!, /data-copy[^>]*>Copy prompt<\/button>/);
+      assert.equal(decode(/<pre><code>([\s\S]*?)<\/code>/.exec(wells[3]!)![1]!), prompt);
+    }
+    assert.ok(read(join(out, "llms-full.txt")).includes(prompt));
+  });
+
   test("the sitemap, robots.txt and JSON-LD structured data cover every canonical HTML page", () => {
     const robots = read(join(out, "robots.txt"));
     assert.match(robots, new RegExp(`^User-agent: \\*\\nAllow: /\\n\\nSitemap: ${site.href}sitemap\\.xml\\n$`));

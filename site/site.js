@@ -3,15 +3,21 @@
 
 // The copy keys, and the current heading in a docs page's contents. Every page works without this file.
 
-for (const key of document.querySelectorAll("[data-copy], [data-copy-page]")) key.hidden = false;
+const labels = new WeakMap();
+for (const key of document.querySelectorAll("[data-copy], [data-copy-page]")) {
+  labels.set(key, { label: key.getAttribute("aria-label"), text: key.textContent });
+  key.setAttribute("aria-live", "polite");
+  key.hidden = false;
+}
 
 /** Says on the key what happened, then puts its own words back. */
 function report(key, words) {
-  const label = key.getAttribute("aria-label");
-  const text = key.textContent;
+  const original = labels.get(key);
+  clearTimeout(original.timer);
+  const { label, text } = original;
   key.textContent = words;
   if (label) key.setAttribute("aria-label", words);
-  setTimeout(() => {
+  original.timer = setTimeout(() => {
     key.textContent = text;
     if (label) key.setAttribute("aria-label", label);
   }, 1500);
@@ -38,12 +44,15 @@ async function copyPage(key) {
 
 document.addEventListener("click", async (event) => {
   const key = event.target instanceof Element ? event.target.closest("[data-copy], [data-copy-page]") : null;
-  if (!key) return;
+  if (!key || key.hasAttribute("aria-busy")) return;
+  key.setAttribute("aria-busy", "true");
   try {
     await (key.hasAttribute("data-copy") ? copyWell(key) : copyPage(key));
     report(key, "Copied");
   } catch {
     report(key, "Not copied");
+  } finally {
+    key.removeAttribute("aria-busy");
   }
 });
 
