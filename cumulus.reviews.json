@@ -43,9 +43,9 @@
   },
   "vlint.grouping": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The verified 0.9.4 release has the same report code as the tested candidate. The report tests covered ten, eleven, and twelve texts, separate colours, accepted findings, and view sets. On Chromium 158.0.8127.18 the packaged ra command printed ten matching texts and counted two more. The vlint JSON report and failed browser check counted all twelve.",
-    "fingerprint": "72242565be7f51db35df61c629c4af19bdd169a8bc60ad6f66efdc246bbba1f3"
+    "date": "2026-12-15",
+    "evidence": "0.10.0 candidate from 73f0bed. Seven report tests passed, including ten, eleven and twelve texts, separate colour groups, accepted findings and view sets. The browser rows test on the same source printed ten plus two and kept all twelve in JSON, including Row twelve. Only the packaged skill link changed here.",
+    "fingerprint": "bf36915bcb9ab6cb9d018931dd171275c4015ca4c7e3a2f981f27bc3cc365996"
   },
   "vlint.image": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "vlint.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 0.9.4, verified asset b7bd40dd, Node 24.22.3, playwright-core 1.65.1, Chromium 159. The README npm and Bun commands each passed from an empty directory and on a repeat. At 320px the live receipt scrolled by 36px, with 19px past the edge for the heading. At 390px and with #fit at both widths there were no findings. The local URL matched. Compared both manifests, the CLI, and the two skill versions with a separate npm pack candidate. Node ran the CLI and Bun exited 2. Interrupted setup stopped before the next command in three shells. The view and prompt edits reopen review.",
-    "fingerprint": "36cfb14d8ebebc423e21d4967e96a14895ebdd9bb12e4ce198b471d1ae01a005"
+    "evidence": "0.10.0 candidate based on 73f0bed, before publication. Checked CITATION, README, CLI modes, optional Playwright peer, skill link, and the packed files. In isolated npm and Bun installs with Playwright 1.65.1, Node 24.22.3 printed 0.10.0 under both CLI names. Direct Bun exited 2. The public and loopback receipts gave identical pictures, 36px overflow and a heading 19px over at 320px. At 390px and with #fit at both widths there were no findings. Both Cumulus probes reopened install after splitting the passages.",
+    "fingerprint": "28846e0e97aa9342b007e99258824da6d8ab9ded0076a8686632e4b930907009"
   },
   "vlint.journeys": {
     "assessment": "supported",

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you cite vlint's deterministic Chromium visual linting, two-picture painted WCAG contrast measurement, or user-journey verification methodology, please use this metadata."
 title: "vlint: Deterministic Visual Linting and User-Journey Verification for Coding Agents"
 type: software
-version: "0.9.4"
+version: "0.10.0"
 authors:
   - name: "Vapor"
     website: "https://vapor.town"

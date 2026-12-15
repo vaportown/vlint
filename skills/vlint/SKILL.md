@@ -58,7 +58,7 @@ pictures: .vlint/look/broken.phone.png (first screen), .vlint/look/broken.phone.
 ```
 
 - **The header** gives the address, status, title and page size. A page wider than the view means it scrolls sideways.
-- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.9.4/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
+- **The findings** name the affected element and describe the problem. See the [rules for this release](https://github.com/vaportown/vlint/blob/v0.10.0/docs/findings.md) for the measurements behind each finding. When one faint colour is used in many places, vlint names the first ten texts and counts the rest. Fix the colour where it is defined, then look again.
 - **Notes** tell you when the check for covered controls stops before the bottom of a page. It tests up to 80 scroll positions (about 40 screens in a built-in view). `vlint check` prints notes under passing and failing states. Its summary counts each distinct note once per state.
 - **The outline** summarizes Playwright's accessibility snapshot. Use roles and names to find controls and review heading order. vlint can shorten names and group repeated items. To check what a screen reader announces, test with that screen reader.
 - **The layout** lists boxes with their sizes and positions in CSS pixels, with how the children of each are arranged. Check alignment, wrapping and stacking here.

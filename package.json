@@ -1,6 +1,6 @@
 {
   "name": "@vaportown/vlint",
-  "version": "0.9.4",
+  "version": "0.10.0",
   "description": "A receipt fits one phone and scrolls sideways on another. vlint is a visual linter that measures layout and contrast in Chromium and names the elements involved. You can start without a reference screenshot.",
   "license": "MIT",
   "type": "module",
