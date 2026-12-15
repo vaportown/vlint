@@ -102,6 +102,7 @@ The picture shows seven findings from `vlint look broken --at phone` on the [fix
   - [`contrast`](docs/findings.md#contrast): text has too little contrast with what is painted behind it.
   - [`small-target`](docs/findings.md#small-target): tap targets on touch views are small and crowded.
   - [`combobox`](docs/findings.md#combobox): an expanded combobox hides its choices from assistive technology or points to an unavailable choice.
+  - [`panel`](docs/findings.md#panel) flags an expanded button or selected tab whose panel is missing or hidden from assistive technology.
   - [`no-name`](docs/findings.md#no-name): a control has no accessible name, or an image has no alt text.
 - **Content:**
   - [`image`](docs/findings.md#image): an image failed to load, or its aspect ratio changed by more than 8% under `object-fit: fill`.
@@ -152,7 +153,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 | Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `band-alignment`, `floating-footer`, `detached-heading`, `small-target`, `image`, `blank` |
 | What is on top | vlint checks what covers the centre of a control and what shows above a sticky bar. It tests up to 80 scroll positions, starting at the top. In built-in views, half-screen steps cover about 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
-| Roles, names, and the document | The outline summarizes roles and names from Playwright's accessibility snapshot. vlint also checks the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
+| Roles, names, and the document | The outline summarizes roles and names from Playwright's accessibility snapshot. vlint follows references from controls to their choices and panels, and checks the page's title, viewport, and response status. | `combobox`, `panel`, `no-name`, `document`, `error-overlay` |
 | The console and the network | Console errors, failed requests, and requests that stay open for the full `settle` interval (5 seconds by default). | `console`, `request`, `outside`, `load`, `busy` |
 
 Your own checks add the last two kinds, `expect` and `steps`.

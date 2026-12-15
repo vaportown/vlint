@@ -132,10 +132,18 @@ On touch views, a control is smaller than `tapTarget` (24px by default) **and** 
 
 An expanded listbox picker refers to a missing or inaccessible popup. If it identifies a highlighted option, that option must belong to the popup and be exposed to assistive technology. The check follows portalled lists and groups linked with `aria-owns`. A picker can open with empty results or with no highlighted option. Add a state that leaves the list open after typing and pressing an arrow key to check keyboard focus after filtering.
 
+### `panel`
+
+An expanded button or selected tab names one panel in `aria-controls`, but that panel is missing or hidden from assistive technology.
+For example, open a menu in `steps` and leave it open. If the button says `aria-expanded="true"` after the menu disappears, vlint names the button and the missing panel.
+
+The panel can live elsewhere on the page. vlint skips collapsed buttons, inactive tabs, and controls that name several targets.
+
 ### `no-name`
 
 A control has no accessible name, or an image has no `alt` attribute.
 
+- A decorative icon marked `aria-hidden="true"` cannot name its button. A hidden label the button names with `aria-labelledby` can.
 - Images with `alt=""`, `role="presentation"` or inside `aria-hidden="true"` are decoration and are fine.
 - Controls inside `aria-hidden="true"` that are out of the tab order (`tabindex="-1"`) are never announced, so they need no name either; the outline leaves them out too. One that Tab still reaches is reported, since a screen reader lands on it with nothing to say.
 - Controls that render through a shadow root or a slot are not judged, since their name may live there.

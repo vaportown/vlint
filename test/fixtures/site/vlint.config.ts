@@ -9,6 +9,17 @@ export default defineConfig({
   states: {
     home: { url: "/", note: "The control: nothing is wrong here." },
     tricky: { url: "/tricky", note: "Deliberate clipping, scrolling and hiding that must not be reported." },
+    // The controls keep announcing panels that disappeared during an update.
+    "lost-panels": {
+      url: "/tricky",
+      steps: async (page) => {
+        await page.evaluate(() => {
+          document.getElementById("outside")!.remove();
+          document.getElementById("editor")!.parentElement!.hidden = true;
+          document.getElementById("today")!.setAttribute("aria-hidden", "true");
+        });
+      },
+    },
     // An open modal dialog whose frame scrolls, over a dimmed and blurred page: clean too.
     dialog: { url: "/dialog", note: "A search dialog, open, with results scrolled out of its frame." },
     // A dialog that never says it is modal, over a page shut out with inert under a dark scrim: clean too.

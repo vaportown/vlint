@@ -178,16 +178,31 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
     }
     return out;
   };
+  // Decorative icons can carry glyphs and SVG titles. Neither names the control.
+  const nameText = (el: Element): string => {
+    if (!el.querySelector('[aria-hidden="true"]')) return squash(el.textContent);
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let text = "";
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.parentElement?.closest('[aria-hidden="true"]')) text += node.textContent;
+    }
+    return squash(text);
+  };
   const nameOf = (el: Element): string => {
     const ids = el.getAttribute("aria-labelledby");
     if (ids) {
-      const text = squash(ids.split(/\s+/).map((id) => doc.getElementById(id)?.textContent ?? "").join(" "));
+      const text = squash(ids.split(/\s+/).map((id) => {
+        const label = doc.getElementById(id);
+        if (!label) return "";
+        // A directly referenced label can supply a name even when hidden.
+        return label.closest('[aria-hidden="true"], [hidden]') ? label.textContent : nameText(label);
+      }).join(" "));
       if (text) return text;
     }
     const aria = squash(el.getAttribute("aria-label"));
     if (aria) return aria;
     if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
-      const labels = squash(Array.from(el.labels ?? []).map((label) => label.textContent).join(" "));
+      const labels = squash(Array.from(el.labels ?? []).map(nameText).join(" "));
       if (labels) return labels;
       if (el instanceof HTMLInputElement) {
         if (/^(?:submit|button|reset)$/.test(el.type)) return squash(el.value) || (el.type === "button" ? "" : el.type);
@@ -196,9 +211,10 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
       return squash(el.getAttribute("title")) || squash(el.getAttribute("placeholder"));
     }
     if (el instanceof HTMLImageElement) return squash(el.alt) || squash(el.title);
-    const text = squash(el.textContent);
+    const text = nameText(el);
     if (text) return text;
     for (const inner of Array.from(el.querySelectorAll("img[alt], [aria-label], svg title, [title]"))) {
+      if (inner.closest('[aria-hidden="true"]')) continue;
       const found = squash(
         inner.getAttribute("alt") ?? inner.getAttribute("aria-label") ?? (inner.localName === "title" ? inner.textContent : inner.getAttribute("title")),
       );
@@ -1781,8 +1797,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
 
   const controls = Array.from(doc.querySelectorAll(CONTROLS)).filter((el) => usable(el) && subject(el));
 
-  // An editable picker often keeps DOM focus in its input while its list lives
-  // in a portal. Follow the accessibility relationships across that boundary.
+  // An open panel or list can live in a portal outside its control.
   const references = (el: Element, attr: "aria-controls" | "aria-owns"): Element[] => {
     const reflected = attr === "aria-controls" ? el.ariaControlsElements : el.ariaOwnsElements;
     if (reflected?.length) return Array.from(reflected);
@@ -1799,6 +1814,18 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
     }
     return true;
   };
+  for (const trigger of all) {
+    // When a button controls several panels, only one may need to be open.
+    const id = trigger.getAttribute("aria-controls")?.trim();
+    if (!id || /\s/u.test(id)) continue;
+    const selected = trigger.matches('[role="tab"][aria-selected="true"]');
+    if (!selected && !trigger.matches(':is(button:not([role]), [role="button"])[aria-expanded="true"]')) continue;
+    if (!subject(trigger) || !visible(trigger) || !exposed(trigger)) continue;
+    const [panel] = references(trigger, "aria-controls");
+    if (panel && exposed(panel)) continue;
+    const problem = panel ? "hidden from assistive technology" : "missing";
+    report("panel", `${controlName(trigger)} is ${selected ? "selected" : "expanded"}, but its panel "${cut(id, 60)}" is ${problem}.`, trigger);
+  }
   // An option can itself be portalled under a listbox or a group via aria-owns.
   const ownsOption = (list: Element, option: Element, seen = new Set<Element>()): boolean => {
     if (within(list, option)) return true;
