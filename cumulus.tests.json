@@ -2594,6 +2594,62 @@
       "after": "verdict === \"blocked\" && !stopped",
       "expect": ["vlint.findings", "vlint.redirects"],
       "expectBroken": []
+    },
+    "figure.report": {
+      "path": "site/figures/look.html",
+      "before": "scrolls sideways by 531px",
+      "after": "scrolls sideways by 153px",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.command": {
+      "path": "site/figures/look.html",
+      "before": "</span> vlint look broken --at phone",
+      "after": "</span> vlint look broken --at desktop",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.style": {
+      "path": "site/figures/look.html",
+      "before": "padding: 24px;",
+      "after": "padding: 22px;",
+      "expect": [],
+      "expectBroken": []
+    },
+    "figure.fixture": {
+      "path": "site/figures/render.ts",
+      "before": "width: 390, height: 844",
+      "after": "width: 400, height: 844",
+      "expect": ["vlint.findings"],
+      "expectBroken": ["vlint.findings"]
+    },
+    "figure.position": {
+      "path": "site/figures/render.ts",
+      "before": "\"#cut button\", \"#spill .tight\"",
+      "after": "\"#spill .tight\", \"#cut button\"",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.flow": {
+      "path": "site/figures/render.ts",
+      "before": "page.locator(\".flow\")",
+      "after": "page.locator(\".diagram\")",
+      "expect": [],
+      "expectBroken": []
+    },
+    "figure.browser": {
+      "path": "package.json",
+      "pointer": "/devDependencies/playwright-core",
+      "value": "1.66.0",
+      "expect": ["vlint.findings"],
+      "expectBroken": []
+    },
+    "figure.compiler": {
+      "path": "package.json",
+      "pointer": "/devDependencies/typescript",
+      "value": "6.1.0",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

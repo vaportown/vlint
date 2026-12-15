@@ -25,6 +25,7 @@
       "review": "Run the guide commands and CI checks with the minimum and pinned releases. Split a marked paragraph and verify the reported lines. Add a Node version to an unmarked heading, then remove it. Check both candidate reports, the exit status, and an unrelated heading. Verify that an excluded document fails even when no words move. Try a missing base. Inspect the list of paths outside the registry after a rename. Compare the vlint.journeys chunks with their file ranges. Probe the image and expected result separately and check both exit codes. Direct record output to a temporary file. Verify that only the intended review changes and the input stays intact. In a disposable checkout, change each command and the minimum version separately. Expect only review.commands to reopen. Keep the nearby fixture edit as a control. Confirm that Required propagates a skipped or failed Check job."
     },
     "vlint.findings": {
+      "maxAgeDays": 180,
       "statement": "The README lists each finding kind in the reference. The README and skill illustrate findings from the broken phone fixture.",
       "sources": [
         {"path": "src/inspect.ts"},
@@ -32,9 +33,14 @@
         {"path": "src/contrast.ts"},
         {"path": "docs/findings.md"},
         {"path": "test/fixtures/site/broken.html"},
-        {"path": "test/browser.test.ts"}
+        {"path": "test/browser.test.ts"},
+        {"path": "package.json", "pointer": "/devDependencies/playwright-core"},
+        {"path": "site/figures/look.html", "range": {"start": "<div class=\"report\">", "end": "<script>"}},
+        {"path": "site/figures/render.ts", "line": "const lookSource = pathToFileURL(join(import.meta.dirname, \"look.html\"));"},
+        {"path": "site/figures/render.ts", "range": {"start": "const fixtureContext = await owned.browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });", "end": "await fixtureContext.close();"}},
+        {"path": "site/figures/render.ts", "range": {"start": "[\"light\", \"vlint-look.png\"],", "end": "const figure = page.locator(\".look\");"}}
       ],
-      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and inspect the pictured examples. Compare the text report with the excerpts in the skill using the named browser version. Totals can vary with Chromium and the platform.",
+      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare all seven findings with site/figures/look.html. Render both themes into a temporary directory and compare them with the README images. Compare the text report with the excerpts in the skill using the named browser version. Totals can vary with Chromium and the platform.",
       "targets": [
         {"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"},
         {"path": "README.md", "quote": "**Layout:**"},
@@ -118,6 +124,7 @@
       "maxAgeDays": 180
     },
     "vlint.journeys": {
+      "maxAgeDays": 180,
       "statement": "Map validates source paths and summarizes journeys without loading the app or starting a replay. Walk groups runs by command and directory, then checks the declared images. The guide replay captures 01-agent-guide.png before 02-recipe.png.",
       "sources": [
         {"path": "src/cli.ts", "line": "allowPositionals: true,"},
@@ -155,6 +162,7 @@
       "terms": ["vlint.journeys.json", "vlint walk", "vlint map"]
     },
     "vlint.exits": {
+      "maxAgeDays": 180,
       "statement": "A completed look can report findings and exit 0. Check exits 1 for unaccepted findings in the views it ran. Walk exits 1 for a failed replay or a missing or empty checkpoint.",
       "sources": [
         {"path": "src/cli.ts", "range": {"start": "return withSession(project, flags, { ...(url === undefined ? {} : { url }), states: [state] }, async (session) => {", "end": "directory: workDirectory(project, \"look\"),"}},
@@ -205,6 +213,7 @@
       "maxAgeDays": 180
     },
     "vlint.captures": {
+      "maxAgeDays": 180,
       "statement": "The page capture and contrast checks cover at most the first 12,000 pixels of a tall page. By default, look saves the first screen and the page as separate PNGs. The report lists the paths it saved.",
       "sources": [
         {"path": "src/cli.ts", "line": "directory: workDirectory(project, \"look\"),"},

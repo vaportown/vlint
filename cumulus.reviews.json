@@ -25,21 +25,21 @@
   },
   "vlint.captures": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At 11893b7 observe.ts clips the saved page and contrast inputs at 12,000 pixels. The built CLI on a loopback page without a config saved two separate 390×844 PNGs. With a captured observation, lookText printed only the available paths in all four combinations.",
-    "fingerprint": "dfa743553091bf3e2fc0b8a6dac708ddaec775cdfd3e796a400ac84ede032d95"
+    "date": "2026-12-15",
+    "evidence": "vlint 3619d12. The capture and contrast paths in observe.ts use the same height limit. Three pages over 12,000 pixels reported the cutoff in the site run. On a loopback fixture the printed paths led to two separate 390 by 844 PNGs. The broken phone fixture saved a 390 by 844 screen and a 921 by 3,766 page. lookText listed the available files in all four path combinations.",
+    "fingerprint": "58f4ffae6e7d4bab0e69f6d5044a55718156b2f0bceb3269389bea807751228d"
   },
   "vlint.exits": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "CI job 150878989753 on 1bf2c6c exercised the same source and browser tests as this candidate. Twelve contrast findings gave look 0 and check 1 with Playwright 1.65.0 and Chromium 158.0.8127.18. At 6cf33bc the journey tests confirmed exit 1 for a failed runner or missing or empty images. An invalid flag gave 2. The CLI skips local states on deployments and assigns 3 to runtime errors.",
-    "fingerprint": "07d60612f1398f46c9a55a9a41e30a36a38b45898ba6f02db623f8814b0f8bc2"
+    "date": "2026-12-15",
+    "evidence": "vlint 3619d12. On the same broken phone fixture, look exited 0 and check exited 1. Both reported 52 findings, including 13 for contrast. Checked the skipped states and error paths in cli.ts. The browser suite passed 50 tests. The six journey tests included invalid input, failed commands, and missing or empty images.",
+    "fingerprint": "851845a0e74c9d47b2feeb32d3de0e183c93ac5b018bd438623995cf9f000e75"
   },
   "vlint.findings": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "On the 11893b7 runtime, Chromium 158.0.8127.18 with playwright-core 1.65.0 reported 52 findings for broken at phone. The skill sample matched apart from the elapsed time. The README examples include 84 pixels of clipping, a 119 pixel spill, and 531 pixels of sideways scrolling. Its list matched all 27 kinds in the reference. All 50 browser tests passed.",
-    "fingerprint": "842216a012215137f61007fa4f9a5565b0f45ebf7376bc2a9bcff8953bfa95a7"
+    "date": "2026-12-15",
+    "evidence": "vlint 3619d12. Chromium 158.0.8127.18 and playwright-core 1.65.0. Matched all 27 README kinds to the reference. All seven illustrated findings appeared in the phone report. The skill excerpts matched apart from elapsed time. Rendered both themes at 1,660 by 1,134. Each matched its README image within one channel level. The browser suite passed 50 tests.",
+    "fingerprint": "fe0257fb173adee0e6559f189374d96a5413c0867c4266a4e536c637b9e38eaf"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -61,9 +61,9 @@
   },
   "vlint.journeys": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At 11893b7 the six journey tests passed, including a shared command, failure isolation, missing images, and the recipe parsed by map. The summary had one journey, two steps, two pictures, and three source files. The local guide replay under Chromium 158.0.8127.18 saved 01-agent-guide.png and 02-recipe.png in order. Both showed the mapped instructions.",
-    "fingerprint": "c8a29ffe87d60eec8c5814f0ed13e974e0b37313cbdb588ec9f0345ff7929417"
+    "date": "2026-12-15",
+    "evidence": "vlint 3619d12. The six journey tests covered discovery without loading the app, the literal recipe, shared commands, and missing images. Map reported one journey, two steps, and two images. Verified the capture order in the config and replayed find-the-journey-recipe. It saved 01-agent-guide.png before 02-recipe.png.",
+    "fingerprint": "942a656bc3534eed0ca5e92106d1253b1e33cde524ba5d20726511e2d3216a70"
   },
   "vlint.legacy": {
     "assessment": "supported",
