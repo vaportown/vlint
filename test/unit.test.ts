@@ -858,7 +858,10 @@ describe("docs", () => {
     const skill = read("../skills/vlint/SKILL.md");
     assert.ok(skill.includes(`](https://github.com/vaportown/vlint/blob/v${version}/docs/findings.md)`));
     const tarball = `https://github.com/vaportown/vlint/releases/download/v${version}/vaportown-vlint-${version}.tgz`;
-    for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} vaportown-vlint-${version}.tgz -R vaportown/vlint\n`]) {
+    const receipt = "https://vapor.town/examples/receipt/ --at narrow,phone";
+    const npm = `npm install -D ${tarball} playwright-core@1.65.1 &&\n  npx playwright-core install chromium &&\n  npx vlint look ${receipt}\n`;
+    const bun = `bun add -d ${tarball} playwright-core@1.65.1 &&\n  bunx --no-install playwright-core install chromium &&\n  bunx --no-install vlint look ${receipt}\n`;
+    for (const line of [npm, bun, `gh release verify-asset v${version} vaportown-vlint-${version}.tgz -R vaportown/vlint\n`]) {
       assert.ok(readme.includes(line), `README.md should have this line for ${version}: ${line}`);
     }
     const named = [...readme.matchAll(/\bv(\d+\.\d+\.\d+)\b|vaportown-vlint-(\d+\.\d+\.\d+)\.tgz/gu)].map((match) => match[1] ?? match[2]);

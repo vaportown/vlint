@@ -1287,6 +1287,41 @@
       "after": "That first look needs a config file.",
       "expect": ["vlint.captures", "vlint.install", "vlint.outline"]
     },
+    "readme.install-receipt": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
+      "after": "npx vlint look https://vapor.town/examples/receipt/ --at phone",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-fit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "receipt/#fit' --at",
+      "after": "receipt/#fixed' --at",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-agent": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "at narrow and phone.",
+      "after": "at desktop and phone.",
+      "expect": ["vlint.install"]
+    },
+    "readme.install-result": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "36px past the screen",
+      "after": "35px past the screen",
+      "expect": ["vlint.install", "vlint.views"]
+    },
+    "readme.install-intro": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Paste this into a coding agent",
+      "after": "Paste the following into a coding agent",
+      "expect": []
+    },
     "readme.install-heading": {
       "kind": "document",
       "path": "README.md",

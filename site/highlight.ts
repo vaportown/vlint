@@ -26,7 +26,10 @@ export function well(lang: string, code: string, file?: string): string {
   } else if (/^ya?ml$/.test(lang)) {
     label = file ?? "YAML";
     body = yaml(source);
-  } else if (lang === "") {
+  } else if (lang === "prompt") {
+    label = "Agent prompt";
+    body = escape(source);
+  } else if (lang === "" || lang === "text") {
     label = source.startsWith("$ ") ? "Terminal" : "Output";
     body = output(source);
     copy = false;
@@ -34,12 +37,14 @@ export function well(lang: string, code: string, file?: string): string {
     label = file ?? lang.toUpperCase();
     body = escape(source);
   }
-  const key = copy
-    ? `<button class="key-label" type="button" data-copy aria-label="Copy the ${label === "Terminal" ? "commands" : "code"}" hidden>Copy</button>`
-    : "";
+  const key = lang === "prompt"
+    ? '<button class="key-label" type="button" data-copy hidden>Copy prompt</button>'
+    : copy
+      ? `<button class="key-label" type="button" data-copy aria-label="Copy the ${label === "Terminal" ? "commands" : "code"}" hidden>Copy</button>`
+      : "";
   // A file's name keeps its own letters; the other labels are the site's own words, set in capitals.
   const name = file ? `<span class="file">${escape(file)}</span>` : `<span class="label">${escape(label)}</span>`;
-  const kind = /^(sh|bash|shell|zsh)$/.test(lang) ? "well terminal" : "well";
+  const kind = label === "Terminal" && copy ? "well terminal" : lang === "text" || lang === "prompt" ? "well text" : "well";
   return `<div class="${kind}"><div class="well-head">${name}${key}</div><pre><code>${body}</code></pre></div>`;
 }
 
@@ -49,7 +54,7 @@ function shell(source: string): string {
     .split("\n")
     .map((line) => {
       const continuation = continued;
-      continued = line.endsWith("\\");
+      continued = line.endsWith("\\") || line.endsWith("&&");
       if (line.trim() === "") return "";
       if (/^\s*#/.test(line)) return span("c", line);
       return (continuation ? "" : prompt) + words(line);

@@ -7,9 +7,9 @@
 
 /**
  * A docs page: a README `##` section, named by its heading's anchor, or a Markdown file in the repository. A README
- * page can open with the README's definition, the paragraph under its title, or with the picture under that.
+ * page can open with the README's definition from the paragraph under its title.
  */
-export type Page = { slug: string; readme: string; opens?: "definition" | "picture"; searchTitle?: string } | { slug: string; file: string };
+export type Page = { slug: string; readme: string; opens?: "definition"; searchTitle?: string } | { slug: string; file: string };
 
 /** The sidebar, in reading order. Each slug is the page's address under docs/; the empty slug is docs/ itself. */
 export const groups: { label: string; pages: Page[] }[] = [
@@ -18,7 +18,7 @@ export const groups: { label: string; pages: Page[] }[] = [
     pages: [
       { slug: "", readme: "start", opens: "definition", searchTitle: "Visual linter quickstart" },
       { slug: "what-it-finds", readme: "what-it-finds", searchTitle: "CSS layout, alignment and WCAG contrast lint rules" },
-      { slug: "how-it-works", readme: "how-it-works", opens: "picture", searchTitle: "How rendered DOM linting and closed-world mocking work" },
+      { slug: "how-it-works", readme: "how-it-works", searchTitle: "How rendered DOM linting and closed-world mocking work" },
       { slug: "when-to-use-it", readme: "when-to-use-it", searchTitle: "When to use a visual linter vs unit or E2E tests" },
     ],
   },

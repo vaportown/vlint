@@ -240,7 +240,7 @@
       "terms": ["whole page", "12,000"]
     },
     "vlint.install": {
-      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks. The README’s first look takes a local web address and the phone view without a config file. The CLI refuses to run under Bun.",
+      "statement": "The citation and release commands name the package version. The tarball includes the vlint CLI and skill. It declares Node 22.18 or later and an optional playwright-core peer at 1.58 or later for browser checks. The first look checks a receipt at narrow and phone without a config file. A local URL works the same way. The CLI refuses to run under Bun.",
       "scope": "Package contents, runtime requirements, and the first browser check. The released skill can differ from this checkout.",
       "sources": [
         {"path": "package.json", "pointer": "/name", "equals": "@vaportown/vlint"},
@@ -260,10 +260,11 @@
         {"path": "src/config.ts", "line": "if (found === null) return readConfig({ states: {} }, resolve(from));"},
         {"path": "src/cli.ts", "range": {"start": "if (process.versions.bun !== undefined) {", "end": "process.exit(2);"}}
       ],
-      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions. Run the first look on a temporary loopback page without a config file. Check the phone dimensions, findings, and saved pictures. Add a blank line before the look command and another after the sentence about config. Confirm that changing the view or requiring a config file reopens this review. Compare Node and Bun on src/cli.ts --version, including the exit code. Distinguish a new package candidate from the downloaded release.",
+      "review": "Compare package.json and CITATION.cff with both install examples and the findings link in the copied skill. Build and inspect the packed manifest, CLI, and skill. For a published release, verify the asset with the README command. Compare loadPlaywright and the CI browser matrix with the setup instructions. Run the receipt at both widths, with and without #fit. Check the 36px overflow at 320px, the heading, and the saved pictures. Repeat with a temporary loopback page without a config file. Confirm the agent prompt uses the same control. Add a blank line before the look command and another after the sentence about config. Confirm that changing the view or requiring a config file reopens this review. Compare Node and Bun on src/cli.ts --version, including the exit code. Distinguish a new package candidate from the downloaded release.",
       "targets": [
         {"path": "README.md", "quote": "You’ll need Node"},
         {"path": "README.md", "quote": "npm install -D https://"},
+        {"path": "README.md", "quote": "npx vlint look https://vapor.town/examples/receipt/", "context": "line"},
         {"path": "README.md", "quote": "npx vlint look http://127.0.0.1:", "context": "line"},
         {"path": "README.md", "quote": "If your project already has `playwright`"},
         {"path": "README.md", "quote": "vlint needs Node"},

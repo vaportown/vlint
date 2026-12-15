@@ -657,6 +657,10 @@ img {
 /* Commands wrap rather than scroll, and a wrapped line goes on under the command, past the prompt. */
 .terminal pre {
   padding-left: calc(1rem + 2ch);
+}
+
+.terminal pre,
+.well.text pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -746,10 +750,6 @@ img {
   text-decoration-thickness: 1px;
   text-decoration-color: var(--ink3);
   text-underline-offset: 0.2em;
-}
-
-.hero .diagram {
-  margin: 0;
 }
 
 /* Each section: its heading in the first four of twelve parts and its copy in the other eight. */

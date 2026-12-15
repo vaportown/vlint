@@ -157,16 +157,16 @@ for (const [n, mark] of marks.entries()) {
   sections.set(id, { id, title, html: rendered.slice(mark.index + mark[0].length, end).trim(), markdown: source.lines.join("\n").trim() });
 }
 
-// The README's first screen: a bold tagline under the title, a definition, and a picture.
+// The README opens with a bold tagline and a definition. The diagram belongs with the explanation.
 const top = blocks(rendered.slice(0, marks[0]!.index));
 const tagline =
   top.map((block) => /^<p><strong>([^<]+)<\/strong><\/p>$/.exec(block)?.[1]).find((text) => text !== undefined) ??
   fail("the README needs its tagline: a line in bold under the title");
 const definition = top.find((block) => /^<p>(?!<strong>|<a )/.test(block)) ?? fail("the README needs its definition: a paragraph under the badges");
-const flow = top.find((block) => block.startsWith("<picture>")) ?? fail("the README needs a picture under its definition");
+const flow = blocks(sections.get("how-it-works")?.html ?? "").find((block) => block.startsWith("<picture>")) ??
+  fail("the README needs the flow diagram in How it works");
 const topMarkdown = split.top.join("\n").split(/\n\s*\n/).map((paragraph) => paragraph.trim());
 const definitionMarkdown = topMarkdown.find((paragraph) => /^[^#*[<!\s]/.test(paragraph)) ?? fail("the README's definition is missing");
-const flowMarkdown = topMarkdown.find((paragraph) => paragraph.startsWith("<picture>")) ?? fail("the README's first picture is missing");
 const summary = plain(definition);
 
 // The site draws that picture from its HTML source, so that it reflows on a phone. The README's PNGs are rendered from the
@@ -227,9 +227,6 @@ function fromReadme(page: Extract<Page, { readme: string }>): Built {
   if (page.opens === "definition") {
     body = `${definition.replace(/^<p>/, '<p class="lead">')}\n${body}`;
     markdown = `${definitionMarkdown}\n\n${markdown}`;
-  } else if (page.opens === "picture") {
-    body = `${diagram}\n${body}`;
-    markdown = `${flowMarkdown}\n\n${markdown}`;
   }
   return {
     slug: page.slug,
@@ -367,6 +364,7 @@ function pictures(html: string, from: string): string {
     const img = /<img\b([^>]*?)\s*\/?>/.exec(inner) ?? fail(`a <picture> in ${from} has no <img>`);
     const attributes = img[1]!;
     const src = /\ssrc="([^"]+)"/.exec(attributes)?.[1] ?? fail(`an <img> in ${from} has no src`);
+    if (from === "README.md" && src === flowImage) return diagram;
     const size = pngSize(posix.normalize(posix.join(posix.dirname(from), decode(src))));
     const width = Number(/\swidth="(\d+)"/.exec(attributes)?.[1] ?? size.width / 2);
     const height = Math.round((size.height * width) / size.width);
@@ -414,6 +412,10 @@ function wells(html: string): string {
     /<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g,
     (_, lang: string | undefined, code: string, offset: number) => {
       const before = html.slice(0, offset).trimEnd();
+      if (lang === "text") {
+        const heading = before.slice(before.lastIndexOf("<h"));
+        return well(/^<h[23] id="ask-your-agent">/.test(heading) ? "prompt" : "text", decode(code));
+      }
       const pattern = lang ? extensions[lang] : undefined;
       let file: string | undefined;
       if (pattern && before.endsWith(":</p>")) {
@@ -653,9 +655,8 @@ write(
 <section class="hero">
 <h1>${tagline}</h1>
 ${definition.replace(/^<p>/, '<p class="lead">')}
-<p class="actions"><a class="key" href="docs/">Get started</a><a class="key-label" href="docs/for-coding-agents/">Agent skill</a><a class="key-label" href="docs/user-journeys/">User journeys</a></p>
+<p class="actions"><a class="key" href="#start">Get started</a><a class="key-label" href="#ask-your-agent">Ask your agent</a><a class="key-label" href="docs/for-coding-agents/">Agent skill</a><a class="key-label" href="docs/user-journeys/">User journeys</a></p>
 <p class="meta"><a href="${github}/releases/tag/${version}">Version ${pkg.version}</a> · MIT licence · Node ${node} or later · <a href="llms.txt">llms.txt</a></p>
-${diagram}
 </section>
 ${rows
   .map(({ section, show, content }) => {
