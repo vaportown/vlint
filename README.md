@@ -1,6 +1,6 @@
 # vlint
 
-**Catch layout bugs on the first render**
+**Find layout bugs on the first render**
 
 [![Docs](https://img.shields.io/badge/docs-vapor.town%2Fvlint-111827)](https://vapor.town/vlint/)
 [![Release](https://img.shields.io/github/v/release/vaportown/vlint?label=release)](https://github.com/vaportown/vlint/releases/latest)
