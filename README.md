@@ -16,7 +16,7 @@ A receipt fits one phone and scrolls sideways on another. vlint is a visual lint
 You’ll need Node 22.18 or later on macOS or Linux. Start in an empty directory. This installs two local dev dependencies, downloads Chromium, and opens a sample receipt on vapor.town.
 
 ```sh
-npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&
+npm install -D https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz playwright-core@1.65.1 &&
   npx playwright-core install chromium &&
   npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone
 ```
@@ -308,7 +308,7 @@ pictures: .vlint/look/home.desktop.png (first screen), .vlint/look/home.desktop.
 vlint needs Node 22.18 or later and one of `playwright-core`, `playwright`, or `@playwright/test` in the project. To run the same receipt with Bun as the package manager, start in an empty directory. Bun installs the packages, and Node runs vlint.
 
 ```sh
-bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&
+bun add -d https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz playwright-core@1.65.1 &&
   bunx --no-install playwright-core install chromium &&
   bunx --no-install vlint look https://vapor.town/examples/receipt/ --at narrow,phone
 ```
@@ -563,7 +563,7 @@ vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser te
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.9.4 vaportown-vlint-0.9.4.tgz -R vaportown/vlint
+gh release verify-asset v0.10.0 vaportown-vlint-0.10.0.tgz -R vaportown/vlint
 ```
 
 <!-- watch[vlint.findings] -->
