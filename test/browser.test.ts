@@ -103,6 +103,28 @@ describe("vlint check on the fixture site", () => {
     }
   });
 
+  test("finds missing or hidden panels for expanded buttons and selected tabs", () => {
+    for (const view of ["desktop", "phone", "phone.dark"]) {
+      const faults = messages(looks, "lost-panels", view).filter((message) => message.startsWith("panel:"));
+      assert.equal(faults.length, 3, faults.join("\n"));
+      for (const issue of [
+        /^panel: button "Page outline" is expanded.*outside.*missing/,
+        /^panel: .*Edit text.*expanded.*editor.*hidden/,
+        /^panel: .*Today.*selected.*today.*hidden/,
+      ]) {
+        assert.ok(faults.some((message) => issue.test(message)), String(issue));
+      }
+    }
+  });
+
+  test("a decorative icon cannot name a button after its referenced label disappears", () => {
+    for (const view of ["desktop", "phone", "phone.dark"]) {
+      const faults = messages(looks, "lost-panels", view).filter((message) => message.startsWith("no-name:"));
+      assert.equal(faults.length, 1, faults.join("\n"));
+      assert.match(faults[0]!, /button#dismiss.*has no accessible name/);
+    }
+  });
+
   test("uses the browser's system colors for a forced-colors view", async () => {
     const run = await vlint(["look", "tricky", "--at", "desktop.forced-colors", "--json"]);
     const look = (JSON.parse(run.out) as { looks: Observation[] }).looks[0]!;
@@ -756,7 +778,7 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
   test("says how to name a state that does not exist, and exits 2", async () => {
     const ran = await vlint(["look", "nowhere"]);
     assert.equal(ran.status, 2);
-    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, chrome, short-footer, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
+    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, lost-panels, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, chrome, short-footer, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
   });
 });
 

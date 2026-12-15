@@ -269,6 +269,23 @@
       <div role="dialog" id="calendar" aria-label="Calendar">November</div>
       <button class="forced-colors-only" type="button">System color control</button>
 
+      <h2>Opening panels</h2>
+      <p><button class="button" aria-expanded="false" aria-controls="unmounted">Closed panel</button></p>
+      <p><button class="button" aria-expanded="true" aria-controls="outside">Page outline <span aria-hidden="true">▼</span></button></p>
+      <p><button class="button" id="dismiss" aria-labelledby="dismiss-label"><span aria-hidden="true" title="Cross">×</span></button></p>
+      <p><span class="button" role="button" tabindex="0" aria-expanded="true" aria-controls="editor">Edit text</span></p>
+      <div><div id="editor">Editor</div></div>
+      <p><button class="button" aria-expanded="true" aria-controls="notes details">Show notes</button></p>
+      <div hidden><button aria-expanded="true" aria-controls="old-panel">Previous view</button></div>
+      <div role="tablist" aria-label="Reports">
+        <button class="button" role="tab" aria-selected="true" aria-controls="today">Today</button>
+        <button class="button" role="tab" aria-selected="false" aria-controls="week" tabindex="-1">This week</button>
+      </div>
+      <div role="tabpanel" id="today">Daily report</div>
+      <div role="tabpanel" id="week" hidden>Weekly report</div>
+      <div id="notes">Daily notes</div>
+      <div id="details" hidden>More notes</div>
+
       <h2>Aligned their own way</h2>
       <p class="price"><b>$10</b><span>/month</span></p>
       <p>Featured plan<sup>★</sup> with priority support.</p>
@@ -309,6 +326,10 @@
         <text x="14" y="25" font-family="system-ui, sans-serif" font-size="14" fill="#eef0f4"><tspan>Status ready</tspan></text>
       </svg>
     </main>
+    <div id="outside" style="display: contents">
+      <p>Outline of the report</p>
+      <span id="dismiss-label" hidden>Dismiss outline</span>
+    </div>
     <nav class="recent" aria-label="Recent pages">
       <a href="/">The home page, which has nothing wrong with it</a>
       <a href="/broken">The broken page, with one of every problem</a>

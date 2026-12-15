@@ -38,8 +38,8 @@
   "vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 3619d12. Chromium 158.0.8127.18 and playwright-core 1.65.0. Matched all 27 README kinds to the reference. Matched all seven pins in order to the captions and the phone report. The renderer and the broken state used the same HTML, stylesheet, and 390 by 844 viewport. The skill excerpts matched apart from elapsed time. Rendered both themes at 1,660 by 1,134. Each matched its README image within one channel level. The browser suite passed 50 tests.",
-    "fingerprint": "83c4d0797e676ecb44968667ec812ea041a5f5ac529f9359731f818275ab0a6f"
+    "evidence": "Working tree on ee2687d with panel and decorative icon checks. Matched all 28 README kinds to docs/findings.md. All 52 browser tests passed. With Playwright 1.65.0 and Chromium 158.0.8127.18, look broken --at phone at /broken gave 52 findings at 390x844 on a 921x3766 page. All seven captions matched JSON and the seven pins pointed to the pictured defects. Both rendered look PNGs matched the README images pixel for pixel. The skill excerpt agreed apart from elapsed time.",
+    "fingerprint": "23622def01af62af9ccf031399ccc042648a28fb9a7d09a6fd35b23b69e6d5a8"
   },
   "vlint.grouping": {
     "assessment": "supported",
@@ -62,8 +62,8 @@
   "vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 0.9.4 with the journey runner and recipe at afd70e0. The recipe mapped without executing its fixture. The tests exercised shared replays and missing images. The guide map reported two steps, two images, and one command. Replayed find-the-journey-recipe in Chromium 158 and read both images in order. Renaming the second image broke the check. Rewording the expectation left it alone.",
-    "fingerprint": "83feb5b0b999bf9ecf9df7a44d75e16daab5c959b6191cc3d049563f44745277"
+    "evidence": "On ee2687d with the replay changes, node --test test/journeys.test.ts passed all six tests. The recipe ran only through map. The summary for the guide had one run, three sources, and two images in the order of the screenshot calls. A shared exit 5 produced one summary, one missing image, and a readable replay.log. Both journeys failed in JSON and the next command passed. The pinned Chromium 158.0.8127.18 walk showed the agent guide first and the recipe at its heading second.",
+    "fingerprint": "33d00199452a113dee7315971271be2dd814182af9c693cfdd0d8c762a2613a7"
   },
   "vlint.legacy": {
     "assessment": "supported",
@@ -74,8 +74,8 @@
   "vlint.outline": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 0.9.4 and src/outline.ts and src/report.ts at afd70e0. Traced ariaSnapshot and checked 90 items and a 140-character name. The 60-line option grouped items into 15 lines. Infinity gave 92 lines with the long name shortened in both modes. Tried all 16 combinations of outline, region, and the two picture paths. The live receipt showed the heading and the main region at 16,16.",
-    "fingerprint": "7a888aa2e7870a1508793b1690d1d7348b485465492e26119d84c1777b5e6463"
+    "evidence": "README table on ee2687d with the panel check. Traced target.ariaSnapshot in observe.ts through outlineOf, cli.ts and lookText. Both outline unit tests passed. With a 140-character button name and 90 list items, 60 lines gave 15 of 92 with 78 grouped. Infinity gave all 92. Both abbreviated the name. All four outline and layout combinations passed in lookText, including toolbar 155×32 at 8,4.",
+    "fingerprint": "8eb933052956209688a0708c87639fa7e3bbdfd02ce454cfba715cf94cba921d"
   },
   "vlint.overlay": {
     "assessment": "supported",

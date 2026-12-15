@@ -201,7 +201,8 @@ test("a batch replays each command once, reports extra captures, and isolates ev
   const journeys = {
     move: sample, failed: fail, empty: { ...sample, steps: [{ ...sample.steps[0], image: "week/empty.png" }] },
     missing: { ...sample, steps: [{ ...sample.steps[0], image: "week/missing.png" }] },
-    related: fail, alternate: { ...sample, cwd: "tests" }, undo: { ...sample, cwd: "." },
+    related: { ...fail, steps: [{ ...sample.steps[0], image: "week/later.png" }] },
+    alternate: { ...sample, cwd: "tests" }, undo: { ...sample, cwd: "." },
   };
   writeFileSync(join(root, "ra.journeys.json"), JSON.stringify({ version: 1, journeys }));
   const all = run("--all");
@@ -222,6 +223,7 @@ test("a batch replays each command once, reports extra captures, and isolates ev
     image: "week/moved.png", references: [{ journey: "move", step: 1 }, { journey: "undo", step: 1 }],
   }]);
   assert.deepEqual(third.sharedImages, []);
+  assert.deepEqual(second.missingImages, ["week/later.png"]);
   for (const item of second.journeys) assert.match(item.error, /exit 5/);
   assert.equal(third.passed, true);
   assert.notEqual(first.directory, third.directory);
@@ -237,4 +239,14 @@ test("a batch replays each command once, reports extra captures, and isolates ev
   assert.equal(again.runs.length, 1);
   assert.notEqual(again.runs[0].directory, first.directory);
   assert.deepEqual(again.runs[0].journeys.map((j: { journey: string }) => j.journey), ["undo", "move"]);
+
+  const text = spawnSync(process.execPath, [cli, "walk", "--all"], { cwd: root, encoding: "utf8" });
+  assert.equal(text.status, 1, text.stderr);
+  assert.equal(text.stdout.match(/Replay stopped with exit 5\./gu)?.length, 1, text.stdout);
+  assert.match(text.stdout, /2 journeys affected\. 1 image missing\.\n  failed, related/);
+  const log = text.stdout.match(/^  Log (.+replay\.log)$/mu)?.[1];
+  assert.ok(log);
+  assert.match(readFileSync(log, "utf8"), /example replay/);
+  assert.match(text.stdout, /Failed: missing\. Replay did not produce week\/missing.png\./);
+  assert.match(text.stdout, /Passed: alternate\./);
 });

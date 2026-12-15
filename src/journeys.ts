@@ -233,7 +233,14 @@ export async function journeyCommand(command: "map" | "walk", names: string[],
       : run;
     writeFileSync(join(output, "walk.json"), JSON.stringify(receipt, null, 2) + "\n");
     if (!json) {
-      for (const item of run.journeys) console.log(`${item.passed ? "Passed" : "Failed"}: ${item.journey}. ${item.error ?? ""}`);
+      if (problem && run.journeys.length > 1) {
+        const missing = run.missingImages.length;
+        console.log(`${problem} ${run.journeys.length} journeys affected. ${missing} ${missing === 1 ? "image" : "images"} missing.`);
+        console.log(`  ${run.journeys.map((item) => item.journey).join(", ")}`);
+        console.log(`  Log ${join(output, "replay.log")}`);
+      } else {
+        for (const item of run.journeys) console.log(`${item.passed ? "Passed" : "Failed"}: ${item.journey}. ${item.error ?? ""}`);
+      }
       if (!single) describeCheckpoints(run);
       if (run.extraImages.length) console.log(`Images outside this selection: ${run.extraImages.join(", ")}`);
       console.log(`Evidence (${durationMs} ms): ${output}`);
