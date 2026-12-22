@@ -55,9 +55,9 @@
   },
   "vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "0.10.0 candidate based on 73f0bed, before publication. Checked CITATION, README, CLI modes, optional Playwright peer, skill link, and the packed files. In isolated npm and Bun installs with Playwright 1.65.1, Node 24.22.3 printed 0.10.0 under both CLI names. Direct Bun exited 2. The public and loopback receipts gave identical pictures, 36px overflow and a heading 19px over at 320px. At 390px and with #fit at both widths there were no findings. Both Cumulus probes reopened install after splitting the passages.",
-    "fingerprint": "28846e0e97aa9342b007e99258824da6d8ab9ded0076a8686632e4b930907009"
+    "date": "2026-12-22",
+    "evidence": "2026-12-22, branch rex/new-site: the documentation site moved from vapor.town/vlint back to GitHub Pages; only addresses and the Pages redirect step changed; the site built with 19 pages and its 7 site tests passed.",
+    "fingerprint": "abd5f2a0c46f97edef9fc0752be31a9af99ab7f2f986a4df4473b90ae262d302"
   },
   "vlint.journeys": {
     "assessment": "supported",

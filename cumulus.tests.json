@@ -684,8 +684,8 @@
     },
     "install.metadata": {
       "path": "package.json",
-      "before": "\"homepage\": \"https://vapor.town/vlint/\"",
-      "after": "\"homepage\": \"https://vapor.town/tools/vlint/\"",
+      "before": "\"homepage\": \"https://vaportown.github.io/vlint/\"",
+      "after": "\"homepage\": \"https://vaportown.github.io/vlint/tools/\"",
       "expect": []
     },
     "install.node": {

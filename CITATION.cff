@@ -7,7 +7,7 @@ authors:
   - name: "Vapor"
     website: "https://vapor.town"
 repository-code: "https://github.com/vaportown/vlint"
-url: "https://vapor.town/vlint"
+url: "https://vaportown.github.io/vlint"
 license: "MIT"
 keywords:
   - visual-linting

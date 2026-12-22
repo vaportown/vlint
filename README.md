@@ -2,14 +2,14 @@
 
 **Find layout bugs on the first render**
 
-[![Docs](https://img.shields.io/badge/docs-vapor.town%2Fvlint-111827)](https://vapor.town/vlint/)
+[![Docs](https://img.shields.io/badge/docs-vaportown.github.io%2Fvlint-111827)](https://vaportown.github.io/vlint/)
 [![Release](https://img.shields.io/github/v/release/vaportown/vlint?label=release)](https://github.com/vaportown/vlint/releases/latest)
 [![CI](https://github.com/vaportown/vlint/actions/workflows/ci.yml/badge.svg)](https://github.com/vaportown/vlint/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 A receipt fits one phone and scrolls sideways on another. vlint is a visual linter that measures layout and contrast in Chromium and names the elements involved. You can start without a reference screenshot.
 
-[Try it](#start) · [Ask your agent](#ask-your-agent) · [Compare approaches](#how-it-compares) · [Check your app](#check-a-page-in-your-app) · [Replay a journey](#replay-web-and-native-user-journeys) · [Browse the docs](https://vapor.town/vlint/)
+[Try it](#start) · [Ask your agent](#ask-your-agent) · [Compare approaches](#how-it-compares) · [Check your app](#check-a-page-in-your-app) · [Replay a journey](#replay-web-and-native-user-journeys) · [Browse the docs](https://vaportown.github.io/vlint/)
 
 ## Start
 
@@ -594,7 +594,7 @@ vlint ships a ready-to-use skill at [`skills/vlint/SKILL.md`](skills/vlint/SKILL
 - [The skill](skills/vlint/SKILL.md): how a coding agent runs the visual linter on a rendered screen, reads findings and replays a user journey.
 - [From Direct to vlint](docs/from-direct.md): vlint replaces [Direct](https://github.com/vaportown/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what vlint kept, what it dropped, and why.
 
-Everything here is also on [vapor.town/vlint](https://vapor.town/vlint/), with each page in Markdown and an [llms.txt](https://vapor.town/vlint/llms.txt) for agents.
+Everything here is also on [vaportown.github.io/vlint](https://vaportown.github.io/vlint/), with each page in Markdown and an [llms.txt](https://vaportown.github.io/vlint/llms.txt) for agents.
 
 ## Licence
 
