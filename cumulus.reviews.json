@@ -55,9 +55,9 @@
   },
   "vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "0.10.0 candidate based on 73f0bed, before publication. Checked CITATION, README, CLI modes, optional Playwright peer, skill link, and the packed files. In isolated npm and Bun installs with Playwright 1.65.1, Node 24.22.3 printed 0.10.0 under both CLI names. Direct Bun exited 2. The public and loopback receipts gave identical pictures, 36px overflow and a heading 19px over at 320px. At 390px and with #fit at both widths there were no findings. Both Cumulus probes reopened install after splitting the passages.",
-    "fingerprint": "28846e0e97aa9342b007e99258824da6d8ab9ded0076a8686632e4b930907009"
+    "date": "2026-12-23",
+    "evidence": "vlint branch rex/new-site on 9292c1f plus the AGENTS.md edit of this commit, against the published release v0.10.0 (5e12b9b3, 15 December). `gh release verify-asset` exits 0 for the tarball (sha256 ec0b7a82). 0.10.0 stands in package.json, CITATION.cff, both install commands, the verify command, and the skill link. A pack of this branch holds the same 40 files as the release and differs only in the README links and the package homepage. In empty folders npm and Bun installed the release with playwright-core 1.65.1 on Node 24.22.3; both CLI names print 0.10.0, `node src/cli.ts --version` exits 0, and Bun as the runtime exits 2. The receipt command reported 36px and a heading 19px over at 320px and nothing at 390px; with #fit it reported nothing at either width. A loopback copy without a config file gave the same report and byte-identical pictures, and the agent prompt names the same control. Two blank lines left the passages whole; another view and a required config each reopened the claim. `bun run check` passes (59 and 7 tests). The CI matrix still holds 1.58.2, 1.62.1, and 1.65.0. The documentation address serves the redirect of main until the Pages run of the merge.",
+    "fingerprint": "abd5f2a0c46f97edef9fc0752be31a9af99ab7f2f986a4df4473b90ae262d302"
   },
   "vlint.journeys": {
     "assessment": "supported",

@@ -83,7 +83,7 @@ From the repository root, `node src/cli.ts map` lists each goal, starting fixtur
 
 ## Site
 
-Use the [Vapor README guide](https://github.com/vaportown/.github/blob/main/README_GUIDELINES.md#keep-readmes-and-vaportown-aligned) for the opening and first example. Keep a copyable [Ask your agent](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md#offer-a-copyable-agent-prompt) request beside the manual setup steps. After a shared section changes, [update the website from the merged README](https://github.com/vaportown/vaportown/blob/main/docs/engineering/content-review.md#update-a-developer-guide). Compare the share card with the opening when the title changes.
+Use the [Vapor README guide](https://github.com/vaportown/.github/blob/main/README_GUIDELINES.md#keep-readmes-and-vaportown-aligned) for the opening and first example. Keep a copyable [Ask your agent](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md#offer-a-copyable-agent-prompt) request beside the manual setup steps. Compare the share card with the opening when the title changes.
 
 - The canonical documentation site lives at https://vaportown.github.io/vlint/. `site/` builds it from the README, `docs/`, and `skills/vlint/SKILL.md`, and GitHub Pages publishes it.
 - `site/pages.ts` places each README section on a page, on the landing page, or nowhere. The build stops on a section it does not place, so a pull request that renames or adds a README heading changes `site/pages.ts` too.
